@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hahmlet, IBM_Plex_Sans_KR, JetBrains_Mono } from "next/font/google";
+import { Toaster } from "@/components/ui";
 import "./globals.css";
 
 /** 제목, 플래시카드 단어 등 표시용 서체 (가변 굵기) */
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         {children}
+        <Toaster />
       </body>
     </html>
   );

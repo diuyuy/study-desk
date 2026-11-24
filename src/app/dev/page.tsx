@@ -14,7 +14,13 @@ import {
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { FlashcardDemo } from "./_components/flashcard-demo";
-import { ModalDemo, TagFilterDemo } from "./_components/interactive-demos";
+import {
+  ModalDemo,
+  SelectDemo,
+  SkeletonDemo,
+  TagFilterDemo,
+  ToastDemo,
+} from "./_components/interactive-demos";
 import { ThemeToggle } from "./_components/theme-toggle";
 
 export const metadata: Metadata = {
@@ -272,6 +278,14 @@ export default function DevPage() {
       </Section>
 
       <Section
+        id="select"
+        title="셀렉트"
+        description="방향키·Enter·Esc 로 조작하고, 글자를 입력하면 해당 항목으로 이동해요. 모달 안에서도 잘리지 않아요."
+      >
+        <SelectDemo />
+      </Section>
+
+      <Section
         id="cards"
         title="카드"
         description="종이(sheet), 책상 면(sunken), 인덱스 카드(index) 세 가지."
@@ -322,6 +336,14 @@ export default function DevPage() {
       </Section>
 
       <Section
+        id="skeleton"
+        title="스켈레톤"
+        description="불러오는 동안 실제 콘텐츠와 같은 자리를 잡아 둬요. 감싸는 영역에 aria-busy 를 지정해요."
+      >
+        <SkeletonDemo />
+      </Section>
+
+      <Section
         id="board"
         title="할 일 보드"
         description="상태 색은 회색(할 일), 형광펜(진행 중), 초록(완료)."
@@ -359,6 +381,14 @@ export default function DevPage() {
         description="Esc, 바깥 클릭, 닫기 버튼으로 닫혀요. 포커스는 모달 안에 머물러요."
       >
         <ModalDemo />
+      </Section>
+
+      <Section
+        id="toast"
+        title="토스트"
+        description="최대 3개까지 쌓이고, 마우스를 올리거나 포커스하면 자동 닫힘이 멈춰요. 오류는 6초, 나머지는 4초 뒤에 닫혀요."
+      >
+        <ToastDemo />
       </Section>
     </div>
   );
