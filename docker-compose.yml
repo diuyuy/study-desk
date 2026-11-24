@@ -1,0 +1,17 @@
+services:
+  study_desk_db:
+    container_name: study_desk_db
+    image: postgres:18
+    ports:
+      - 5435:5432
+    env_file:
+      - ./.env
+    volumes:
+      - ../postgres_data:/var/lib/postgresql
+  # study_desk_test_db:
+  #   container_name: study_desk_test_db
+  #   image: postgres:18
+  #   ports:
+  #     - 5436:5432
+  #   env_file:
+  #     - ./.env.test

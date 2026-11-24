@@ -1,0 +1,28 @@
+import { globalExceptionHandler } from "@/server/common/errors/global-exception-handler";
+import { registerMiddlewares } from "@/server/common/initialize/register-middleware";
+import { sessionMiddleware } from "@/server/common/middleware/session.middleware";
+import { Env } from "@/types/server";
+import { handle } from "@hono/vercel";
+import { Hono } from "hono";
+
+const app = new Hono<Env>().basePath("/api");
+app.onError(globalExceptionHandler);
+
+app.get("/hello", (c) => {
+  return c.json({
+    message: "Hello Next.js!",
+  });
+});
+
+registerMiddlewares(app);
+
+// **Protected Routes
+app.use(sessionMiddleware);
+
+export const GET = handle(app);
+
+export const POST = handle(app);
+
+export const PATCH = handle(app);
+
+export const DELETE = handle(app);
