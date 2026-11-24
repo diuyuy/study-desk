@@ -1,1 +1,458 @@
 @import "tailwindcss";
+
+/* =========================================================================
+   Study Desk — design tokens
+   -------------------------------------------------------------------------
+   Concept: 공부 책상 위의 사물들.
+   - Paper      : 살짝 푸른 기가 도는 노트 종이
+   - Ink        : 블루블랙 만년필 잉크 (본문, 주요 버튼)
+   - Pen        : 볼펜 파랑 (링크, 포커스, 인터랙션)
+   - Rule       : 인덱스 카드의 하늘색 괘선 (테두리, 구분선)
+   - Highlighter: 형광펜 노랑 — 이 앱에서 유일하게 "튀는" 요소.
+                  활성 상태, 선택, 텍스트 강조에만 사용한다.
+   - Red pencil : 빨간 색연필 (위험, 오류, 인덱스 카드 여백선)
+   ========================================================================= */
+
+:root {
+  /* ---- Raw palette ---------------------------------------------------- */
+  --paper: #f3f5f8;
+  --paper-sheet: #ffffff;
+  --paper-sunken: #e8ecf2;
+
+  --ink: #1c2340;
+  --ink-soft: #3a4262;
+  --graphite: #5b6275;
+  --graphite-light: #8a90a0;
+
+  --pen: #2e46c8;
+  --pen-deep: #22359c;
+  --pen-wash: #e6eafb;
+
+  --rule: #c9d6e8;
+  --rule-strong: #a9bcd8;
+
+  --highlighter: #ffe14d;
+  --highlighter-deep: #f2cc1f;
+  --highlighter-wash: #fff6c2;
+
+  --red-pencil: #c23a3a;
+  --red-pencil-deep: #9e2a2a;
+  --red-pencil-wash: #fbe9e7;
+
+  --leaf: #2c7a52;
+  --leaf-wash: #e2f1e8;
+
+  /* ---- Semantic roles -------------------------------------------------- */
+  --background: var(--paper);
+  --surface: var(--paper-sheet);
+  --surface-sunken: var(--paper-sunken);
+  --foreground: var(--ink);
+  --foreground-muted: var(--graphite);
+  --foreground-subtle: var(--graphite-light);
+
+  --border: var(--rule);
+  --border-strong: var(--rule-strong);
+
+  --primary: var(--ink);
+  --primary-hover: var(--ink-soft);
+  --primary-foreground: var(--paper-sheet);
+
+  --interactive: var(--pen);
+  --interactive-hover: var(--pen-deep);
+  --interactive-wash: var(--pen-wash);
+
+  --mark: var(--highlighter);
+  --mark-strong: var(--highlighter-deep);
+  --mark-wash: var(--highlighter-wash);
+  --mark-foreground: var(--ink);
+  --marker-ink: var(--highlighter); /* 텍스트 위에 긋는 형광펜 */
+  --card-rule: color-mix(in oklab, var(--rule) 60%, transparent);
+
+  --danger: var(--red-pencil);
+  --danger-hover: var(--red-pencil-deep);
+  --danger-wash: var(--red-pencil-wash);
+  --danger-foreground: #ffffff;
+
+  --success: var(--leaf);
+  --success-wash: var(--leaf-wash);
+
+  --focus-ring: var(--pen);
+  --overlay: rgb(28 35 64 / 0.42);
+
+  /* 할 일 상태 */
+  --status-todo: var(--graphite);
+  --status-todo-wash: var(--paper-sunken);
+  --status-progress: #7a5a00;
+  --status-progress-wash: var(--highlighter-wash);
+  --status-done: var(--leaf);
+  --status-done-wash: var(--leaf-wash);
+
+  /* ---- Elevation: 종이가 책상 위에 놓인 그림자 (잉크 색조) ------------- */
+  --shadow-sheet: 0 1px 0 rgb(28 35 64 / 0.06), 0 1px 3px rgb(28 35 64 / 0.06);
+  --shadow-lifted: 0 1px 0 rgb(28 35 64 / 0.05), 0 6px 16px -4px rgb(28 35 64 / 0.14);
+  --shadow-floating: 0 2px 0 rgb(28 35 64 / 0.04), 0 24px 48px -12px rgb(28 35 64 / 0.32);
+
+  /* ---- Radius: 위계에 따라 다르게 --------------------------------------- */
+  --radius-control: 4px; /* 버튼, 입력창, 태그 */
+  --radius-card: 6px; /* 카드, 인덱스 카드 */
+  --radius-dialog: 10px; /* 모달 */
+
+  /* ---- Typography ------------------------------------------------------- */
+  /* --font-hahmlet / --font-plex-kr / --font-jetbrains 는 layout.tsx 의 next/font 가 주입 */
+  --font-display-stack: var(--font-hahmlet), "Apple SD Gothic Neo", serif;
+  --font-body-stack: var(--font-plex-kr), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-code-stack: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* The Elements of Typographic Style 의 고전 스케일: 12 14 16 18 21 24 36 48 60 */
+  --type-caption: 0.75rem;
+  --type-small: 0.875rem;
+  --type-body: 1rem;
+  --type-lead: 1.125rem;
+  --type-h4: 1.3125rem;
+  --type-h3: 1.5rem;
+  --type-h2: 2.25rem;
+  --type-h1: 3rem;
+  --type-display: 3.75rem;
+
+  --leading-body: 1.65; /* 한글 본문은 넉넉한 행간 */
+  --leading-heading: 1.25;
+  --leading-display: 1.1;
+
+  --measure: 68ch; /* 본문 최대 줄 길이 */
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 420ms;
+
+  color-scheme: light;
+}
+
+/* 밤에 스탠드 아래 펼친 책상: 검정이 아닌 깊은 잉크 남색 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #141a2e;
+    --surface: #1c2340;
+    --surface-sunken: #10152a;
+    --foreground: #e6eaf2;
+    --foreground-muted: #a6adc2;
+    --foreground-subtle: #767e96;
+    --border: #2e3757;
+    --border-strong: #414b70;
+    --primary: #e6eaf2;
+    --primary-hover: #ffffff;
+    --primary-foreground: #1c2340;
+    --interactive: #8fa2ff;
+    --interactive-hover: #b3c0ff;
+    --interactive-wash: #232d5a;
+    --mark-wash: #3b3618;
+    --marker-ink: rgb(255 225 77 / 0.3);
+    --card-rule: rgb(143 162 255 / 0.12);
+    --danger: #ef6b5f;
+    --danger-hover: #ff8a80;
+    --danger-wash: #3a1f28;
+    --danger-foreground: #1c2340;
+    --success: #5cc28f;
+    --success-wash: #183a30;
+    --focus-ring: #8fa2ff;
+    --overlay: rgb(5 8 20 / 0.6);
+    --status-todo: #a6adc2;
+    --status-todo-wash: #252c4a;
+    --status-progress: #ffe14d;
+    --status-progress-wash: #3b3618;
+    --status-done: #5cc28f;
+    --status-done-wash: #183a30;
+    --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.2);
+    --shadow-lifted: 0 8px 20px -6px rgb(0 0 0 / 0.45);
+    --shadow-floating: 0 24px 56px -12px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --background: #141a2e;
+  --surface: #1c2340;
+  --surface-sunken: #10152a;
+  --foreground: #e6eaf2;
+  --foreground-muted: #a6adc2;
+  --foreground-subtle: #767e96;
+  --border: #2e3757;
+  --border-strong: #414b70;
+  --primary: #e6eaf2;
+  --primary-hover: #ffffff;
+  --primary-foreground: #1c2340;
+  --interactive: #8fa2ff;
+  --interactive-hover: #b3c0ff;
+  --interactive-wash: #232d5a;
+  --mark-wash: #3b3618;
+  --marker-ink: rgb(255 225 77 / 0.3);
+  --card-rule: rgb(143 162 255 / 0.12);
+  --danger: #ef6b5f;
+  --danger-hover: #ff8a80;
+  --danger-wash: #3a1f28;
+  --danger-foreground: #1c2340;
+  --success: #5cc28f;
+  --success-wash: #183a30;
+  --focus-ring: #8fa2ff;
+  --overlay: rgb(5 8 20 / 0.6);
+  --status-todo: #a6adc2;
+  --status-todo-wash: #252c4a;
+  --status-progress: #ffe14d;
+  --status-progress-wash: #3b3618;
+  --status-done: #5cc28f;
+  --status-done-wash: #183a30;
+  --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.2);
+  --shadow-lifted: 0 8px 20px -6px rgb(0 0 0 / 0.45);
+  --shadow-floating: 0 24px 56px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* ---- dark: variant 는 data-theme 또는 시스템 설정을 따른다 -------------- */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* =========================================================================
+   Tailwind theme variables
+   ========================================================================= */
+@theme inline {
+  /* Colors → bg-surface, text-foreground-muted, border-border, ... */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-subtle: var(--foreground-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-interactive: var(--interactive);
+  --color-interactive-hover: var(--interactive-hover);
+  --color-interactive-wash: var(--interactive-wash);
+
+  --color-mark: var(--mark);
+  --color-mark-strong: var(--mark-strong);
+  --color-mark-wash: var(--mark-wash);
+  --color-mark-foreground: var(--mark-foreground);
+
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-wash: var(--danger-wash);
+  --color-danger-foreground: var(--danger-foreground);
+
+  --color-success: var(--success);
+  --color-success-wash: var(--success-wash);
+
+  --color-status-todo: var(--status-todo);
+  --color-status-todo-wash: var(--status-todo-wash);
+  --color-status-progress: var(--status-progress);
+  --color-status-progress-wash: var(--status-progress-wash);
+  --color-status-done: var(--status-done);
+  --color-status-done-wash: var(--status-done-wash);
+
+  --color-focus-ring: var(--focus-ring);
+  --color-overlay: var(--overlay);
+
+  /* 고정 소재 색 (테마와 무관) */
+  --color-ink: var(--ink);
+  --color-highlighter: var(--highlighter);
+  --color-red-pencil: var(--red-pencil);
+  --color-rule: var(--rule);
+
+  /* Fonts → font-display, font-sans, font-mono */
+  --font-display: var(--font-display-stack);
+  --font-sans: var(--font-body-stack);
+  --font-mono: var(--font-code-stack);
+
+  /* Type scale → text-caption, text-body, text-h1, ... */
+  --text-caption: var(--type-caption);
+  --text-caption--line-height: 1.5;
+  --text-small: var(--type-small);
+  --text-small--line-height: 1.6;
+  --text-body: var(--type-body);
+  --text-body--line-height: var(--leading-body);
+  --text-lead: var(--type-lead);
+  --text-lead--line-height: var(--leading-body);
+  --text-h4: var(--type-h4);
+  --text-h4--line-height: var(--leading-heading);
+  --text-h3: var(--type-h3);
+  --text-h3--line-height: var(--leading-heading);
+  --text-h2: var(--type-h2);
+  --text-h2--line-height: var(--leading-heading);
+  --text-h2--letter-spacing: -0.01em;
+  --text-h1: var(--type-h1);
+  --text-h1--line-height: var(--leading-display);
+  --text-h1--letter-spacing: -0.015em;
+  --text-display: var(--type-display);
+  --text-display--line-height: var(--leading-display);
+  --text-display--letter-spacing: -0.02em;
+
+  /* Radius → rounded-control, rounded-card, rounded-dialog */
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-dialog: var(--radius-dialog);
+
+  /* Shadow → shadow-sheet, shadow-lifted, shadow-floating */
+  --shadow-sheet: var(--shadow-sheet);
+  --shadow-lifted: var(--shadow-lifted);
+  --shadow-floating: var(--shadow-floating);
+
+  /* Layout */
+  --container-measure: var(--measure);
+
+  /* Motion → ease-paper, duration via arbitrary values */
+  --ease-paper: var(--ease-out);
+}
+
+/* =========================================================================
+   Base
+   ========================================================================= */
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body-stack);
+    font-size: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--background);
+    font-size: var(--type-body);
+    line-height: var(--leading-body);
+    word-break: keep-all; /* 한글 어절 단위 줄바꿈 */
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display-stack);
+    line-height: var(--leading-heading);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--highlighter);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  code,
+  kbd,
+  pre {
+    font-family: var(--font-code-stack);
+    font-size: 0.9em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* =========================================================================
+   Signature utilities
+   ========================================================================= */
+
+/* 형광펜으로 그은 듯한 강조: 글자 아래쪽 60%만, 양 끝이 살짝 기울어진 띠 */
+@utility marker {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.4em,
+    var(--marker-ink) 0.5em,
+    var(--marker-ink) calc(100% - 0.4em),
+    transparent calc(100% - 0.3em)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  padding-inline: 0.3em;
+  margin-inline: -0.3em;
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 인덱스 카드: 빨간 머리선 + 하늘색 괘선 */
+@utility index-card-rules {
+  --rule-gap: 1.75rem;
+  background-image:
+    linear-gradient(var(--red-pencil), var(--red-pencil)),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--rule-gap) - 1px),
+      var(--card-rule) calc(var(--rule-gap) - 1px),
+      var(--card-rule) var(--rule-gap)
+    );
+  background-size:
+    100% 1.5px,
+    100% 100%;
+  background-position:
+    0 3.5rem,
+    0 3.5rem;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* 본문 줄 길이 제한 */
+@utility measure {
+  max-width: var(--measure);
+}
+
+/* =========================================================================
+   Modal (<dialog>)
+   ========================================================================= */
+@layer components {
+  .modal::backdrop {
+    background-color: var(--overlay);
+    backdrop-filter: blur(2px);
+  }
+
+  .modal[open] {
+    animation: modal-in var(--duration-base) var(--ease-out);
+  }
+
+  .modal[open]::backdrop {
+    animation: backdrop-in var(--duration-base) var(--ease-out);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}

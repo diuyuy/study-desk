@@ -16,3 +16,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 1. Do not write test code unless explicitly requested to do so.
 2. If anything is unclear, please ask the user for clarification.
+3. Do not run the dev server unless the user explicitly instructs you to run the server and check the UI.
