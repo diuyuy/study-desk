@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "type": "tsc --noEmit"
   },
   "dependencies": {
     "@dnd-kit/react": "^0.5.3",

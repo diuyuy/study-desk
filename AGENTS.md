@@ -11,6 +11,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Reference
 
 - Feature Spec: `reference/feature.md`
+- API configuration declared in `src/app/api/[...route]/route.ts`
+
+## Package Manager
+
+- pnpm
+
+### Lint Checking
+
+- `pnpm lint`
+
+### Type Checking
+
+- `pnpm type`
 
 ## Rules
 
