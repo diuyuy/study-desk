@@ -3,6 +3,7 @@ import { Hahmlet, IBM_Plex_Sans_KR, JetBrains_Mono } from "next/font/google";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui";
 import { sidebarInitScript } from "@/lib/sidebar-state";
+import { themeInitScript } from "@/lib/theme-state";
 import "./globals.css";
 
 /** 제목, 플래시카드 단어 등 표시용 서체 (가변 굵기) */
@@ -37,11 +38,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ko"
       className={`${hahmlet.variable} ${plexSansKr.variable} ${jetbrainsMono.variable} h-full antialiased`}
-      // sidebarInitScript 가 하이드레이션 전에 data-sidebar 를 붙이므로 속성 불일치 경고를 끈다
+      // 인라인 스크립트가 하이드레이션 전에 data-sidebar / data-theme 을 붙이므로 속성 불일치 경고를 끈다
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <QueryProvider>{children}</QueryProvider>
