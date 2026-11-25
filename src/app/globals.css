@@ -220,6 +220,9 @@
   }
 }
 
+/* ---- sidebar-collapsed: variant — <html data-sidebar="collapsed"> 일 때 ---- */
+@custom-variant sidebar-collapsed (&:where([data-sidebar="collapsed"] *));
+
 /* =========================================================================
    Tailwind theme variables
    ========================================================================= */
