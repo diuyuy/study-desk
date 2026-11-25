@@ -1,12 +1,13 @@
 import { ChevronRight, FileText, Folder, NotebookPen } from "lucide-react";
 import { entries, type StudyNote } from "../mock-notes";
 
-export type NoteSelection = { note: StudyNote; path: string[] };
+export type NoteSelection = { noteId: string; path: string[] };
 
 type NoteTreeProps = {
   expansion: ReadonlyMap<string, boolean>;
   onToggle: (key: string, open: boolean) => void;
-  selected: StudyNote;
+  notes: Readonly<Record<string, StudyNote>>;
+  selectedId: string;
   onSelect: (selection: NoteSelection, button: HTMLButtonElement) => void;
 };
 
@@ -15,7 +16,8 @@ const MAX_INDENT_DEPTH = 4;
 function NoteList({
   items,
   path,
-  selected,
+  notes,
+  selectedId,
   onSelect,
   expansion,
   onToggle,
@@ -59,7 +61,8 @@ function NoteList({
                     <NoteList
                       items={item.children}
                       path={folderPath}
-                      selected={selected}
+                      notes={notes}
+                      selectedId={selectedId}
                       onSelect={onSelect}
                       expansion={expansion}
                       onToggle={onToggle}
@@ -74,14 +77,17 @@ function NoteList({
             </li>
           );
         }
-        const active = selected === item.note;
+        const note = notes[item.noteId];
+        if (!note) return null;
+        const active = selectedId === note.id;
+        const title = note.title.trim() || "제목 없음";
         return (
-          <li key={item.note.title}>
+          <li key={note.id}>
             <button
               type="button"
               aria-current={active ? "page" : undefined}
               onClick={(event) =>
-                onSelect({ note: item.note, path }, event.currentTarget)
+                onSelect({ noteId: note.id, path }, event.currentTarget)
               }
               className={`flex w-full items-center gap-2 rounded-control px-2 py-2.5 text-left text-small ${active ? "bg-interactive-wash font-semibold" : "hover:bg-surface-sunken"}`}
             >
@@ -89,8 +95,8 @@ function NoteList({
                 aria-hidden
                 className="size-4 shrink-0 text-foreground-muted"
               />
-              <span className="truncate" title={item.note.title}>
-                {item.note.title}
+              <span className="truncate" title={title}>
+                {title}
               </span>
             </button>
           </li>

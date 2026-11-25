@@ -514,3 +514,77 @@
     background-position: -50% 0;
   }
 }
+
+/* =========================================================================
+   Note editor (Tiptap) — 본문 타이포그래피
+   ========================================================================= */
+@layer components {
+  .note-content {
+    @apply text-lead leading-8 outline-none;
+    overflow-wrap: anywhere;
+  }
+  .note-content > * + * {
+    @apply mt-4;
+  }
+  .note-content h1,
+  .note-content h2 {
+    @apply mt-9 font-display text-h3 font-semibold;
+  }
+  .note-content h3 {
+    @apply mt-7 font-display text-h4 font-semibold;
+  }
+  .note-content h4 {
+    @apply mt-6 font-display text-lead font-semibold;
+  }
+  .note-content > :first-child {
+    @apply mt-0;
+  }
+  .note-content ul {
+    @apply list-disc space-y-2 ps-6 marker:text-interactive;
+  }
+  .note-content ol {
+    @apply list-decimal space-y-2 ps-6 marker:text-interactive;
+  }
+  .note-content li {
+    @apply ps-1;
+  }
+  .note-content li > p + * {
+    @apply mt-2;
+  }
+  .note-content blockquote {
+    @apply border-s-2 border-border-strong ps-4 text-foreground-muted;
+  }
+  .note-content a {
+    @apply text-interactive underline underline-offset-4;
+  }
+  .note-content code {
+    @apply rounded-control bg-surface-sunken px-1 py-0.5 font-mono text-[0.9em];
+  }
+  .note-content pre {
+    @apply overflow-x-auto rounded-card bg-surface-sunken px-4 py-3 font-mono text-small leading-6;
+  }
+  .note-content pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+  .note-content hr {
+    @apply my-7 border-border;
+  }
+
+  /* KaTeX 수식 */
+  .note-content [data-type="block-math"] {
+    @apply my-7 overflow-x-auto border-y border-border bg-background px-2 py-5 text-center;
+  }
+  .note-content [data-type="inline-math"] {
+    @apply rounded-control px-0.5;
+  }
+  .note-content[contenteditable="true"] .tiptap-mathematics-render {
+    @apply cursor-pointer transition-colors hover:bg-interactive-wash;
+  }
+  .note-content .inline-math-error,
+  .note-content .block-math-error {
+    @apply font-mono text-small text-danger;
+  }
+  .note-content .ProseMirror-selectednode {
+    @apply outline-2 outline-offset-2 outline-focus-ring;
+  }
+}
