@@ -23,10 +23,10 @@ description: This is the guideline to follow when implementing CRUD features. Us
 
 ```ts
 //repository.ts
-export const insertOrganization = async (
+export async function insertOrganization(
   db: DBType,
   dto: CreateOrganizationDto,
-) => {
+) {
   const [newOrganization] = await db
     .insert(organizations)
     .values({
@@ -37,15 +37,15 @@ export const insertOrganization = async (
     .returning();
 
   return newOrganization ?? null;
-};
+}
 
 // service.ts
 import * as organizationRespository from "../repositories/organization.repository.ts";
 
-export const createOrganization = async (
+export async function createOrganization(
   db: DBType,
   dto: CreateOrganizationDto,
-) => {
+) {
   const newOrganization = await organizationRespository.insertOrganization(db, {
     ...dto,
     companyPhone: dto.companyPhone
@@ -58,7 +58,7 @@ export const createOrganization = async (
   }
 
   return mapOrganization(newOrganization);
-};
+}
 
 // route.ts
 organizationAdminRoute.post(
