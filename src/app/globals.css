@@ -464,6 +464,33 @@
 }
 
 /* =========================================================================
+   DropdownMenu (popover)
+   ========================================================================= */
+@layer components {
+  .dropdown-menu:popover-open {
+    animation: dropdown-in 140ms var(--ease-out);
+  }
+  .dropdown-menu[data-side="top"]:popover-open {
+    --dropdown-y: 4px;
+  }
+  .dropdown-menu[data-side="right"]:popover-open {
+    --dropdown-x: -4px;
+    --dropdown-y: 0px;
+  }
+  .dropdown-menu[data-side="left"]:popover-open {
+    --dropdown-x: 4px;
+    --dropdown-y: 0px;
+  }
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--dropdown-x, 0px), var(--dropdown-y, -4px)) scale(0.98);
+  }
+}
+
+/* =========================================================================
    Toast
    ========================================================================= */
 @layer components {
