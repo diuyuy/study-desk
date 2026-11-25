@@ -10,17 +10,19 @@ type AuthShellProps = {
 };
 
 /** 로그인/회원가입 화면이 공유하는 레이아웃: 로고 + 제목 + 종이 카드 */
-export function AuthShell({ title, description, footer, children }: AuthShellProps) {
+export function AuthShell({
+  title,
+  description,
+  footer,
+  children,
+}: AuthShellProps) {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12 sm:py-16">
       <div className="flex w-full max-w-sm flex-col gap-8">
         <header className="flex flex-col items-center gap-3 text-center">
-          <Link
-            href="/"
-            className="font-display text-h4 font-semibold tracking-tight text-foreground"
-          >
-            <span className="marker">Study</span> Desk
-          </Link>
+          <p className="font-display text-h4 font-semibold tracking-tight text-foreground">
+            Study Desk
+          </p>
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-h3 font-semibold">{title}</h1>
             <p className="text-small text-foreground-muted">{description}</p>
@@ -32,14 +34,22 @@ export function AuthShell({ title, description, footer, children }: AuthShellPro
         </div>
 
         {footer && (
-          <p className="text-center text-small text-foreground-muted">{footer}</p>
+          <p className="text-center text-small text-foreground-muted">
+            {footer}
+          </p>
         )}
       </div>
     </main>
   );
 }
 
-export function AuthLink({ href, children }: { href: string; children: ReactNode }) {
+export function AuthLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
   return (
     <Link
       href={href}

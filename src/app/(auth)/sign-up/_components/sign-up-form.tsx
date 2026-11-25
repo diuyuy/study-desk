@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { z } from "zod";
 import { Button, Field, Input } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import { useState, type SubmitEvent } from "react";
+import { z } from "zod";
 import { AuthDivider, FormError } from "../../_components/auth-shell";
 import {
   AFTER_AUTH_PATH,
@@ -83,7 +83,7 @@ export function SignUpForm() {
 
   const isPending = emailPending || googlePending;
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
 
