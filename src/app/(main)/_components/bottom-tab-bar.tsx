@@ -24,14 +24,14 @@ export function BottomTabBar() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-14 flex-col items-center justify-center gap-0.5 text-caption font-medium",
-                  "transition-colors duration-[120ms] ease-paper",
+                  "transition-colors duration-120 ease-paper",
                   active ? "text-foreground" : "text-foreground-muted",
                 )}
               >
                 <span
                   className={cn(
                     "flex h-7 w-12 items-center justify-center rounded-full",
-                    active && "bg-mark-wash",
+                    active && "bg-interactive-wash",
                   )}
                 >
                   <Icon aria-hidden className="size-5" />

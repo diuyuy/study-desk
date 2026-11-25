@@ -5,6 +5,8 @@ export * from "./input";
 export * from "./field";
 export * from "./badge";
 export * from "./select";
+export * from "./combobox";
+export * from "./dropdown-menu";
 export * from "./toast";
 export * from "./toast-store";
 export * from "./skeleton";

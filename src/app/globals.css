@@ -10,7 +10,7 @@
    - Rule       : 인덱스 카드의 하늘색 괘선 (테두리, 구분선)
    - Highlighter: 형광펜 노랑 — 이 앱에서 유일하게 "튀는" 요소.
                   활성 상태, 선택, 텍스트 강조에만 사용한다.
-   - Red pencil : 빨간 색연필 (위험, 오류, 인덱스 카드 여백선)
+   - Red pencil : 빨간 색연필 (위험, 오류)
    ========================================================================= */
 
 :root {
@@ -67,6 +67,7 @@
   --mark-foreground: var(--ink);
   --marker-ink: var(--highlighter); /* 텍스트 위에 긋는 형광펜 */
   --card-rule: color-mix(in oklab, var(--rule) 60%, transparent);
+  --card-headline: color-mix(in oklab, var(--pen) 55%, var(--rule)); /* 인덱스 카드 머리선 */
 
   --danger: var(--red-pencil);
   --danger-hover: var(--red-pencil-deep);
@@ -149,6 +150,7 @@
     --mark-wash: #3b3618;
     --marker-ink: rgb(255 225 77 / 0.3);
     --card-rule: rgb(143 162 255 / 0.12);
+    --card-headline: rgb(143 162 255 / 0.45);
     --danger: #ef6b5f;
     --danger-hover: #ff8a80;
     --danger-wash: #3a1f28;
@@ -188,6 +190,7 @@
   --mark-wash: #3b3618;
   --marker-ink: rgb(255 225 77 / 0.3);
   --card-rule: rgb(143 162 255 / 0.12);
+  --card-headline: rgb(143 162 255 / 0.45);
   --danger: #ef6b5f;
   --danger-hover: #ff8a80;
   --danger-wash: #3a1f28;
@@ -403,11 +406,11 @@
   box-decoration-break: clone;
 }
 
-/* 인덱스 카드: 빨간 머리선 + 하늘색 괘선 */
+/* 인덱스 카드: 파란 머리선 + 하늘색 괘선 */
 @utility index-card-rules {
   --rule-gap: 1.75rem;
   background-image:
-    linear-gradient(var(--red-pencil), var(--red-pencil)),
+    linear-gradient(var(--card-headline), var(--card-headline)),
     repeating-linear-gradient(
       to bottom,
       transparent 0,
@@ -457,6 +460,33 @@
 @keyframes backdrop-in {
   from {
     opacity: 0;
+  }
+}
+
+/* =========================================================================
+   DropdownMenu (popover)
+   ========================================================================= */
+@layer components {
+  .dropdown-menu:popover-open {
+    animation: dropdown-in 140ms var(--ease-out);
+  }
+  .dropdown-menu[data-side="top"]:popover-open {
+    --dropdown-y: 4px;
+  }
+  .dropdown-menu[data-side="right"]:popover-open {
+    --dropdown-x: -4px;
+    --dropdown-y: 0px;
+  }
+  .dropdown-menu[data-side="left"]:popover-open {
+    --dropdown-x: 4px;
+    --dropdown-y: 0px;
+  }
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--dropdown-x, 0px), var(--dropdown-y, -4px)) scale(0.98);
   }
 }
 
@@ -512,5 +542,79 @@
   }
   to {
     background-position: -50% 0;
+  }
+}
+
+/* =========================================================================
+   Note editor (Tiptap) — 본문 타이포그래피
+   ========================================================================= */
+@layer components {
+  .note-content {
+    @apply text-lead leading-8 outline-none;
+    overflow-wrap: anywhere;
+  }
+  .note-content > * + * {
+    @apply mt-4;
+  }
+  .note-content h1,
+  .note-content h2 {
+    @apply mt-9 font-display text-h3 font-semibold;
+  }
+  .note-content h3 {
+    @apply mt-7 font-display text-h4 font-semibold;
+  }
+  .note-content h4 {
+    @apply mt-6 font-display text-lead font-semibold;
+  }
+  .note-content > :first-child {
+    @apply mt-0;
+  }
+  .note-content ul {
+    @apply list-disc space-y-2 ps-6 marker:text-interactive;
+  }
+  .note-content ol {
+    @apply list-decimal space-y-2 ps-6 marker:text-interactive;
+  }
+  .note-content li {
+    @apply ps-1;
+  }
+  .note-content li > p + * {
+    @apply mt-2;
+  }
+  .note-content blockquote {
+    @apply border-s-2 border-border-strong ps-4 text-foreground-muted;
+  }
+  .note-content a {
+    @apply text-interactive underline underline-offset-4;
+  }
+  .note-content code {
+    @apply rounded-control bg-surface-sunken px-1 py-0.5 font-mono text-[0.9em];
+  }
+  .note-content pre {
+    @apply overflow-x-auto rounded-card bg-surface-sunken px-4 py-3 font-mono text-small leading-6;
+  }
+  .note-content pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+  .note-content hr {
+    @apply my-7 border-border;
+  }
+
+  /* KaTeX 수식 */
+  .note-content [data-type="block-math"] {
+    @apply my-7 overflow-x-auto border-y border-border bg-background px-2 py-5 text-center;
+  }
+  .note-content [data-type="inline-math"] {
+    @apply rounded-control px-0.5;
+  }
+  .note-content[contenteditable="true"] .tiptap-mathematics-render {
+    @apply cursor-pointer transition-colors hover:bg-interactive-wash;
+  }
+  .note-content .inline-math-error,
+  .note-content .block-math-error {
+    @apply font-mono text-small text-danger;
+  }
+  .note-content .ProseMirror-selectednode {
+    @apply outline-2 outline-offset-2 outline-focus-ring;
   }
 }
