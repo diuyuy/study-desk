@@ -16,14 +16,19 @@ type WordCardProps = {
  * 머리선(3.5rem) 위에 단어를, 괘선 간격(1.75rem)에 맞춘 행간으로 뜻을 적는다.
  * 카드 전체를 덮는 버튼으로 상세를 열고, 태그는 그 위에 올려 필터로 쓴다.
  */
-export function WordCard({ word, selectedTags, onOpen, onToggleTag }: WordCardProps) {
+export function WordCard({
+  word,
+  selectedTags,
+  onOpen,
+  onToggleTag,
+}: WordCardProps) {
   const visibleTags = word.tags.slice(0, MAX_VISIBLE_TAGS);
   const hiddenCount = word.tags.length - visibleTags.length;
 
   return (
     <Card
       variant="index"
-      className="relative min-h-[12.25rem] transition-[border-color,box-shadow] duration-[120ms] hover:border-border-strong hover:shadow-floating has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring"
+      className="relative min-h-49 transition-[border-color,box-shadow] duration-120 hover:border-border-strong hover:shadow-floating has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
     >
       <div className="flex h-14 items-end gap-2 px-5 pb-2">
         <h3 className="min-w-0 truncate font-display text-h4 font-semibold">
@@ -63,7 +68,9 @@ export function WordCard({ word, selectedTags, onOpen, onToggleTag }: WordCardPr
               </li>
             ))}
             {hiddenCount > 0 && (
-              <li className="shrink-0 text-caption text-foreground-subtle">+{hiddenCount}</li>
+              <li className="shrink-0 text-caption text-foreground-subtle">
+                +{hiddenCount}
+              </li>
             )}
           </ul>
 

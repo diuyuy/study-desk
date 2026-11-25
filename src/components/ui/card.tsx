@@ -1,5 +1,5 @@
-import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
+import type { ComponentProps } from "react";
 
 export type CardVariant = "sheet" | "sunken" | "index";
 
@@ -30,7 +30,7 @@ export function Card({
         "flex flex-col rounded-card text-foreground",
         variants[variant],
         interactive &&
-          "cursor-pointer transition-[border-color,box-shadow] duration-[120ms] hover:border-border-strong hover:shadow-lifted",
+          "cursor-pointer transition-[border-color,box-shadow] duration-120 hover:border-border-strong hover:shadow-lifted",
         className,
       )}
       {...props}

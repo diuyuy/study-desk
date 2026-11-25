@@ -1,6 +1,7 @@
 import { globalExceptionHandler } from "@/server/common/errors/global-exception-handler";
 import { registerMiddlewares } from "@/server/common/initialize/register-middleware";
 import { sessionMiddleware } from "@/server/common/middleware/session.middleware";
+import wordRoute from "@/server/features/words/word.route";
 import { Env } from "@/types/server";
 import { handle } from "@hono/vercel";
 import { Hono } from "hono";
@@ -18,6 +19,7 @@ registerMiddlewares(app);
 
 // **Protected Routes
 app.use(sessionMiddleware);
+app.route("/words", wordRoute);
 
 export const GET = handle(app);
 

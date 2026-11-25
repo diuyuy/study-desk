@@ -15,6 +15,7 @@ import {
   type RefObject,
 } from "react";
 import { cn } from "@/lib/cn";
+import { getOptions, positionPopover } from "./listbox-utils";
 
 /* =========================================================================
    Select
@@ -59,14 +60,6 @@ function useSelectContext(component: string) {
   const ctx = use(SelectContext);
   if (!ctx) throw new Error(`<${component}> 는 <Select> 안에서 사용해야 합니다.`);
   return ctx;
-}
-
-/** 열린 목록 안의 선택 가능한 옵션들 (DOM 순서) */
-function getOptions(content: HTMLElement | null) {
-  if (!content) return [];
-  return Array.from(
-    content.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])'),
-  );
 }
 
 /* ---- Root --------------------------------------------------------------- */
@@ -356,10 +349,6 @@ export function SelectValue({ placeholder, className, ...props }: SelectValuePro
 
 /* ---- Content ------------------------------------------------------------ */
 
-const VIEWPORT_GAP = 8;
-const TRIGGER_GAP = 4;
-const MAX_HEIGHT = 320;
-
 export type SelectContentProps = ComponentProps<"div">;
 
 export function SelectContent({ className, children, style, ...props }: SelectContentProps) {
@@ -370,29 +359,7 @@ export function SelectContent({ className, children, style, ...props }: SelectCo
   const position = useCallback(() => {
     const trigger = triggerRef.current;
     const content = contentRef.current;
-    if (!trigger || !content) return;
-
-    const rect = trigger.getBoundingClientRect();
-    content.style.minWidth = `${rect.width}px`;
-    content.style.maxHeight = "";
-    const naturalHeight = Math.min(content.scrollHeight, MAX_HEIGHT);
-
-    const below = window.innerHeight - rect.bottom - TRIGGER_GAP - VIEWPORT_GAP;
-    const above = rect.top - TRIGGER_GAP - VIEWPORT_GAP;
-    const placeBelow = below >= naturalHeight || below >= above;
-    const maxHeight = Math.min(MAX_HEIGHT, placeBelow ? below : above);
-    const height = Math.min(naturalHeight, maxHeight);
-
-    const width = content.offsetWidth;
-    const left = Math.min(
-      Math.max(rect.left, VIEWPORT_GAP),
-      window.innerWidth - width - VIEWPORT_GAP,
-    );
-
-    content.style.maxHeight = `${maxHeight}px`;
-    content.style.left = `${Math.max(left, VIEWPORT_GAP)}px`;
-    content.style.top = `${placeBelow ? rect.bottom + TRIGGER_GAP : rect.top - TRIGGER_GAP - height}px`;
-    content.dataset.side = placeBelow ? "bottom" : "top";
+    if (trigger && content) positionPopover(trigger, content);
   }, [triggerRef, contentRef]);
 
   // 열기/닫기 + 열릴 때 선택된 항목을 활성화

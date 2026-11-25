@@ -2,13 +2,9 @@
 
 ## Instructions
 
-`reference/api-endpoints/endpoint-example.md` 내용 참고해서 `src/features/category/category.route.ts`에 있는 엔드포인트들 `reference/api-endpoints/category-api-endpoints.md`에 작성해주세요.
+아래 예시를 참고해서 `src/app/(main)/words/page.tsx`에 필요한 엔드포인트들을 `reference/api-endpoints/word-api-endpoints.md`에 작성해주세요.
 
-## CAUTION
-
-스키마에서 `.openapi()` 부분은 작성하지 말아주세요.
-
-**Base Path**: `/api/categories`
+**Base Path**: `/api/words`
 
 ## Examle
 
