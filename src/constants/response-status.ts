@@ -89,6 +89,13 @@ export const RESPONSE_STATUS = {
     description: "존재하지 API endpoint",
   },
 
+  WORD_NOT_FOUND: {
+    status: 404,
+    code: "WORD_NOT_FOUND",
+    message: "존재하지 않는 단어 입니다.",
+    description: "존재하지 단어",
+  },
+
   NOTE_NOT_FOUND: {
     status: 404,
     code: "NOTE_NOT_FOUND",

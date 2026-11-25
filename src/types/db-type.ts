@@ -1,4 +1,3 @@
-import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
-import type { PgDatabase } from "drizzle-orm/pg-core";
+import { db } from "@/db/db";
 
-export type DBType = PgDatabase<NodePgQueryResultHKT>;
+export type DBType = typeof db;
