@@ -23,10 +23,10 @@ export function SidebarNav() {
                 title={collapsed ? label : undefined}
                 className={cn(
                   "flex h-10 items-center gap-3 rounded-control px-3 text-small font-medium",
-                  "transition-colors duration-[120ms] ease-paper",
+                  "transition-colors duration-120 ease-paper",
                   "sidebar-collapsed:justify-center sidebar-collapsed:px-0",
                   active
-                    ? "bg-mark-wash text-foreground"
+                    ? "bg-interactive-wash text-interactive"
                     : "text-foreground-muted hover:bg-surface-sunken hover:text-foreground",
                 )}
               >
