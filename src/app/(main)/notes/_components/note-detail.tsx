@@ -7,6 +7,7 @@ import { useId, useState, type Ref } from "react";
 import { Button, Skeleton, toast } from "@/components/ui";
 import { useAutoSave, type SaveStatus } from "../_lib/use-auto-save";
 import type { StudyNote } from "../mock-notes";
+import { NoteToc } from "./note-toc";
 
 // Tiptap 은 렌더 중 Math.random() 을 호출하므로 서버 프리렌더에서 제외한다.
 const NoteEditor = dynamic(
@@ -110,11 +111,14 @@ export function NoteDetail({
           노트 목록
         </button>
         {/* 스크롤해도 상단에 고정. 좌우 패딩만큼 배경을 넓혀 본문이 비치지 않게 한다. */}
-        <div className="sticky top-0 z-20 -mx-5 flex h-14 items-center justify-between gap-3 bg-surface/95 px-5 backdrop-blur md:-mx-8 md:px-8 lg:-mx-12 lg:px-12">
+        <div
+          data-sticky-chrome
+          className="sticky top-0 z-20 -mx-5 flex h-14 items-center justify-between gap-3 bg-surface/95 px-5 backdrop-blur md:-mx-8 md:px-8 lg:-mx-12 lg:px-12">
           <p className="min-w-0 truncate text-small text-foreground-muted">
             {["노트", ...path].join(" › ")}
           </p>
           <div className="flex shrink-0 items-center gap-1">
+            <NoteToc editor={editor} />
             <Button
               variant="ghost"
               size="sm"

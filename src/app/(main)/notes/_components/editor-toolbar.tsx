@@ -101,6 +101,7 @@ export function EditorToolbar({
     <div
       role="toolbar"
       aria-label="서식"
+      data-sticky-chrome
       className="sticky top-14 z-10 -mx-2 flex items-center gap-0.5 overflow-x-auto border-b border-border bg-surface/95 px-2 py-2 backdrop-blur"
     >
       <ToolButton icon={Undo2} label="실행 취소" disabled={!blocks.canUndo} onClick={() => run().undo().run()} />
