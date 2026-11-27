@@ -16,7 +16,7 @@ import {
   findCurrentHeading,
   scrollToHeading,
   useHeadings,
-} from "../_lib/use-headings";
+} from "../_hooks/use-headings";
 
 const indent: Record<number, string> = { 2: "", 3: "pl-6", 4: "pl-9" };
 

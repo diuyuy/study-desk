@@ -1,7 +1,7 @@
 "use client";
 
-import type { useResizableWidth } from "../_lib/use-resizable-width";
 import { EXPLORER_WIDTH } from "@/lib/note-explorer-state";
+import type { useResizableWidth } from "../_hooks/use-resizable-width";
 
 type ResizeHandleProps = {
   width: number;
@@ -27,11 +27,11 @@ export function ExplorerResizeHandle({
       tabIndex={0}
       title="드래그해서 너비 조절 · 더블클릭으로 초기화"
       {...handleProps}
-      className="group absolute inset-y-0 -end-1 z-10 hidden w-2 cursor-col-resize touch-none outline-none md:block"
+      className="group absolute inset-y-0 -inset-e-1 z-10 hidden w-2 cursor-col-resize touch-none outline-none md:block"
     >
       <span
         aria-hidden
-        className="absolute inset-y-0 start-1/2 w-px -translate-x-1/2 bg-border transition-[background-color,width] group-hover:w-0.5 group-hover:bg-interactive group-focus-visible:w-0.5 group-focus-visible:bg-interactive group-data-dragging:w-0.5 group-data-dragging:bg-interactive"
+        className="absolute inset-y-0 inset-s-1/2 w-px -translate-x-1/2 bg-border transition-[background-color,width] group-hover:w-0.5 group-hover:bg-interactive group-focus-visible:w-0.5 group-focus-visible:bg-interactive group-data-dragging:w-0.5 group-data-dragging:bg-interactive"
       />
     </div>
   );

@@ -13,7 +13,6 @@ import {
   DragDropProvider,
   PointerSensor,
   useDraggable,
-  useDragOperation,
   useDroppable,
 } from "@dnd-kit/react";
 import {
@@ -29,21 +28,26 @@ import {
 } from "lucide-react";
 import {
   type KeyboardEvent,
-  type MouseEvent,
   type ReactNode,
   useEffect,
   useId,
   useRef,
   useState,
 } from "react";
+import { useContextMenu } from "../_hooks/use-context-menu";
+import {
+  canDrop,
+  type DragData,
+  type DropTargetData,
+  useDropHighlight,
+} from "../_hooks/use-drop-highlight";
+import { useResizableWidth } from "../_hooks/use-resizable-width";
 import {
   collectContents,
   folderAt,
   hasChildFolder,
   isPathPrefix,
-  samePath,
 } from "../_lib/move-entry";
-import { useResizableWidth } from "../_lib/use-resizable-width";
 import type { NoteEntry, StudyNote } from "../mock-notes";
 import { ExplorerResizeHandle } from "./explorer-resize-handle";
 
@@ -74,13 +78,6 @@ type NoteTreeProps = {
 export type DeleteTarget =
   | { kind: "folder"; folderPath: string[] }
   | { kind: "note"; noteId: string };
-
-/** 드래그 중인 항목에 실어 두는 정보. parentPath 는 지금 들어 있는 폴더(빈 배열이면 루트)다. */
-type DragData =
-  | { kind: "note"; noteId: string; parentPath: string[] }
-  | { kind: "folder"; folderPath: string[]; parentPath: string[] };
-/** 드롭 대상(폴더 또는 루트)에 실어 두는 정보. path 가 빈 배열이면 루트다. */
-type DropTargetData = { path: string[]; children: NoteEntry[] };
 
 export type MoveRequest =
   | { kind: "note"; noteId: string; target: string[] }
@@ -145,29 +142,6 @@ function sortEntries(
   return [...folders, ...noteItems];
 }
 
-/**
- * 드래그 중인 항목을 이 폴더에 놓았을 때 실제로 위치가 바뀌는지 판단한다.
- * - 이미 들어 있는 폴더면 바뀌지 않는다.
- * - 폴더는 이름 경로로 구분하므로 같은 이름의 폴더가 이미 있는 곳에는 놓을 수 없다.
- * (자기 자신·하위 폴더는 droppable 의 accept 에서 미리 걸러진다.)
- */
-function canDrop(data: DragData, target: DropTargetData) {
-  if (samePath(data.parentPath, target.path)) return false;
-  if (data.kind === "note") return true;
-  const name = data.folderPath[data.folderPath.length - 1];
-  return (
-    !isPathPrefix(data.folderPath, target.path) &&
-    !hasChildFolder(target.children, name)
-  );
-}
-
-/** 드롭 대상이면서 놓았을 때 실제로 옮겨지는 경우에만 강조한다. */
-function useDropHighlight(isDropTarget: boolean, target: DropTargetData) {
-  const { source } = useDragOperation();
-  const data = source?.data as DragData | undefined;
-  return isDropTarget && !!data && canDrop(data, target);
-}
-
 function NoteList({
   items,
   path,
@@ -195,41 +169,6 @@ function NoteList({
       )}
     </ul>
   );
-}
-
-/** 우클릭 메뉴를 띄울 화면 좌표를 관리한다. 메뉴가 닫히면 포커스를 항목 버튼으로 되돌린다. */
-function useContextMenu() {
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  /** null 이면 닫힘 */
-  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
-
-  function openMenu(event: MouseEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    // Shift+F10·메뉴 키처럼 키보드로 연 경우에는 좌표가 없으므로 항목 버튼 아래에 띄운다.
-    if (event.clientX === 0 && event.clientY === 0) {
-      const rect = event.currentTarget.getBoundingClientRect();
-      setMenuAt({ x: rect.left + 8, y: rect.bottom });
-    } else {
-      setMenuAt({ x: event.clientX, y: event.clientY });
-    }
-  }
-
-  function handleOpenChange(next: boolean) {
-    if (next) return;
-    setMenuAt(null);
-    // 메뉴의 기준점은 포커스를 받을 수 없으므로, 포커스가 갈 곳을 잃었으면 항목 버튼으로 되돌린다.
-    requestAnimationFrame(() => {
-      const active = document.activeElement;
-      if (!active || active === document.body) buttonRef.current?.focus();
-    });
-  }
-
-  /** 이름 변경을 취소했을 때 등, 다시 그려진 항목 버튼으로 포커스를 옮긴다. */
-  function focusButton() {
-    requestAnimationFrame(() => buttonRef.current?.focus());
-  }
-
-  return { buttonRef, menuAt, openMenu, handleOpenChange, focusButton };
 }
 
 /** 폴더·노트 우클릭 메뉴: (폴더만) 노트 추가·폴더 추가, 이름 변경, 삭제 */

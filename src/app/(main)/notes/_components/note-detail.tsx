@@ -5,7 +5,7 @@ import { ArrowLeft, Check, Copy, PencilLine } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type Ref } from "react";
 import { Button, Skeleton, toast } from "@/components/ui";
-import { useAutoSave, type SaveStatus } from "../_lib/use-auto-save";
+import { useAutoSave, type SaveStatus } from "../_hooks/use-auto-save";
 import type { StudyNote } from "../mock-notes";
 import { NoteToc } from "./note-toc";
 

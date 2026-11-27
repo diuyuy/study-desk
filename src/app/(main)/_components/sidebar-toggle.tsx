@@ -5,7 +5,7 @@ import { PanelLeft } from "lucide-react";
 import {
   setSidebarCollapsed,
   useSidebarCollapsed,
-} from "./use-sidebar-collapsed";
+} from "../_hooks/use-sidebar-collapsed";
 
 export function SidebarToggle() {
   const collapsed = useSidebarCollapsed();
