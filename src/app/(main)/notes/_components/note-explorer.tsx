@@ -99,12 +99,6 @@ const ROOT_COLLISION_PRIORITY = 1;
 const folderCollisionPriority = (depth: number) =>
   ROOT_COLLISION_PRIORITY + depth;
 
-/**
- * 이 깊이까지는 넓게(ms-2) 들여쓰고, 그보다 깊은 단계는 가이드 라인만 유지한 채 좁게 들여쓴다.
- * 깊은 항목은 탐색기 너비를 넓혀서 확인한다.
- */
-const MAX_INDENT_DEPTH = 4;
-
 const DROP_HIGHLIGHT = "ring-2 ring-inset ring-interactive";
 
 /** 한글·영문을 사전 순으로, 숫자는 크기 순으로(노트 2 < 노트 10) 비교한다. */
@@ -446,9 +440,7 @@ function FolderItem({
         }
       />
       {open && (
-        <div
-          className={`border-s border-border ps-1 ${path.length < MAX_INDENT_DEPTH ? "ms-2" : ""}`}
-        >
+        <div className="ms-2 border-s border-border ps-1">
           {item.children.length ? (
             <NoteList items={item.children} path={folderPath} {...treeProps} />
           ) : (
