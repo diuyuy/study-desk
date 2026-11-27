@@ -130,7 +130,8 @@ export function NoteDetail({
         {/* 스크롤해도 상단에 고정. 좌우 패딩만큼 배경을 넓혀 본문이 비치지 않게 한다. */}
         <div
           data-sticky-chrome
-          className="sticky top-0 z-20 -mx-5 flex h-14 items-center justify-between gap-3 bg-surface/95 px-5 backdrop-blur md:-mx-8 md:px-8 lg:-mx-12 lg:px-12">
+          className="sticky top-0 z-20 -mx-5 flex h-14 items-center justify-between gap-3 bg-surface/95 px-5 backdrop-blur md:-mx-8 md:px-8 lg:-mx-12 lg:px-12"
+        >
           <p className="min-w-0 truncate text-small text-foreground-muted">
             {["노트", ...path].join(" › ")}
           </p>

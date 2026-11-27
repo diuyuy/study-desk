@@ -54,7 +54,8 @@ const ComboboxContext = createContext<ComboboxContextValue | null>(null);
 
 function useComboboxContext(component: string) {
   const ctx = use(ComboboxContext);
-  if (!ctx) throw new Error(`<${component}> 는 <Combobox> 안에서 사용해야 합니다.`);
+  if (!ctx)
+    throw new Error(`<${component}> 는 <Combobox> 안에서 사용해야 합니다.`);
   return ctx;
 }
 
@@ -139,8 +140,16 @@ export function ComboboxInput({
   onBlur,
   ...props
 }: ComboboxInputProps) {
-  const { open, setOpen, select, listboxId, activeId, setActiveId, inputRef, contentRef } =
-    useComboboxContext("ComboboxInput");
+  const {
+    open,
+    setOpen,
+    select,
+    listboxId,
+    activeId,
+    setActiveId,
+    inputRef,
+    contentRef,
+  } = useComboboxContext("ComboboxInput");
 
   const move = (dir: "next" | "prev") => {
     const options = getOptions(contentRef.current);
@@ -177,7 +186,8 @@ export function ComboboxInput({
         else move("prev");
         return;
       case "Enter": {
-        const active = open && activeId ? document.getElementById(activeId) : null;
+        const active =
+          open && activeId ? document.getElementById(activeId) : null;
         if (active?.dataset.value !== undefined) {
           e.preventDefault();
           select(active.dataset.value);
@@ -233,9 +243,20 @@ export function ComboboxInput({
 
 export type ComboboxContentProps = Omit<ComponentProps<"div">, "ref">;
 
-export function ComboboxContent({ className, children, ...props }: ComboboxContentProps) {
-  const { open, listboxId, activeId, setActiveId, anchorRef, inputRef, contentRef } =
-    useComboboxContext("ComboboxContent");
+export function ComboboxContent({
+  className,
+  children,
+  ...props
+}: ComboboxContentProps) {
+  const {
+    open,
+    listboxId,
+    activeId,
+    setActiveId,
+    anchorRef,
+    inputRef,
+    contentRef,
+  } = useComboboxContext("ComboboxContent");
 
   const position = useCallback(() => {
     const anchor = anchorRef.current ?? inputRef.current;
@@ -281,7 +302,8 @@ export function ComboboxContent({ className, children, ...props }: ComboboxConte
 
   // 키보드로 이동한 항목이 보이도록 스크롤
   useEffect(() => {
-    if (open && activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+    if (open && activeId)
+      document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
   }, [open, activeId]);
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "./button";
 import { useToastStore, type ToastData, type ToastTone } from "./toast-store";
 
@@ -118,7 +118,9 @@ function ToastItem({ toast, paused }: { toast: ToastData; paused: boolean }) {
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5">
         <p className="text-small font-medium">{title}</p>
         {toast.description && (
-          <p className="text-small text-foreground-muted">{toast.description}</p>
+          <p className="text-small text-foreground-muted">
+            {toast.description}
+          </p>
         )}
       </div>
 
@@ -140,7 +142,7 @@ function ToastItem({ toast, paused }: { toast: ToastData; paused: boolean }) {
         type="button"
         aria-label="알림 닫기"
         onClick={() => dismiss(id)}
-        className="grid size-8 shrink-0 place-items-center rounded-control text-foreground-subtle transition-colors duration-[120ms] hover:bg-surface-sunken hover:text-foreground"
+        className="grid size-8 shrink-0 place-items-center rounded-control text-foreground-subtle transition-colors duration-120 hover:bg-surface-sunken hover:text-foreground"
       >
         <svg
           aria-hidden

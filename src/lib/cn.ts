@@ -11,7 +11,17 @@ type ClassValue = string | number | false | null | undefined;
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["caption", "small", "body", "lead", "h4", "h3", "h2", "h1", "display"],
+      text: [
+        "caption",
+        "small",
+        "body",
+        "lead",
+        "h4",
+        "h3",
+        "h2",
+        "h1",
+        "display",
+      ],
       radius: ["control", "card", "dialog"],
       shadow: ["sheet", "lifted", "floating"],
       font: ["display"],

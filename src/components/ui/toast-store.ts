@@ -98,7 +98,11 @@ function show(title: ReactNode, options: ToastOptions = {}) {
     tone,
     duration:
       options.duration ??
-      (tone === "loading" ? Infinity : tone === "danger" ? DANGER_DURATION : DEFAULT_DURATION),
+      (tone === "loading"
+        ? Infinity
+        : tone === "danger"
+          ? DANGER_DURATION
+          : DEFAULT_DURATION),
     action: options.action,
     open: true,
   });
@@ -121,17 +125,29 @@ export const toast = Object.assign(show, {
   loading: (title: ReactNode, options?: ToneOptions) =>
     show(title, { ...options, tone: "loading" }),
   /** 진행 중에는 로딩 토스트를, 끝나면 같은 자리에서 결과로 바꾼다 */
-  promise: <T>(promise: Promise<T>, messages: PromiseMessages<T>, options?: ToneOptions) => {
-    const id = show(messages.loading, { ...options, tone: "loading", duration: Infinity });
+  promise: <T>(
+    promise: Promise<T>,
+    messages: PromiseMessages<T>,
+    options?: ToneOptions,
+  ) => {
+    const id = show(messages.loading, {
+      ...options,
+      tone: "loading",
+      duration: Infinity,
+    });
     promise.then(
       (data) =>
         show(
-          typeof messages.success === "function" ? messages.success(data) : messages.success,
+          typeof messages.success === "function"
+            ? messages.success(data)
+            : messages.success,
           { ...options, id, tone: "success" },
         ),
       (error: unknown) =>
         show(
-          typeof messages.error === "function" ? messages.error(error) : messages.error,
+          typeof messages.error === "function"
+            ? messages.error(error)
+            : messages.error,
           { ...options, id, tone: "danger" },
         ),
     );

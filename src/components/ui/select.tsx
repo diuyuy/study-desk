@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import {
   createContext,
   use,
@@ -14,7 +15,6 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { cn } from "@/lib/cn";
 import { getOptions, positionPopover } from "./listbox-utils";
 
 /* =========================================================================
@@ -58,7 +58,8 @@ const SelectContext = createContext<SelectContextValue | null>(null);
 
 function useSelectContext(component: string) {
   const ctx = use(SelectContext);
-  if (!ctx) throw new Error(`<${component}> 는 <Select> 안에서 사용해야 합니다.`);
+  if (!ctx)
+    throw new Error(`<${component}> 는 <Select> 안에서 사용해야 합니다.`);
   return ctx;
 }
 
@@ -121,7 +122,9 @@ export function Select({
   // SelectValue 가 선택된 항목의 라벨을 보여줄 수 있도록 항목별 라벨을 모은다
   const registerItem = useCallback((itemValue: string, label: ReactNode) => {
     setLabels((prev) =>
-      prev.get(itemValue) === label ? prev : new Map(prev).set(itemValue, label),
+      prev.get(itemValue) === label
+        ? prev
+        : new Map(prev).set(itemValue, label),
     );
     return () => {
       setLabels((prev) => {
@@ -190,7 +193,11 @@ export function SelectTrigger({
     if (dir === "first") index = 0;
     else if (dir === "last") index = options.length - 1;
     else if (current === -1) index = dir === "next" ? 0 : options.length - 1;
-    else index = Math.min(Math.max(current + (dir === "next" ? 1 : -1), 0), options.length - 1);
+    else
+      index = Math.min(
+        Math.max(current + (dir === "next" ? 1 : -1), 0),
+        options.length - 1,
+      );
     setActiveId(options[index].id);
   };
 
@@ -204,12 +211,22 @@ export function SelectTrigger({
     // 같은 글자를 반복 입력하면 해당 글자로 시작하는 항목을 순환
     const repeated = state.query.split("").every((c) => c === state.query[0]);
     const query = repeated ? state.query[0] : state.query;
-    const currentId = open ? activeId : options.find((o) => o.dataset.value === value)?.id;
+    const currentId = open
+      ? activeId
+      : options.find((o) => o.dataset.value === value)?.id;
     const start = options.findIndex((o) => o.id === currentId);
-    const ordered = [...options.slice(start + 1), ...options.slice(0, start + 1)];
-    const candidates = repeated ? ordered : [...options.slice(start), ...options.slice(0, start)];
+    const ordered = [
+      ...options.slice(start + 1),
+      ...options.slice(0, start + 1),
+    ];
+    const candidates = repeated
+      ? ordered
+      : [...options.slice(start), ...options.slice(0, start)];
     const match = candidates.find((o) =>
-      (o.dataset.textValue ?? o.textContent ?? "").trim().toLowerCase().startsWith(query),
+      (o.dataset.textValue ?? o.textContent ?? "")
+        .trim()
+        .toLowerCase()
+        .startsWith(query),
     );
     if (!match) return;
     if (open) setActiveId(match.id);
@@ -296,7 +313,7 @@ export function SelectTrigger({
       onKeyDown={handleKeyDown}
       className={cn(
         "flex h-10 w-full items-center justify-between gap-2 rounded-control border bg-surface pr-2.5 pl-3 text-left text-body text-foreground",
-        "transition-[border-color,box-shadow] duration-[120ms]",
+        "transition-[border-color,box-shadow] duration-120",
         "focus-visible:border-interactive focus-visible:ring-3 focus-visible:ring-interactive-wash focus-visible:outline-none",
         "disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-foreground-subtle",
         invalid
@@ -317,7 +334,7 @@ export function SelectTrigger({
         strokeLinecap="round"
         strokeLinejoin="round"
         className={cn(
-          "size-4 shrink-0 text-foreground-muted transition-transform duration-[120ms]",
+          "size-4 shrink-0 text-foreground-muted transition-transform duration-120",
           open && "rotate-180",
         )}
       >
@@ -333,13 +350,21 @@ export type SelectValueProps = Omit<ComponentProps<"span">, "children"> & {
   placeholder?: ReactNode;
 };
 
-export function SelectValue({ placeholder, className, ...props }: SelectValueProps) {
+export function SelectValue({
+  placeholder,
+  className,
+  ...props
+}: SelectValueProps) {
   const { value, labels } = useSelectContext("SelectValue");
   const hasValue = value !== undefined && value !== "";
 
   return (
     <span
-      className={cn("min-w-0 flex-1 truncate", !hasValue && "text-foreground-subtle", className)}
+      className={cn(
+        "min-w-0 flex-1 truncate",
+        !hasValue && "text-foreground-subtle",
+        className,
+      )}
       {...props}
     >
       {hasValue ? labels.get(value) : placeholder}
@@ -351,9 +376,22 @@ export function SelectValue({ placeholder, className, ...props }: SelectValuePro
 
 export type SelectContentProps = ComponentProps<"div">;
 
-export function SelectContent({ className, children, style, ...props }: SelectContentProps) {
-  const { open, setOpen, value, listboxId, activeId, setActiveId, triggerRef, contentRef } =
-    useSelectContext("SelectContent");
+export function SelectContent({
+  className,
+  children,
+  style,
+  ...props
+}: SelectContentProps) {
+  const {
+    open,
+    setOpen,
+    value,
+    listboxId,
+    activeId,
+    setActiveId,
+    triggerRef,
+    contentRef,
+  } = useSelectContext("SelectContent");
 
   // 트리거 기준으로 위치 계산. 아래 공간이 부족하면 위로 뒤집는다.
   const position = useCallback(() => {
@@ -371,7 +409,8 @@ export function SelectContent({ className, children, style, ...props }: SelectCo
       if (!content.matches(":popover-open")) content.showPopover();
       position();
       const options = getOptions(content);
-      const selected = options.find((o) => o.dataset.value === value) ?? options[0];
+      const selected =
+        options.find((o) => o.dataset.value === value) ?? options[0];
       setActiveId(selected?.id ?? null);
     } else {
       if (content.matches(":popover-open")) content.hidePopover();
@@ -387,7 +426,11 @@ export function SelectContent({ className, children, style, ...props }: SelectCo
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || contentRef.current?.contains(target)) return;
+      if (
+        triggerRef.current?.contains(target) ||
+        contentRef.current?.contains(target)
+      )
+        return;
       setOpen(false);
     };
     const onScroll = (e: Event) => {
@@ -407,7 +450,8 @@ export function SelectContent({ className, children, style, ...props }: SelectCo
 
   // 키보드로 이동한 항목이 보이도록 스크롤
   useEffect(() => {
-    if (open && activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+    if (open && activeId)
+      document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
   }, [open, activeId]);
 
   return (
@@ -450,13 +494,21 @@ export function SelectItem({
   children,
   ...props
 }: SelectItemProps) {
-  const { value: selectedValue, activeId, setActiveId, select, registerItem } =
-    useSelectContext("SelectItem");
+  const {
+    value: selectedValue,
+    activeId,
+    setActiveId,
+    select,
+    registerItem,
+  } = useSelectContext("SelectItem");
   const id = useId();
   const selected = selectedValue === value;
   const active = activeId === id;
 
-  useLayoutEffect(() => registerItem(value, children), [registerItem, value, children]);
+  useLayoutEffect(
+    () => registerItem(value, children),
+    [registerItem, value, children],
+  );
 
   return (
     <div
@@ -530,7 +582,10 @@ export function SelectLabel({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export function SelectSeparator({ className, ...props }: ComponentProps<"div">) {
+export function SelectSeparator({
+  className,
+  ...props
+}: ComponentProps<"div">) {
   return (
     <div
       role="separator"

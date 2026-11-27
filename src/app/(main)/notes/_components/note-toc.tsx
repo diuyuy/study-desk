@@ -44,7 +44,10 @@ export function NoteToc({ editor }: { editor: Editor | null }) {
           <span className="sr-only sm:hidden">목차</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
+      <DropdownMenuContent
+        align="end"
+        className="w-72 max-w-[calc(100vw-2rem)]"
+      >
         <DropdownMenuLabel>목차</DropdownMenuLabel>
         {headings.map(({ level, text, pos }) => {
           const label = text.trim() || "빈 제목";

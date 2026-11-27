@@ -62,11 +62,14 @@ type DropdownMenuContextValue = {
   initialFocusRef: RefObject<"first" | "last" | null>;
 };
 
-const DropdownMenuContext = createContext<DropdownMenuContextValue | null>(null);
+const DropdownMenuContext = createContext<DropdownMenuContextValue | null>(
+  null,
+);
 
 function useDropdownMenuContext(component: string) {
   const ctx = use(DropdownMenuContext);
-  if (!ctx) throw new Error(`<${component}> 는 <DropdownMenu> 안에서 사용해야 합니다.`);
+  if (!ctx)
+    throw new Error(`<${component}> 는 <DropdownMenu> 안에서 사용해야 합니다.`);
   return ctx;
 }
 
@@ -75,9 +78,9 @@ const ITEM_SELECTOR = '[role^="menuitem"]:not([aria-disabled="true"])';
 function getItems(content: HTMLElement | null) {
   if (!content) return [];
   // 중첩된 서브메뉴의 항목은 제외하고 이 메뉴에 직접 속한 항목만
-  return Array.from(content.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter(
-    (el) => el.closest('[role="menu"]') === content,
-  );
+  return Array.from(
+    content.querySelectorAll<HTMLElement>(ITEM_SELECTOR),
+  ).filter((el) => el.closest('[role="menu"]') === content);
 }
 
 /* ---- Root --------------------------------------------------------------- */
@@ -115,7 +118,15 @@ export function DropdownMenu({
 
   return (
     <DropdownMenuContext
-      value={{ open, setOpen, triggerId, contentId, triggerRef, contentRef, initialFocusRef }}
+      value={{
+        open,
+        setOpen,
+        triggerId,
+        contentId,
+        triggerRef,
+        contentRef,
+        initialFocusRef,
+      }}
     >
       {children}
     </DropdownMenuContext>
@@ -172,7 +183,9 @@ export function DropdownMenuTrigger({
 
   // asChild 일 때 자식의 기존 ref 도 함께 유지한다
   const childRef =
-    asChild && isValidElement<TriggerChildProps>(children) ? children.props.ref : undefined;
+    asChild && isValidElement<TriggerChildProps>(children)
+      ? children.props.ref
+      : undefined;
   const composedRef = useCallback(
     (node: HTMLElement | null) => {
       setRef(triggerRef, node);
@@ -315,7 +328,9 @@ function MenuPanel({
     if (dir === "first") index = 0;
     else if (dir === "last") index = items.length - 1;
     else if (current === -1) index = dir === "next" ? 0 : items.length - 1;
-    else index = (current + (dir === "next" ? 1 : -1) + items.length) % items.length;
+    else
+      index =
+        (current + (dir === "next" ? 1 : -1) + items.length) % items.length;
     items[index].focus();
   };
 
@@ -331,10 +346,16 @@ function MenuPanel({
     const start = items.indexOf(document.activeElement as HTMLElement);
     const candidates = repeated
       ? [...items.slice(start + 1), ...items.slice(0, start + 1)]
-      : [...items.slice(Math.max(start, 0)), ...items.slice(0, Math.max(start, 0))];
+      : [
+          ...items.slice(Math.max(start, 0)),
+          ...items.slice(0, Math.max(start, 0)),
+        ];
     candidates
       .find((el) =>
-        (el.dataset.textValue ?? el.textContent ?? "").trim().toLowerCase().startsWith(query),
+        (el.dataset.textValue ?? el.textContent ?? "")
+          .trim()
+          .toLowerCase()
+          .startsWith(query),
       )
       ?.focus();
   };
@@ -414,7 +435,10 @@ function MenuPanel({
   );
 }
 
-function isOwnMenuEvent(e: { target: EventTarget; currentTarget: EventTarget }) {
+function isOwnMenuEvent(e: {
+  target: EventTarget;
+  currentTarget: EventTarget;
+}) {
   return (e.target as HTMLElement).closest('[role="menu"]') === e.currentTarget;
 }
 
@@ -433,8 +457,15 @@ export function DropdownMenuContent({
   sideOffset = 4,
   ...props
 }: DropdownMenuContentProps) {
-  const { open, setOpen, triggerId, contentId, triggerRef, contentRef, initialFocusRef } =
-    useDropdownMenuContext("DropdownMenuContent");
+  const {
+    open,
+    setOpen,
+    triggerId,
+    contentId,
+    triggerRef,
+    contentRef,
+    initialFocusRef,
+  } = useDropdownMenuContext("DropdownMenuContent");
 
   // 트리거 기준으로 위치 계산. 지정한 방향에 공간이 부족하면 반대로 뒤집는다.
   const position = useCallback(() => {
@@ -450,7 +481,9 @@ export function DropdownMenuContent({
     const below = window.innerHeight - rect.bottom - sideOffset - VIEWPORT_GAP;
     const above = rect.top - sideOffset - VIEWPORT_GAP;
     const placeBottom =
-      side === "bottom" ? below >= height || below >= above : !(above >= height || above >= below);
+      side === "bottom"
+        ? below >= height || below >= above
+        : !(above >= height || above >= below);
     const space = placeBottom ? below : above;
 
     let left =
@@ -459,12 +492,17 @@ export function DropdownMenuContent({
         : align === "end"
           ? rect.right - width
           : rect.left + rect.width / 2 - width / 2;
-    left = Math.min(Math.max(left, VIEWPORT_GAP), window.innerWidth - width - VIEWPORT_GAP);
+    left = Math.min(
+      Math.max(left, VIEWPORT_GAP),
+      window.innerWidth - width - VIEWPORT_GAP,
+    );
 
     content.style.maxHeight = `${space}px`;
     content.style.left = `${Math.max(left, VIEWPORT_GAP)}px`;
     content.style.top = `${
-      placeBottom ? rect.bottom + sideOffset : rect.top - sideOffset - Math.min(height, space)
+      placeBottom
+        ? rect.bottom + sideOffset
+        : rect.top - sideOffset - Math.min(height, space)
     }px`;
     content.dataset.side = placeBottom ? "bottom" : "top";
   }, [triggerRef, contentRef, side, align, sideOffset]);
@@ -474,7 +512,11 @@ export function DropdownMenuContent({
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || contentRef.current?.contains(target)) return;
+      if (
+        triggerRef.current?.contains(target) ||
+        contentRef.current?.contains(target)
+      )
+        return;
       setOpen(false, { restoreFocus: false });
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -512,7 +554,10 @@ const SubContext = createContext<SubContextValue | null>(null);
 
 function useSubContext(component: string) {
   const ctx = use(SubContext);
-  if (!ctx) throw new Error(`<${component}> 는 <DropdownMenuSub> 안에서 사용해야 합니다.`);
+  if (!ctx)
+    throw new Error(
+      `<${component}> 는 <DropdownMenuSub> 안에서 사용해야 합니다.`,
+    );
   return ctx;
 }
 
@@ -541,7 +586,9 @@ export function DropdownMenuSub({
 }: DropdownMenuSubProps) {
   const parent = use(MenuLevelContext);
   if (!parent) {
-    throw new Error("<DropdownMenuSub> 는 <DropdownMenuContent> 안에서 사용해야 합니다.");
+    throw new Error(
+      "<DropdownMenuSub> 는 <DropdownMenuContent> 안에서 사용해야 합니다.",
+    );
   }
 
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
@@ -572,7 +619,11 @@ export function DropdownMenuSub({
     if (!open) return;
     const onFocusIn = (e: FocusEvent) => {
       const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || contentRef.current?.contains(target)) return;
+      if (
+        triggerRef.current?.contains(target) ||
+        contentRef.current?.contains(target)
+      )
+        return;
       setOpen(false);
     };
     document.addEventListener("focusin", onFocusIn);
@@ -581,14 +632,25 @@ export function DropdownMenuSub({
 
   return (
     <SubContext
-      value={{ open, setOpen, triggerId, contentId, triggerRef, contentRef, initialFocusRef }}
+      value={{
+        open,
+        setOpen,
+        triggerId,
+        contentId,
+        triggerRef,
+        contentRef,
+        initialFocusRef,
+      }}
     >
       {children}
     </SubContext>
   );
 }
 
-export type DropdownMenuSubTriggerProps = Omit<ComponentProps<"div">, "role"> & {
+export type DropdownMenuSubTriggerProps = Omit<
+  ComponentProps<"div">,
+  "role"
+> & {
   disabled?: boolean;
   inset?: boolean;
   textValue?: string;
@@ -605,8 +667,15 @@ export function DropdownMenuSubTrigger({
   onPointerMove,
   ...props
 }: DropdownMenuSubTriggerProps) {
-  const { open, setOpen, triggerId, contentId, triggerRef, contentRef, initialFocusRef } =
-    useSubContext("DropdownMenuSubTrigger");
+  const {
+    open,
+    setOpen,
+    triggerId,
+    contentId,
+    triggerRef,
+    contentRef,
+    initialFocusRef,
+  } = useSubContext("DropdownMenuSubTrigger");
 
   const openSub = (focus: "first" | null) => {
     if (open) {
@@ -685,9 +754,18 @@ export function DropdownMenuSubContent({
   onKeyDown,
   ...props
 }: DropdownMenuSubContentProps) {
-  const { setOpen: setRootOpen } = useDropdownMenuContext("DropdownMenuSubContent");
-  const { open, setOpen, triggerId, contentId, triggerRef, contentRef, initialFocusRef } =
-    useSubContext("DropdownMenuSubContent");
+  const { setOpen: setRootOpen } = useDropdownMenuContext(
+    "DropdownMenuSubContent",
+  );
+  const {
+    open,
+    setOpen,
+    triggerId,
+    contentId,
+    triggerRef,
+    contentRef,
+    initialFocusRef,
+  } = useSubContext("DropdownMenuSubContent");
 
   // 트리거 오른쪽에 띄우고, 공간이 부족하면 왼쪽으로 뒤집는다
   const position = useCallback(() => {
@@ -704,12 +782,20 @@ export function DropdownMenuSubContent({
     const right = window.innerWidth - rect.right - sideOffset - VIEWPORT_GAP;
     const leftSpace = rect.left - sideOffset - VIEWPORT_GAP;
     const placeRight = right >= width || right >= leftSpace;
-    let left = placeRight ? rect.right + sideOffset : rect.left - sideOffset - width;
-    left = Math.min(Math.max(left, VIEWPORT_GAP), window.innerWidth - width - VIEWPORT_GAP);
+    let left = placeRight
+      ? rect.right + sideOffset
+      : rect.left - sideOffset - width;
+    left = Math.min(
+      Math.max(left, VIEWPORT_GAP),
+      window.innerWidth - width - VIEWPORT_GAP,
+    );
 
     // 첫 항목이 트리거와 같은 높이에 오도록 안쪽 여백(p-1 + border)만큼 올린다
     let top = rect.top - 5;
-    top = Math.min(Math.max(top, VIEWPORT_GAP), window.innerHeight - height - VIEWPORT_GAP);
+    top = Math.min(
+      Math.max(top, VIEWPORT_GAP),
+      window.innerHeight - height - VIEWPORT_GAP,
+    );
 
     content.style.left = `${Math.max(left, VIEWPORT_GAP)}px`;
     content.style.top = `${Math.max(top, VIEWPORT_GAP)}px`;
@@ -766,7 +852,9 @@ function MenuItemBase({
   onPointerMove,
   className,
   ...props
-}: BaseItemProps & { role: "menuitem" | "menuitemcheckbox" | "menuitemradio" }) {
+}: BaseItemProps & {
+  role: "menuitem" | "menuitemcheckbox" | "menuitemradio";
+}) {
   const { setOpen } = useDropdownMenuContext("DropdownMenuItem");
 
   return (
@@ -833,7 +921,10 @@ export function DropdownMenuItem({
 
 function ItemIndicator({ children }: { children: ReactNode }) {
   return (
-    <span aria-hidden className="absolute left-2 grid size-4 place-items-center text-interactive">
+    <span
+      aria-hidden
+      className="absolute left-2 grid size-4 place-items-center text-interactive"
+    >
       {children}
     </span>
   );
@@ -894,7 +985,8 @@ type RadioGroupContextValue = {
 
 const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
 
-export type DropdownMenuRadioGroupProps = ComponentProps<"div"> & RadioGroupContextValue;
+export type DropdownMenuRadioGroupProps = ComponentProps<"div"> &
+  RadioGroupContextValue;
 
 export function DropdownMenuRadioGroup({
   value,
@@ -918,7 +1010,10 @@ export function DropdownMenuRadioItem({
   ...props
 }: DropdownMenuRadioItemProps) {
   const group = use(RadioGroupContext);
-  if (!group) throw new Error("<DropdownMenuRadioItem> 는 <DropdownMenuRadioGroup> 안에서 사용해야 합니다.");
+  if (!group)
+    throw new Error(
+      "<DropdownMenuRadioItem> 는 <DropdownMenuRadioGroup> 안에서 사용해야 합니다.",
+    );
   const checked = group.value === value;
 
   return (
@@ -946,7 +1041,10 @@ export function DropdownMenuRadioItem({
 
 const GroupContext = createContext<string | undefined>(undefined);
 
-export function DropdownMenuGroup({ children, ...props }: ComponentProps<"div">) {
+export function DropdownMenuGroup({
+  children,
+  ...props
+}: ComponentProps<"div">) {
   const labelId = useId();
   return (
     <GroupContext value={labelId}>
@@ -976,16 +1074,29 @@ export function DropdownMenuLabel({
   );
 }
 
-export function DropdownMenuSeparator({ className, ...props }: ComponentProps<"div">) {
+export function DropdownMenuSeparator({
+  className,
+  ...props
+}: ComponentProps<"div">) {
   return (
-    <div role="separator" className={cn("-mx-1 my-1 h-px bg-border", className)} {...props} />
+    <div
+      role="separator"
+      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      {...props}
+    />
   );
 }
 
-export function DropdownMenuShortcut({ className, ...props }: ComponentProps<"span">) {
+export function DropdownMenuShortcut({
+  className,
+  ...props
+}: ComponentProps<"span">) {
   return (
     <span
-      className={cn("ml-auto pl-4 text-caption tracking-wider text-foreground-subtle", className)}
+      className={cn(
+        "ml-auto pl-4 text-caption tracking-wider text-foreground-subtle",
+        className,
+      )}
       {...props}
     />
   );

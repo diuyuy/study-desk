@@ -31,7 +31,12 @@ export type TextareaProps = ComponentProps<"textarea"> & {
   invalid?: boolean;
 };
 
-export function Textarea({ invalid, className, rows = 4, ...props }: TextareaProps) {
+export function Textarea({
+  invalid,
+  className,
+  rows = 4,
+  ...props
+}: TextareaProps) {
   return (
     <textarea
       rows={rows}

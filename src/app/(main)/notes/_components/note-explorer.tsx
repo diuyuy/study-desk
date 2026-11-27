@@ -76,8 +76,7 @@ type NoteTreeProps = {
 };
 
 export type DeleteTarget =
-  | { kind: "folder"; folderPath: string[] }
-  | { kind: "note"; noteId: string };
+  { kind: "folder"; folderPath: string[] } | { kind: "note"; noteId: string };
 
 export type MoveRequest =
   | { kind: "note"; noteId: string; target: string[] }

@@ -8,7 +8,9 @@ const MAX_HEIGHT = 320;
 export function getOptions(content: HTMLElement | null) {
   if (!content) return [];
   return Array.from(
-    content.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])'),
+    content.querySelectorAll<HTMLElement>(
+      '[role="option"]:not([aria-disabled="true"])',
+    ),
   );
 }
 

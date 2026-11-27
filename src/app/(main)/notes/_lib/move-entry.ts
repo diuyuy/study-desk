@@ -151,7 +151,8 @@ export function collectContents(items: NoteEntry[]): {
 } {
   return items.reduce<{ noteIds: string[]; folderCount: number }>(
     (acc, entry) => {
-      if ("noteId" in entry) return { ...acc, noteIds: [...acc.noteIds, entry.noteId] };
+      if ("noteId" in entry)
+        return { ...acc, noteIds: [...acc.noteIds, entry.noteId] };
       const inner = collectContents(entry.children);
       return {
         noteIds: [...acc.noteIds, ...inner.noteIds],
@@ -176,12 +177,17 @@ export function renameFolder(
   const folder = folderAt(tree, folderPath);
   if (!siblings || !folder || hasChildFolder(siblings, name)) return tree;
   return updateChildrenAt(tree, parentPath, (children) =>
-    children.map((entry) => (entry === folder ? { ...folder, folder: name } : entry)),
+    children.map((entry) =>
+      entry === folder ? { ...folder, folder: name } : entry,
+    ),
   );
 }
 
 /** `folderPath` 폴더를 하위 항목째로 트리에서 뺀다. */
-export function removeFolder(tree: NoteEntry[], folderPath: string[]): NoteEntry[] {
+export function removeFolder(
+  tree: NoteEntry[],
+  folderPath: string[],
+): NoteEntry[] {
   const folder = folderAt(tree, folderPath);
   if (!folder) return tree;
   return removeAt(tree, folderPath.slice(0, -1), (entry) => entry === folder);
@@ -203,11 +209,18 @@ function updateChildrenAt(
 
 /** 노트를 트리에서 뺀다. */
 export function removeNote(tree: NoteEntry[], noteId: string): NoteEntry[] {
-  return removeWhere(tree, (entry) => "noteId" in entry && entry.noteId === noteId);
+  return removeWhere(
+    tree,
+    (entry) => "noteId" in entry && entry.noteId === noteId,
+  );
 }
 
 /** 노트를 `target` 폴더(빈 배열이면 루트) 맨 뒤에 넣는다. 대상 폴더를 찾지 못하면 트리를 바꾸지 않는다. */
-export function addNote(tree: NoteEntry[], noteId: string, target: string[]): NoteEntry[] {
+export function addNote(
+  tree: NoteEntry[],
+  noteId: string,
+  target: string[],
+): NoteEntry[] {
   if (!childrenAt(tree, target)) return tree;
   return insertAt(tree, { noteId }, target);
 }
