@@ -1,7 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { initialNotes, type StudyNote } from "../mock-notes";
+import { moveNote } from "../_lib/move-note";
+import {
+  entries,
+  initialNotes,
+  type NoteEntry,
+  type StudyNote,
+} from "../mock-notes";
 import { NoteDetail, type NotePatch } from "./note-detail";
 import { NoteExplorer, type NoteSelection } from "./note-explorer";
 
@@ -9,6 +15,7 @@ export function NotesView() {
   // TODO(API): 서버 데이터로 교체하고 저장은 react-query mutation 으로 바꾼다.
   const [notes, setNotes] =
     useState<Record<string, StudyNote>>(initialNotes);
+  const [tree, setTree] = useState<NoteEntry[]>(entries);
   const [{ noteId, path }, select] = useState<NoteSelection>({
     noteId: "derivative",
     path: ["수학", "미적분"],
@@ -37,6 +44,20 @@ export function NotesView() {
     );
   }
 
+  function handleMove(movedId: string, targetPath: string[]) {
+    setTree((previous) => moveNote(previous, movedId, targetPath));
+    // 열려 있는 노트를 옮겼다면 상세 화면의 경로(breadcrumb)도 새 위치로 맞춘다.
+    if (movedId === noteId) select({ noteId, path: targetPath });
+    // 옮긴 노트가 보이도록 대상 폴더와 그 상위 폴더를 모두 펼친다.
+    setExpansion((previous) => {
+      const next = new Map(previous);
+      targetPath.forEach((_, index) =>
+        next.set(JSON.stringify(targetPath.slice(0, index + 1)), true),
+      );
+      return next;
+    });
+  }
+
   function saveNote(id: string, patch: Partial<NotePatch>) {
     setNotes((previous) => ({
       ...previous,
@@ -48,6 +69,8 @@ export function NotesView() {
     <div className="flex h-full min-h-0">
       <NoteExplorer
         reading={reading}
+        tree={tree}
+        onMove={handleMove}
         notes={notes}
         selectedId={noteId}
         expansion={expansion}
