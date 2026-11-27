@@ -1,5 +1,10 @@
+"use client";
+
 import { ChevronRight, FileText, Folder, NotebookPen } from "lucide-react";
+import { useRef } from "react";
+import { useResizableWidth } from "../_lib/use-resizable-width";
 import { entries, type StudyNote } from "../mock-notes";
+import { ExplorerResizeHandle } from "./explorer-resize-handle";
 
 export type NoteSelection = { noteId: string; path: string[] };
 
@@ -11,6 +16,10 @@ type NoteTreeProps = {
   onSelect: (selection: NoteSelection, button: HTMLButtonElement) => void;
 };
 
+/**
+ * 이 깊이까지는 넓게(ms-2) 들여쓰고, 그보다 깊은 단계는 가이드 라인만 유지한 채 좁게 들여쓴다.
+ * 깊은 항목은 탐색기 너비를 넓혀서 확인한다.
+ */
 const MAX_INDENT_DEPTH = 4;
 
 function NoteList({
@@ -51,11 +60,7 @@ function NoteList({
               </button>
               {open && (
                 <div
-                  className={
-                    path.length < MAX_INDENT_DEPTH
-                      ? "ms-2 border-s border-border ps-1"
-                      : undefined
-                  }
+                  className={`border-s border-border ps-1 ${path.length < MAX_INDENT_DEPTH ? "ms-2" : ""}`}
                 >
                   {item.children.length ? (
                     <NoteList
@@ -110,16 +115,26 @@ export function NoteExplorer({
   reading,
   ...treeProps
 }: NoteTreeProps & { reading: boolean }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { width, handleProps } = useResizableWidth(containerRef);
+
   return (
-    <nav
-      aria-label="노트 탐색기"
-      className={`h-full w-full shrink-0 overflow-y-auto border-border px-4 py-6 md:block md:w-56 md:border-e xl:w-64 ${reading ? "hidden" : "block"}`}
+    <div
+      ref={containerRef}
+      // 너비는 <html> 의 --explorer-width 를 따른다 (저장된 값이 없으면 256px)
+      className={`relative h-full w-full shrink-0 md:block md:w-(--explorer-width,256px) ${reading ? "hidden" : "block"}`}
     >
-      <h1 className="mb-5 flex items-center gap-2 px-2 font-display text-h3 font-semibold">
-        <NotebookPen aria-hidden className="size-5 text-interactive" />
-        노트
-      </h1>
-      <NoteList items={entries} path={[]} {...treeProps} />
-    </nav>
+      <nav
+        aria-label="노트 탐색기"
+        className="h-full overflow-y-auto px-4 py-6"
+      >
+        <h1 className="mb-5 flex items-center gap-2 px-2 font-display text-h3 font-semibold">
+          <NotebookPen aria-hidden className="size-5 text-interactive" />
+          노트
+        </h1>
+        <NoteList items={entries} path={[]} {...treeProps} />
+      </nav>
+      <ExplorerResizeHandle width={width} handleProps={handleProps} />
+    </div>
   );
 }
