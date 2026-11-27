@@ -102,7 +102,6 @@ export function WordsView() {
       <WordsHeader
         total={words.length}
         matched={isFiltering ? visibleWords.length : undefined}
-        reviewTags={filters.tags}
         onCreate={() => openForm(null)}
       />
 
