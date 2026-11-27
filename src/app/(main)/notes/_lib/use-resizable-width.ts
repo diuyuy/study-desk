@@ -13,7 +13,10 @@ import {
   type RefObject,
 } from "react";
 
-/** 탐색기를 넓혀도 본문 영역에 최소한 이만큼은 남긴다 */
+/**
+ * 탐색기를 넓혀도 본문 영역에 최소한 이만큼은 남긴다.
+ * 창 크기가 바뀔 때는 note-explorer.tsx 의 CSS(min(...)) 가 같은 값으로 제한하므로 함께 바꿔야 한다.
+ */
 const DETAIL_MIN_WIDTH = 360;
 
 function clamp(value: number, max: number = EXPLORER_WIDTH.max) {
@@ -88,6 +91,15 @@ export function useResizableWidth(containerRef: RefObject<HTMLElement | null>) {
     );
   }
 
+  /**
+   * 화면에 실제로 그려진 너비.
+   * 창이 좁아져 CSS 가 저장값보다 작게 제한하고 있을 수 있으므로, 조작은 저장값이 아닌 이 값에서 시작한다.
+   */
+  function getRenderedWidth() {
+    const element = containerRef.current;
+    return element ? clamp(element.getBoundingClientRect().width) : width;
+  }
+
   function endDrag(event: PointerEvent<HTMLElement>) {
     const state = drag.current;
     if (!state) return;
@@ -109,11 +121,12 @@ export function useResizableWidth(containerRef: RefObject<HTMLElement | null>) {
       event.currentTarget.dataset.dragging = "";
       document.body.style.cursor = "col-resize";
       document.body.style.userSelect = "none";
+      const startWidth = getRenderedWidth();
       drag.current = {
         startX: event.clientX,
-        startWidth: width,
+        startWidth,
         max: getMaxWidth(),
-        current: width,
+        current: startWidth,
       };
     },
     onPointerMove(event: PointerEvent<HTMLElement>) {
@@ -134,13 +147,14 @@ export function useResizableWidth(containerRef: RefObject<HTMLElement | null>) {
     },
     onKeyDown(event: KeyboardEvent<HTMLElement>) {
       const max = getMaxWidth();
+      const current = getRenderedWidth();
       let next: number;
       switch (event.key) {
         case "ArrowLeft":
-          next = width - EXPLORER_WIDTH.step;
+          next = current - EXPLORER_WIDTH.step;
           break;
         case "ArrowRight":
-          next = width + EXPLORER_WIDTH.step;
+          next = current + EXPLORER_WIDTH.step;
           break;
         case "Home":
           next = EXPLORER_WIDTH.min;

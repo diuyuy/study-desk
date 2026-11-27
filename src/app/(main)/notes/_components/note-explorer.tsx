@@ -121,8 +121,9 @@ export function NoteExplorer({
   return (
     <div
       ref={containerRef}
-      // 너비는 <html> 의 --explorer-width 를 따른다 (저장된 값이 없으면 256px)
-      className={`relative h-full w-full shrink-0 md:block md:w-(--explorer-width,256px) ${reading ? "hidden" : "block"}`}
+      // 너비는 <html> 의 --explorer-width(없으면 256px)를 따르되, 창이 좁아지면 본문에 360px(DETAIL_MIN_WIDTH)를 남기도록 줄어든다.
+      // 저장된 값은 그대로 두므로 창을 다시 넓히면 원래 너비로 돌아온다.
+      className={`relative h-full w-full shrink-0 md:block md:w-[min(var(--explorer-width,256px),max(224px,100%-360px))] ${reading ? "hidden" : "block"}`}
     >
       <nav
         aria-label="노트 탐색기"
