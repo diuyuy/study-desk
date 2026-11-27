@@ -3,8 +3,8 @@
 import { cn } from "@/lib/cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSidebarCollapsed } from "../_hooks/use-sidebar-collapsed";
 import { isNavActive, NAV_ITEMS } from "./nav-items";
-import { useSidebarCollapsed } from "./use-sidebar-collapsed";
 
 export function SidebarNav() {
   const pathname = usePathname();

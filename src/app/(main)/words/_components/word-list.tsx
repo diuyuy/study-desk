@@ -18,7 +18,12 @@ type WordListProps = {
  * API 연동 시 useInfiniteQuery 의 fetchNextPage 로 바꾸면 된다.
  * 필터가 바뀌면 부모가 key 를 바꿔 첫 페이지부터 다시 그린다.
  */
-export function WordList({ words, selectedTags, onOpen, onToggleTag }: WordListProps) {
+export function WordList({
+  words,
+  selectedTags,
+  onOpen,
+  onToggleTag,
+}: WordListProps) {
   const [count, setCount] = useState(PAGE_SIZE);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const hasMore = count < words.length;

@@ -97,7 +97,11 @@ export function MathDialog({
       footer={
         <>
           {editing && (
-            <Button variant="ghost" className="me-auto text-danger" onClick={onDelete}>
+            <Button
+              variant="ghost"
+              className="me-auto text-danger"
+              onClick={onDelete}
+            >
               삭제
             </Button>
           )}

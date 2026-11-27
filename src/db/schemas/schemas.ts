@@ -86,6 +86,7 @@ export const notes = pgTable(
     title: text("title").notNull(),
     content: jsonb("content").notNull(),
     ...timestamps(),
+    lastReviewedAt: timestamp("last_reviewed_at", { withTimezone: true }),
   },
   (table) => [
     index("notes_user_id_folder_id_idx").on(table.userId, table.folderId),

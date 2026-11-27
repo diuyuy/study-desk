@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Field, Input, Modal, Textarea } from "@/components/ui";
-import { useId, useState, type FormEvent } from "react";
+import { SyntheticEvent, useId, useState } from "react";
 import type { Word, WordInput } from "./mock-words";
 import { TagInput } from "./tag-input";
 
@@ -43,7 +43,7 @@ export function WordFormModal({
   const [note, setNote] = useState(word?.note ?? "");
   const [errors, setErrors] = useState<Errors>({});
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     const next: Errors = {};
     if (!term.trim()) next.term = "단어를 입력해 주세요.";
@@ -80,7 +80,12 @@ export function WordFormModal({
         </>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      <form
+        id={formId}
+        onSubmit={handleSubmit}
+        noValidate
+        className="flex flex-col gap-5"
+      >
         <div className="grid gap-5 sm:grid-cols-2">
           <Field htmlFor={ids.term} label="단어 (숙어)" error={errors.term}>
             <Input
@@ -112,7 +117,9 @@ export function WordFormModal({
             value={meaning}
             onChange={(e) => setMeaning(e.target.value)}
             invalid={!!errors.meaning}
-            aria-describedby={errors.meaning ? `${ids.meaning}-message` : undefined}
+            aria-describedby={
+              errors.meaning ? `${ids.meaning}-message` : undefined
+            }
             placeholder="뜻밖의 행운"
           />
         </Field>

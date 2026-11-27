@@ -1,4 +1,4 @@
-import type { Word } from "./mock-words";
+import type { Word } from "../_components/mock-words";
 
 export const WORD_SORTS = [
   { value: "recent", label: "최근 추가순" },
@@ -32,7 +32,10 @@ const comparators: Record<WordSort, (a: Word, b: Word) => number> = {
 };
 
 /** 검색어는 단어·뜻에서 찾고, 태그는 하나라도 포함하면 통과 */
-export function filterAndSortWords(words: Word[], { q, tags, sort }: WordFilters) {
+export function filterAndSortWords(
+  words: Word[],
+  { q, tags, sort }: WordFilters,
+) {
   const query = q.trim().toLowerCase();
 
   return words
@@ -44,7 +47,8 @@ export function filterAndSortWords(words: Word[], { q, tags, sort }: WordFilters
       ) {
         return false;
       }
-      if (tags.length > 0 && !tags.some((t) => w.tags.includes(t))) return false;
+      if (tags.length > 0 && !tags.some((t) => w.tags.includes(t)))
+        return false;
       return true;
     })
     .sort(comparators[sort]);

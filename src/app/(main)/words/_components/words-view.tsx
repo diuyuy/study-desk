@@ -2,13 +2,13 @@
 
 import { toast } from "@/components/ui";
 import { useMemo, useState } from "react";
+import { useWordFilters } from "../_hooks/use-word-filters";
+import { collectTags, filterAndSortWords } from "../_hooks/word-utils";
 import { DeleteWordModal } from "./delete-word-modal";
 import { MOCK_WORDS, type Word, type WordInput } from "./mock-words";
-import { useWordFilters } from "./use-word-filters";
 import { WordDetailModal } from "./word-detail-modal";
 import { WordFormModal } from "./word-form-modal";
 import { WordList } from "./word-list";
-import { collectTags, filterAndSortWords } from "./word-utils";
 import { WordsEmpty } from "./words-empty";
 import { WordsHeader } from "./words-header";
 import { WordsToolbar } from "./words-toolbar";
@@ -22,17 +22,31 @@ type FormState = { open: boolean; word: Word | null; session: number };
  */
 export function WordsView() {
   const [words, setWords] = useState<Word[]>(MOCK_WORDS);
-  const { filters, isFiltering, setQuery, toggleTag, clearTags, setSort, clearAll } =
-    useWordFilters();
+  const {
+    filters,
+    isFiltering,
+    setQuery,
+    toggleTag,
+    clearTags,
+    setSort,
+    clearAll,
+  } = useWordFilters();
 
   const [detailId, setDetailId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>({ open: false, word: null, session: 0 });
+  const [form, setForm] = useState<FormState>({
+    open: false,
+    word: null,
+    session: 0,
+  });
   const [deleteTarget, setDeleteTarget] = useState<Word | null>(null);
   // 바깥에서 검색어를 비울 때 툴바의 입력 상태도 초기화하기 위한 key
   const [toolbarKey, setToolbarKey] = useState(0);
 
   const allTags = useMemo(() => collectTags(words), [words]);
-  const visibleWords = useMemo(() => filterAndSortWords(words, filters), [words, filters]);
+  const visibleWords = useMemo(
+    () => filterAndSortWords(words, filters),
+    [words, filters],
+  );
   const detailWord = words.find((w) => w.id === detailId) ?? null;
   const listKey = `${filters.q}|${filters.tags.join(",")}|${filters.sort}`;
 
@@ -51,7 +65,9 @@ export function WordsView() {
 
     if (editing) {
       setWords((prev) =>
-        prev.map((w) => (w.id === editing.id ? { ...w, ...input, updatedAt: now } : w)),
+        prev.map((w) =>
+          w.id === editing.id ? { ...w, ...input, updatedAt: now } : w,
+        ),
       );
       toast.success("단어를 수정했어요");
     } else {
@@ -86,7 +102,6 @@ export function WordsView() {
       <WordsHeader
         total={words.length}
         matched={isFiltering ? visibleWords.length : undefined}
-        reviewTags={filters.tags}
         onCreate={() => openForm(null)}
       />
 

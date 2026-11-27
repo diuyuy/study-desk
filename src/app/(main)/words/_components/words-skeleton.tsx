@@ -3,7 +3,11 @@ import { Skeleton } from "@/components/ui";
 /** 첫 로딩(검색 파라미터 해석 전, 추후 데이터 요청 중) 자리 */
 export function WordsSkeleton() {
   return (
-    <div aria-busy="true" aria-label="단어 불러오는 중" className="flex flex-col gap-6">
+    <div
+      aria-busy="true"
+      aria-label="단어 불러오는 중"
+      className="flex flex-col gap-6"
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-9 w-28" />
@@ -22,7 +26,11 @@ export function WordsSkeleton() {
         </div>
         <div className="flex gap-2">
           {[12, 16, 14, 18, 14].map((w, i) => (
-            <Skeleton key={i} className="h-7" style={{ width: `${w * 0.25}rem` }} />
+            <Skeleton
+              key={i}
+              className="h-7"
+              style={{ width: `${w * 0.25}rem` }}
+            />
           ))}
         </div>
       </div>

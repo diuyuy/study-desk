@@ -67,7 +67,11 @@
   --mark-foreground: var(--ink);
   --marker-ink: var(--highlighter); /* 텍스트 위에 긋는 형광펜 */
   --card-rule: color-mix(in oklab, var(--rule) 60%, transparent);
-  --card-headline: color-mix(in oklab, var(--pen) 55%, var(--rule)); /* 인덱스 카드 머리선 */
+  --card-headline: color-mix(
+    in oklab,
+    var(--pen) 55%,
+    var(--rule)
+  ); /* 인덱스 카드 머리선 */
 
   --danger: var(--red-pencil);
   --danger-hover: var(--red-pencil-deep);
@@ -90,8 +94,10 @@
 
   /* ---- Elevation: 종이가 책상 위에 놓인 그림자 (잉크 색조) ------------- */
   --shadow-sheet: 0 1px 0 rgb(28 35 64 / 0.06), 0 1px 3px rgb(28 35 64 / 0.06);
-  --shadow-lifted: 0 1px 0 rgb(28 35 64 / 0.05), 0 6px 16px -4px rgb(28 35 64 / 0.14);
-  --shadow-floating: 0 2px 0 rgb(28 35 64 / 0.04), 0 24px 48px -12px rgb(28 35 64 / 0.32);
+  --shadow-lifted:
+    0 1px 0 rgb(28 35 64 / 0.05), 0 6px 16px -4px rgb(28 35 64 / 0.14);
+  --shadow-floating:
+    0 2px 0 rgb(28 35 64 / 0.04), 0 24px 48px -12px rgb(28 35 64 / 0.32);
 
   /* ---- Radius: 위계에 따라 다르게 --------------------------------------- */
   --radius-control: 4px; /* 버튼, 입력창, 태그 */
@@ -101,7 +107,8 @@
   /* ---- Typography ------------------------------------------------------- */
   /* --font-hahmlet / --font-plex-kr / --font-jetbrains 는 layout.tsx 의 next/font 가 주입 */
   --font-display-stack: var(--font-hahmlet), "Apple SD Gothic Neo", serif;
-  --font-body-stack: var(--font-plex-kr), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body-stack:
+    var(--font-plex-kr), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-code-stack: var(--font-jetbrains), ui-monospace, monospace;
 
   /* The Elements of Typographic Style 의 고전 스케일: 12 14 16 18 21 24 36 48 60 */
@@ -217,7 +224,10 @@
     @slot;
   }
   @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+    &:where(
+      :root:not([data-theme="light"]),
+      :root:not([data-theme="light"]) *
+    ) {
       @slot;
     }
   }
@@ -483,10 +493,26 @@
   }
 }
 
+/* =========================================================================
+   Tooltip (popover)
+   ========================================================================= */
+@layer components {
+  .tooltip:popover-open {
+    animation: tooltip-in 120ms var(--ease-out);
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes dropdown-in {
   from {
     opacity: 0;
-    transform: translate(var(--dropdown-x, 0px), var(--dropdown-y, -4px)) scale(0.98);
+    transform: translate(var(--dropdown-x, 0px), var(--dropdown-y, -4px))
+      scale(0.98);
   }
 }
 
@@ -616,5 +642,36 @@
   }
   .note-content .ProseMirror-selectednode {
     @apply outline-2 outline-offset-2 outline-focus-ring;
+  }
+
+  /* 표 */
+  .note-content .tableWrapper {
+    @apply overflow-x-auto;
+  }
+  .note-content table {
+    @apply w-full border-collapse text-body leading-7;
+    table-layout: fixed;
+  }
+  .note-content th,
+  .note-content td {
+    @apply relative border border-border px-3 py-1.5 align-top;
+    min-width: 4rem;
+  }
+  .note-content th {
+    @apply bg-surface-sunken text-start font-semibold;
+  }
+  .note-content th > * + *,
+  .note-content td > * + * {
+    @apply mt-2;
+  }
+  .note-content .selectedCell::after {
+    @apply pointer-events-none absolute inset-0 bg-interactive-wash opacity-60;
+    content: "";
+  }
+  .note-content .column-resize-handle {
+    @apply pointer-events-none absolute top-0 -right-0.5 -bottom-px w-1 bg-interactive;
+  }
+  .note-content.resize-cursor {
+    cursor: col-resize;
   }
 }

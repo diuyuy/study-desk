@@ -5,8 +5,8 @@ import { useCallback, useMemo } from "react";
 import {
   DEFAULT_WORD_SORT,
   isWordSort,
-  type WordFilters,
-  type WordSort,
+  WordFilters,
+  WordSort,
 } from "./word-utils";
 
 /**

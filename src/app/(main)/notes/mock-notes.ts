@@ -77,10 +77,7 @@ export const initialNotes: Record<string, StudyNote> = {
           inlineMath("6 + h"),
           text("가 남는다."),
         ],
-        [
-          inlineMath("h"),
-          text("가 0에 가까워질 때 기울기는 6에 가까워진다."),
-        ],
+        [inlineMath("h"), text("가 0에 가까워질 때 기울기는 6에 가까워진다.")],
       ),
     ),
   },
@@ -144,9 +141,7 @@ export const initialNotes: Record<string, StudyNote> = {
           "안쪽 함수가 변하면 바깥쪽 함수의 입력도 변한다. 두 변화율을 곱하면 전체 함수의 변화율을 구할 수 있다.",
         ),
       ),
-      blockMath(
-        "\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}",
-      ),
+      blockMath("\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}"),
       heading(3, "y = (2x + 1)³의 도함수"),
       orderedList(
         [

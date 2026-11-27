@@ -42,7 +42,11 @@ export function SkeletonText({
   ...props
 }: SkeletonTextProps) {
   return (
-    <div aria-hidden className={cn("flex flex-col gap-2.5", className)} {...props}>
+    <div
+      aria-hidden
+      className={cn("flex flex-col gap-2.5", className)}
+      {...props}
+    >
       {Array.from({ length: lines }, (_, i) => (
         <div
           key={i}

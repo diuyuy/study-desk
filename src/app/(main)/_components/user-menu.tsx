@@ -19,7 +19,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { setTheme, useTheme } from "./use-theme";
+import { setTheme, useTheme } from "../_hooks/use-theme";
 
 const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: "system", label: "시스템 설정" },
