@@ -30,21 +30,20 @@ export function WordCard({
       variant="index"
       className="relative min-h-49 transition-[border-color,box-shadow] duration-120 hover:border-border-strong hover:shadow-floating has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
     >
-      <div className="flex h-14 items-end gap-2 px-5 pb-2">
-        <h3 className="min-w-0 truncate font-display text-h4 font-semibold">
+      {/* 발음은 상세에서만 보여주고, 카드에서는 단어만 한 줄로 적는다 */}
+      <div className="flex h-14 items-end px-5 pb-2">
+        <h3
+          title={word.term}
+          className="min-w-0 font-display text-h4 font-semibold"
+        >
           <button
             type="button"
             onClick={() => onOpen(word.id)}
-            className="text-left after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none"
+            className="block max-w-full truncate text-left after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none"
           >
             {word.term}
           </button>
         </h3>
-        {word.pronunciation && (
-          <span className="mb-0.5 shrink-0 truncate text-small text-foreground-subtle">
-            {word.pronunciation}
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col px-5">
