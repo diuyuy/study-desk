@@ -14,7 +14,7 @@ export function BottomTabBar() {
       aria-label="주요 메뉴"
       className="shrink-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid grid-cols-3">
+      <ul className="grid grid-cols-4">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isNavActive(pathname, href);
           return (

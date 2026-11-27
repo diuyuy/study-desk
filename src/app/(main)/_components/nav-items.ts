@@ -1,7 +1,13 @@
-import { BookA, NotebookPen, SquareKanban, type LucideIcon } from "lucide-react";
+import {
+  BookA,
+  Layers2,
+  NotebookPen,
+  SquareKanban,
+  type LucideIcon,
+} from "lucide-react";
 
 export type NavItem = {
-  href: "/words" | "/notes" | "/todos";
+  href: "/words" | "/notes" | "/review" | "/todos";
   label: string;
   icon: LucideIcon;
 };
@@ -10,6 +16,7 @@ export type NavItem = {
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/words", label: "단어", icon: BookA },
   { href: "/notes", label: "노트", icon: NotebookPen },
+  { href: "/review", label: "복습", icon: Layers2 },
   { href: "/todos", label: "할 일", icon: SquareKanban },
 ];
 
