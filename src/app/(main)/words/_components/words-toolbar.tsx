@@ -16,7 +16,7 @@ import {
   WORD_SORTS,
   type WordFilters,
   type WordSort,
-} from "./word-utils";
+} from "../_hooks/word-utils";
 
 const SEARCH_DEBOUNCE_MS = 250;
 

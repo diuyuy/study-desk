@@ -1,6 +1,6 @@
 import { Card, Tag } from "@/components/ui";
+import { formatShortDate } from "../_hooks/word-utils";
 import type { Word } from "./mock-words";
-import { formatShortDate } from "./word-utils";
 
 const MAX_VISIBLE_TAGS = 3;
 
