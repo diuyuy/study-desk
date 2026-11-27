@@ -1,4 +1,5 @@
 import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
+import { TableKit } from "@tiptap/extension-table";
 import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { MarkdownPaste } from "./markdown-paste";
@@ -18,6 +19,10 @@ export function createNoteExtensions(onMathClick?: MathClickHandler) {
     StarterKit.configure({
       heading: { levels: [2, 3, 4] },
       link: { openOnClick: false, autolink: true },
+    }),
+    // 표: 열 너비 드래그 조절(편집 모드에서만 동작)과 셀 병합을 지원한다.
+    TableKit.configure({
+      table: { resizable: true, cellMinWidth: 64 },
     }),
     // Mathematics 확장은 인라인·블록에 같은 katexOptions 를 넘겨서
     // 블록 수식도 인라인 모양(lim 아래첨자, 작은 분수)으로 렌더된다.

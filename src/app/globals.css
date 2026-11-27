@@ -483,6 +483,21 @@
   }
 }
 
+/* =========================================================================
+   Tooltip (popover)
+   ========================================================================= */
+@layer components {
+  .tooltip:popover-open {
+    animation: tooltip-in 120ms var(--ease-out);
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes dropdown-in {
   from {
     opacity: 0;
@@ -616,5 +631,36 @@
   }
   .note-content .ProseMirror-selectednode {
     @apply outline-2 outline-offset-2 outline-focus-ring;
+  }
+
+  /* 표 */
+  .note-content .tableWrapper {
+    @apply overflow-x-auto;
+  }
+  .note-content table {
+    @apply w-full border-collapse text-body leading-7;
+    table-layout: fixed;
+  }
+  .note-content th,
+  .note-content td {
+    @apply relative border border-border px-3 py-1.5 align-top;
+    min-width: 4rem;
+  }
+  .note-content th {
+    @apply bg-surface-sunken text-start font-semibold;
+  }
+  .note-content th > * + *,
+  .note-content td > * + * {
+    @apply mt-2;
+  }
+  .note-content .selectedCell::after {
+    @apply pointer-events-none absolute inset-0 bg-interactive-wash opacity-60;
+    content: "";
+  }
+  .note-content .column-resize-handle {
+    @apply pointer-events-none absolute top-0 -right-0.5 -bottom-px w-1 bg-interactive;
+  }
+  .note-content.resize-cursor {
+    cursor: col-resize;
   }
 }

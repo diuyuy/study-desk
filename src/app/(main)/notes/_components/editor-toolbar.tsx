@@ -2,9 +2,15 @@
 
 import { useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
+import { TextSelection } from "@tiptap/pm/state";
 import {
+  BetweenHorizontalEnd,
+  BetweenHorizontalStart,
+  BetweenVerticalEnd,
+  BetweenVerticalStart,
   Bold,
   Code,
+  Columns3,
   Heading2,
   Heading3,
   Italic,
@@ -16,12 +22,26 @@ import {
   SquareCode,
   SquareSigma,
   Strikethrough,
+  Table,
+  TableCellsMerge,
+  TableCellsSplit,
+  Trash2,
+  PanelTop,
+  Rows3,
   Undo2,
   type LucideIcon,
 } from "lucide-react";
+import { createContext, use } from "react";
+import { Tooltip, type TooltipSide } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 export type MathKind = "inline" | "block";
+
+/**
+ * 툴팁이 뜨는 방향. 상단 툴바는 아래로(기본값),
+ * 버블 메뉴는 선택한 텍스트를 가리지 않게 위로 띄운다.
+ */
+const TooltipSideContext = createContext<TooltipSide>("bottom");
 
 function ToolButton({
   icon: Icon,
@@ -36,24 +56,27 @@ function ToolButton({
   disabled?: boolean;
   onClick: () => void;
 }) {
+  const side = use(TooltipSideContext);
+
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={active}
-      disabled={disabled}
-      // 버튼이 에디터의 선택 영역을 빼앗지 않도록 한다.
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={onClick}
-      className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-control text-foreground-muted transition-colors",
-        "hover:bg-surface-sunken hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
-        active && "bg-interactive-wash text-interactive hover:bg-interactive-wash hover:text-interactive",
-      )}
-    >
-      <Icon aria-hidden className="size-4" />
-    </button>
+    <Tooltip content={label} side={side}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={active}
+        disabled={disabled}
+        // 버튼이 에디터의 선택 영역을 빼앗지 않도록 한다.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={onClick}
+        className={cn(
+          "grid size-8 shrink-0 place-items-center rounded-control text-foreground-muted transition-colors",
+          "hover:bg-surface-sunken hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
+          active && "bg-interactive-wash text-interactive hover:bg-interactive-wash hover:text-interactive",
+        )}
+      >
+        <Icon aria-hidden className="size-4" />
+      </button>
+    </Tooltip>
   );
 }
 
@@ -72,6 +95,10 @@ function useMarkState(editor: Editor) {
     }),
   });
 }
+
+/** 버블 메뉴 공통 스타일. 고정 툴바(z-10)보다 위에 떠야 툴바 아래로 가려지지 않는다. */
+const BUBBLE_MENU_CLASS =
+  "z-20 flex items-center gap-0.5 rounded-control border border-border bg-surface p-1 shadow-floating";
 
 export function EditorToolbar({
   editor,
@@ -92,6 +119,7 @@ export function EditorToolbar({
       codeBlock: editor.isActive("codeBlock"),
       canUndo: editor.can().undo(),
       canRedo: editor.can().redo(),
+      canInsertTable: editor.can().insertTable(),
     }),
   });
 
@@ -122,6 +150,13 @@ export function EditorToolbar({
       <Divider />
       <ToolButton icon={Sigma} label="인라인 수식" onClick={() => onRequestMath("inline")} />
       <ToolButton icon={SquareSigma} label="블록 수식" onClick={() => onRequestMath("block")} />
+      <Divider />
+      <ToolButton
+        icon={Table}
+        label="표 삽입"
+        disabled={!blocks.canInsertTable}
+        onClick={() => run().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+      />
     </div>
   );
 }
@@ -140,14 +175,81 @@ export function EditorBubbleMenu({
   return (
     <BubbleMenu
       editor={editor}
-      className="flex items-center gap-0.5 rounded-control border border-border bg-surface p-1 shadow-floating"
+      // 텍스트를 선택했을 때만 띄운다. 여러 셀 선택(CellSelection)이나
+      // 수식 노드 선택일 때는 띄우지 않아 표 메뉴·수식 편집과 겹치지 않게 한다.
+      shouldShow={({ editor, view, state }) =>
+        editor.isEditable &&
+        view.hasFocus() &&
+        state.selection instanceof TextSelection &&
+        !state.selection.empty
+      }
+      className={BUBBLE_MENU_CLASS}
     >
-      <ToolButton icon={Bold} label="굵게" active={marks.bold} onClick={() => run().toggleBold().run()} />
-      <ToolButton icon={Italic} label="기울임" active={marks.italic} onClick={() => run().toggleItalic().run()} />
-      <ToolButton icon={Strikethrough} label="취소선" active={marks.strike} onClick={() => run().toggleStrike().run()} />
-      <ToolButton icon={Code} label="인라인 코드" active={marks.code} onClick={() => run().toggleCode().run()} />
-      <Divider />
-      <ToolButton icon={Sigma} label="선택한 텍스트를 수식으로" onClick={() => onRequestMath("inline")} />
+      <TooltipSideContext value="top">
+        <ToolButton icon={Bold} label="굵게" active={marks.bold} onClick={() => run().toggleBold().run()} />
+        <ToolButton icon={Italic} label="기울임" active={marks.italic} onClick={() => run().toggleItalic().run()} />
+        <ToolButton icon={Strikethrough} label="취소선" active={marks.strike} onClick={() => run().toggleStrike().run()} />
+        <ToolButton icon={Code} label="인라인 코드" active={marks.code} onClick={() => run().toggleCode().run()} />
+        <Divider />
+        <ToolButton icon={Sigma} label="선택한 텍스트를 수식으로" onClick={() => onRequestMath("inline")} />
+      </TooltipSideContext>
     </BubbleMenu>
   );
+}
+
+/** 커서가 표 안에 있을 때 표 위쪽에 뜨는 행·열 편집 메뉴 */
+export function TableBubbleMenu({ editor }: { editor: Editor }) {
+  const state = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      canMerge: editor.can().mergeCells(),
+      canSplit: editor.can().splitCell(),
+      canDeleteRow: editor.can().deleteRow(),
+      canDeleteColumn: editor.can().deleteColumn(),
+    }),
+  });
+  const run = () => editor.chain().focus();
+
+  return (
+    <BubbleMenu
+      editor={editor}
+      pluginKey="tableBubbleMenu"
+      // 텍스트를 드래그하는 동안은 서식 메뉴에 자리를 내준다.
+      shouldShow={({ editor, state }) =>
+        editor.isEditable &&
+        editor.isActive("table") &&
+        !(state.selection instanceof TextSelection && !state.selection.empty)
+      }
+      // 선택 영역이 아니라 표 자체에 붙여서 텍스트 메뉴와 겹치지 않게 한다.
+      getReferencedVirtualElement={() => {
+        const table = findSelectedTable(editor);
+        return table ? { getBoundingClientRect: () => table.getBoundingClientRect() } : null;
+      }}
+      options={{ placement: "top-start", offset: 8 }}
+      className={BUBBLE_MENU_CLASS}
+    >
+      <TooltipSideContext value="top">
+        <ToolButton icon={BetweenHorizontalStart} label="위에 행 추가" onClick={() => run().addRowBefore().run()} />
+        <ToolButton icon={BetweenHorizontalEnd} label="아래에 행 추가" onClick={() => run().addRowAfter().run()} />
+        <ToolButton icon={Rows3} label="행 삭제" disabled={!state.canDeleteRow} onClick={() => run().deleteRow().run()} />
+        <Divider />
+        <ToolButton icon={BetweenVerticalStart} label="왼쪽에 열 추가" onClick={() => run().addColumnBefore().run()} />
+        <ToolButton icon={BetweenVerticalEnd} label="오른쪽에 열 추가" onClick={() => run().addColumnAfter().run()} />
+        <ToolButton icon={Columns3} label="열 삭제" disabled={!state.canDeleteColumn} onClick={() => run().deleteColumn().run()} />
+        <Divider />
+        <ToolButton icon={TableCellsMerge} label="셀 병합" disabled={!state.canMerge} onClick={() => run().mergeCells().run()} />
+        <ToolButton icon={TableCellsSplit} label="셀 분할" disabled={!state.canSplit} onClick={() => run().splitCell().run()} />
+        <ToolButton icon={PanelTop} label="머리글 행 전환" onClick={() => run().toggleHeaderRow().run()} />
+        <Divider />
+        <ToolButton icon={Trash2} label="표 삭제" onClick={() => run().deleteTable().run()} />
+      </TooltipSideContext>
+    </BubbleMenu>
+  );
+}
+
+function findSelectedTable(editor: Editor): HTMLElement | null {
+  const { node } = editor.view.domAtPos(editor.state.selection.from);
+  const element = node instanceof HTMLElement ? node : node.parentElement;
+  // resizable 표는 .tableWrapper 로 감싸져 있어서 보이는 너비 기준으로 위치를 잡는다.
+  return element?.closest<HTMLElement>(".tableWrapper, table") ?? null;
 }

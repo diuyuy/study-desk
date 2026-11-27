@@ -18,6 +18,7 @@ const MARKDOWN_SIGNS = [
   /`[^`\n]+`/, // 인라인 코드
   /\[[^\]\n]+\]\([^)\s]+\)/, // 링크
   /\$[^$\n]+\$/, // 인라인 수식
+  /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/m, // 표 구분선 (|---|---|)
 ];
 
 export function looksLikeMarkdown(value: string) {

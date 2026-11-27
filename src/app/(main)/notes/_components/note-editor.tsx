@@ -9,7 +9,12 @@ import {
 } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
 import { createNoteExtensions } from "../_lib/editor-extensions";
-import { EditorBubbleMenu, EditorToolbar, type MathKind } from "./editor-toolbar";
+import {
+  EditorBubbleMenu,
+  EditorToolbar,
+  TableBubbleMenu,
+  type MathKind,
+} from "./editor-toolbar";
 import { MathDialog, type MathTarget } from "./math-dialog";
 
 /**
@@ -110,6 +115,7 @@ export function NoteEditor({
         <>
           <EditorToolbar editor={editor} onRequestMath={requestMath} />
           <EditorBubbleMenu editor={editor} onRequestMath={requestMath} />
+          <TableBubbleMenu editor={editor} />
         </>
       )}
       <EditorContent editor={editor} className="min-h-64 py-7" />

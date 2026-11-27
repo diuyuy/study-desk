@@ -10,3 +10,4 @@ export * from "./dropdown-menu";
 export * from "./toast";
 export * from "./toast-store";
 export * from "./skeleton";
+export * from "./tooltip";
