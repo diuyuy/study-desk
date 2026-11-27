@@ -132,3 +132,99 @@ function insertAt(
       : entry,
   );
 }
+
+/** 폴더 이름 경로에 해당하는 폴더. 없으면 undefined. */
+export function folderAt(
+  tree: NoteEntry[],
+  folderPath: readonly string[],
+): FolderEntry | undefined {
+  const name = folderPath[folderPath.length - 1];
+  return childrenAt(tree, folderPath.slice(0, -1))?.find(
+    (entry): entry is FolderEntry => "folder" in entry && entry.folder === name,
+  );
+}
+
+/** 하위 폴더까지 모두 훑어 들어 있는 노트 id 와 폴더 수를 센다. */
+export function collectContents(items: NoteEntry[]): {
+  noteIds: string[];
+  folderCount: number;
+} {
+  return items.reduce<{ noteIds: string[]; folderCount: number }>(
+    (acc, entry) => {
+      if ("noteId" in entry) return { ...acc, noteIds: [...acc.noteIds, entry.noteId] };
+      const inner = collectContents(entry.children);
+      return {
+        noteIds: [...acc.noteIds, ...inner.noteIds],
+        folderCount: acc.folderCount + 1 + inner.folderCount,
+      };
+    },
+    { noteIds: [], folderCount: 0 },
+  );
+}
+
+/**
+ * `folderPath` 폴더의 이름을 바꾼다.
+ * 폴더가 없거나 같은 위치에 이미 그 이름의 폴더가 있으면 트리를 바꾸지 않는다.
+ */
+export function renameFolder(
+  tree: NoteEntry[],
+  folderPath: string[],
+  name: string,
+): NoteEntry[] {
+  const parentPath = folderPath.slice(0, -1);
+  const siblings = childrenAt(tree, parentPath);
+  const folder = folderAt(tree, folderPath);
+  if (!siblings || !folder || hasChildFolder(siblings, name)) return tree;
+  return updateChildrenAt(tree, parentPath, (children) =>
+    children.map((entry) => (entry === folder ? { ...folder, folder: name } : entry)),
+  );
+}
+
+/** `folderPath` 폴더를 하위 항목째로 트리에서 뺀다. */
+export function removeFolder(tree: NoteEntry[], folderPath: string[]): NoteEntry[] {
+  const folder = folderAt(tree, folderPath);
+  if (!folder) return tree;
+  return removeAt(tree, folderPath.slice(0, -1), (entry) => entry === folder);
+}
+
+/** `path` 폴더의 바로 아래 항목 목록을 바꾼다. */
+function updateChildrenAt(
+  items: NoteEntry[],
+  [head, ...rest]: readonly string[],
+  update: (children: NoteEntry[]) => NoteEntry[],
+): NoteEntry[] {
+  if (head === undefined) return update(items);
+  return items.map((entry) =>
+    "folder" in entry && entry.folder === head
+      ? { ...entry, children: updateChildrenAt(entry.children, rest, update) }
+      : entry,
+  );
+}
+
+/** 노트를 트리에서 뺀다. */
+export function removeNote(tree: NoteEntry[], noteId: string): NoteEntry[] {
+  return removeWhere(tree, (entry) => "noteId" in entry && entry.noteId === noteId);
+}
+
+/** 노트를 `target` 폴더(빈 배열이면 루트) 맨 뒤에 넣는다. 대상 폴더를 찾지 못하면 트리를 바꾸지 않는다. */
+export function addNote(tree: NoteEntry[], noteId: string, target: string[]): NoteEntry[] {
+  if (!childrenAt(tree, target)) return tree;
+  return insertAt(tree, { noteId }, target);
+}
+
+/**
+ * `target` 폴더(빈 배열이면 루트) 맨 뒤에 빈 폴더를 넣는다.
+ * 이름은 `nameFor` 에 그 폴더의 현재 하위 항목을 넘겨 정한다.
+ * 대상 폴더를 찾지 못하거나 같은 이름의 폴더가 이미 있으면 트리를 바꾸지 않는다.
+ */
+export function addFolder(
+  tree: NoteEntry[],
+  target: string[],
+  nameFor: (siblings: NoteEntry[]) => string,
+): NoteEntry[] {
+  const siblings = childrenAt(tree, target);
+  if (!siblings) return tree;
+  const name = nameFor(siblings);
+  if (hasChildFolder(siblings, name)) return tree;
+  return insertAt(tree, { folder: name, children: [] }, target);
+}

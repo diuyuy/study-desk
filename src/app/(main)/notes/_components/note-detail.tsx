@@ -3,7 +3,7 @@
 import type { Editor, JSONContent } from "@tiptap/react";
 import { ArrowLeft, Check, Copy, PencilLine } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useId, useState, type Ref } from "react";
+import { useEffect, useId, useRef, useState, type Ref } from "react";
 import { Button, Skeleton, toast } from "@/components/ui";
 import { useAutoSave, type SaveStatus } from "../_lib/use-auto-save";
 import type { StudyNote } from "../mock-notes";
@@ -55,6 +55,7 @@ export function NoteDetail({
   path,
   reading,
   titleRef,
+  isNew = false,
   onBack,
   onSave,
 }: {
@@ -62,12 +63,22 @@ export function NoteDetail({
   path: string[];
   reading: boolean;
   titleRef: Ref<HTMLHeadingElement>;
+  /** 방금 만든 노트면 편집 모드로 열고 제목 입력란에 포커스한다. */
+  isNew?: boolean;
   onBack: () => void;
   onSave: (id: string, patch: Partial<NotePatch>) => void | Promise<void>;
 }) {
   const titleInputId = useId();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(isNew);
+  const titleInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(note.title);
+  // 탐색기에서 이름을 바꾸는 등 바깥에서 제목이 바뀌면 입력값도 맞춘다.
+  // 자동 저장으로 바뀐 경우에는 이미 입력값과 같으므로 그대로다.
+  const [syncedTitle, setSyncedTitle] = useState(note.title);
+  if (note.title !== syncedTitle) {
+    setSyncedTitle(note.title);
+    setTitle(note.title);
+  }
   const [editor, setEditor] = useState<Editor | null>(null);
   const { status, schedule, flush } = useAutoSave<Draft>(
     ({ title, contentChanged }) => {
@@ -78,6 +89,12 @@ export function NoteDetail({
       return onSave(note.id, patch);
     },
   );
+
+  // 새 노트는 열리자마자 제목을 입력할 수 있게 한다.
+  // 노트가 바뀌면 key 로 리마운트되므로 노트마다 한 번만 실행된다.
+  useEffect(() => {
+    if (isNew) titleInputRef.current?.focus({ preventScroll: true });
+  }, [isNew]);
 
   function toggleEditing() {
     if (editing) void flush();
@@ -155,6 +172,7 @@ export function NoteDetail({
                 {displayTitle}
               </h2>
               <input
+                ref={titleInputRef}
                 id={titleInputId}
                 value={title}
                 placeholder="제목 없음"
