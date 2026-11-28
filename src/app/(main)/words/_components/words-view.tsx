@@ -1,9 +1,14 @@
 "use client";
 
-import { toast } from "@/components/ui";
-import { useMemo, useState } from "react";
+import { Pagination, toast } from "@/components/ui";
+import { useMemo, useRef, useState } from "react";
 import { useWordFilters } from "../_hooks/use-word-filters";
-import { collectTags, filterAndSortWords } from "../_hooks/word-utils";
+import {
+  collectTags,
+  filterAndSortWords,
+  paginate,
+  WORD_PAGE_SIZE,
+} from "../_hooks/word-utils";
 import { DeleteWordModal } from "./delete-word-modal";
 import { MOCK_WORDS, type Word, type WordInput } from "./mock-words";
 import { WordDetailModal } from "./word-detail-modal";
@@ -29,6 +34,7 @@ export function WordsView() {
     toggleTag,
     clearTags,
     setSort,
+    setPage,
     clearAll,
   } = useWordFilters();
 
@@ -47,8 +53,14 @@ export function WordsView() {
     () => filterAndSortWords(words, filters),
     [words, filters],
   );
+  const pagination = paginate(visibleWords, filters.page, WORD_PAGE_SIZE);
   const detailWord = words.find((w) => w.id === detailId) ?? null;
-  const listKey = `${filters.q}|${filters.tags.join(",")}|${filters.sort}`;
+  const topRef = useRef<HTMLDivElement>(null);
+
+  const changePage = (page: number) => {
+    setPage(page);
+    topRef.current?.scrollIntoView({ block: "start" });
+  };
 
   const openForm = (word: Word | null) =>
     setForm((f) => ({ open: true, word, session: f.session + 1 }));
@@ -95,17 +107,11 @@ export function WordsView() {
     setWords((prev) => prev.filter((w) => w.id !== word.id));
     setDeleteTarget(null);
     setDetailId(null);
-    toast("단어를 삭제했어요", {
-      description: word.term,
-      action: {
-        label: "되돌리기",
-        onClick: () => setWords((prev) => [word, ...prev]),
-      },
-    });
+    toast("단어를 삭제했어요", { description: word.term });
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={topRef} className="flex flex-col gap-6 scroll-mt-6">
       <WordsHeader
         total={words.length}
         matched={isFiltering ? visibleWords.length : undefined}
@@ -129,13 +135,20 @@ export function WordsView() {
       ) : visibleWords.length === 0 ? (
         <WordsEmpty kind="no-results" onReset={resetFilters} />
       ) : (
-        <WordList
-          key={`list-${listKey}`}
-          words={visibleWords}
-          selectedTags={filters.tags}
-          onOpen={setDetailId}
-          onToggleTag={toggleTag}
-        />
+        <>
+          <WordList
+            words={pagination.items}
+            selectedTags={filters.tags}
+            onOpen={setDetailId}
+            onToggleTag={toggleTag}
+          />
+          <Pagination
+            aria-label="단어 목록 페이지"
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={changePage}
+          />
+        </>
       )}
 
       <WordDetailModal

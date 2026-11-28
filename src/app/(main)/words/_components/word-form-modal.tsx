@@ -140,7 +140,6 @@ export function WordFormModal({
           />
         </Field>
 
-        {/* TODO: Tiptap 에디터로 교체 (DB 에서는 jsonb) */}
         <Field htmlFor={ids.note} label="필기" optional>
           <Textarea
             id={ids.note}

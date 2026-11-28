@@ -11,6 +11,15 @@ export type WordSort = (typeof WORD_SORTS)[number]["value"];
 
 export const DEFAULT_WORD_SORT: WordSort = "recent";
 
+/** 1·2·3·4열 그리드 모두에서 마지막 줄이 꽉 차도록 12의 배수 */
+export const WORD_PAGE_SIZE = 24;
+
+/** URL 의 page 값. 숫자가 아니거나 1 미만이면 1 */
+export function parsePage(value: string | null) {
+  const page = Number(value);
+  return Number.isInteger(page) && page >= 1 ? page : 1;
+}
+
 export function isWordSort(value: string | null): value is WordSort {
   return WORD_SORTS.some((s) => s.value === value);
 }
@@ -19,6 +28,8 @@ export type WordFilters = {
   q: string;
   tags: string[];
   sort: WordSort;
+  /** 1부터 시작 */
+  page: number;
 };
 
 const time = (iso: string | null) => (iso ? Date.parse(iso) : 0);
@@ -34,7 +45,7 @@ const comparators: Record<WordSort, (a: Word, b: Word) => number> = {
 /** 검색어는 단어·뜻에서 찾고, 태그는 하나라도 포함하면 통과 */
 export function filterAndSortWords(
   words: Word[],
-  { q, tags, sort }: WordFilters,
+  { q, tags, sort }: Pick<WordFilters, "q" | "tags" | "sort">,
 ) {
   const query = q.trim().toLowerCase();
 
@@ -52,6 +63,18 @@ export function filterAndSortWords(
       return true;
     })
     .sort(comparators[sort]);
+}
+
+/** 범위를 벗어난 페이지는 마지막 페이지로 맞춘다 */
+export function paginate<T>(items: T[], page: number, pageSize: number) {
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const current = Math.min(page, totalPages);
+  const start = (current - 1) * pageSize;
+  return {
+    page: current,
+    totalPages,
+    items: items.slice(start, start + pageSize),
+  };
 }
 
 /** 사용 빈도가 높은 태그부터 */
