@@ -1,5 +1,6 @@
 import {
   type AnyPgColumn,
+  boolean,
   index,
   jsonb,
   pgEnum,
@@ -34,6 +35,7 @@ export const words = pgTable(
     meaning: text("meaning").notNull(),
     note: jsonb("note"),
     tags: text("tags").array(),
+    inBasket: boolean("in_basket").default(false).notNull(),
     ...timestamps(),
     lastReviewedAt: timestamp("last_reviewed_at", { withTimezone: true }),
   },
@@ -43,6 +45,7 @@ export const words = pgTable(
     index("words_user_id_tags_idx").using("gin", table.userId, table.tags),
     index("words_user_id_created_at_idx").on(table.userId, table.createdAt),
     index("words_user_id_updated_at_idx").on(table.userId, table.updatedAt),
+    index("words_user_id_in_basket_idx").on(table.userId, table.inBasket),
   ],
 );
 
@@ -85,15 +88,21 @@ export const notes = pgTable(
     }),
     title: text("title").notNull(),
     content: jsonb("content").notNull(),
+    inBasket: boolean("in_basket").default(false).notNull(),
     ...timestamps(),
     lastReviewedAt: timestamp("last_reviewed_at", { withTimezone: true }),
   },
   (table) => [
     index("notes_user_id_folder_id_idx").on(table.userId, table.folderId),
-    // The text columns in this GIN index require btree_gin.
-    index("notes_user_id_title_idx").using("gin", table.userId, table.title),
+    // Requires btree_gin (user_id) and pg_trgm (title partial-match search).
+    index("notes_user_id_title_idx").using(
+      "gin",
+      table.userId,
+      table.title.op("gin_trgm_ops"),
+    ),
     index("notes_user_id_created_at_idx").on(table.userId, table.createdAt),
     index("notes_user_id_updated_at_idx").on(table.userId, table.updatedAt),
+    index("notes_user_id_in_basket_idx").on(table.userId, table.inBasket),
   ],
 );
 
