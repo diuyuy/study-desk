@@ -1,13 +1,14 @@
 "use client";
 
 import { Badge, Button, Modal } from "@/components/ui";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, ShoppingBasket, Trash2 } from "lucide-react";
 import { formatDate } from "../_hooks/word-utils";
 import type { Word } from "./mock-words";
 
 type WordDetailModalProps = {
   word: Word | null;
   onClose: () => void;
+  onToggleBasket: (id: string, inBasket: boolean) => void;
   onEdit: (word: Word) => void;
   onDelete: (word: Word) => void;
 };
@@ -15,6 +16,7 @@ type WordDetailModalProps = {
 export function WordDetailModal({
   word,
   onClose,
+  onToggleBasket,
   onEdit,
   onDelete,
 }: WordDetailModalProps) {
@@ -35,6 +37,17 @@ export function WordDetailModal({
             >
               <Trash2 aria-hidden className="size-4" />
               삭제
+            </Button>
+            <Button
+              variant="ghost"
+              className="max-sm:order-last"
+              onClick={() => onToggleBasket(word.id, !word.inBasket)}
+            >
+              <ShoppingBasket
+                aria-hidden
+                className={`size-4 ${word.inBasket ? "fill-current text-interactive" : ""}`}
+              />
+              {word.inBasket ? "바구니에서 빼기" : "바구니 담기"}
             </Button>
             <Button variant="secondary" onClick={() => onEdit(word)}>
               <Pencil aria-hidden className="size-4" />

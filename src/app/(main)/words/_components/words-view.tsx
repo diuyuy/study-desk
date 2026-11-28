@@ -74,6 +74,7 @@ export function WordsView() {
       const created: Word = {
         ...input,
         id: crypto.randomUUID(),
+        inBasket: false,
         createdAt: now,
         updatedAt: now,
         lastReviewedAt: null,
@@ -82,6 +83,12 @@ export function WordsView() {
       toast.success("단어를 추가했어요", { description: created.term });
     }
     closeForm();
+  };
+
+  const setInBasket = (id: string, inBasket: boolean) => {
+    setWords((prev) =>
+      prev.map((word) => (word.id === id ? { ...word, inBasket } : word)),
+    );
   };
 
   const handleDelete = (word: Word) => {
@@ -134,6 +141,7 @@ export function WordsView() {
       <WordDetailModal
         word={detailWord}
         onClose={() => setDetailId(null)}
+        onToggleBasket={setInBasket}
         onEdit={(word) => {
           setDetailId(null);
           openForm(word);

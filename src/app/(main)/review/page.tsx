@@ -1,3 +1,238 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { BookOpen, ChevronRight, Layers2, NotebookPen } from "lucide-react";
+import { Button, buttonStyles } from "@/components/ui";
+import {
+  getList,
+  notes,
+  words,
+  type Preset,
+} from "@/features/review/review-data";
+import { useReview } from "@/features/review/review-store";
+
+const modes = {
+  oldest: "오래된 순",
+  preset: "프리셋",
+  basket: "복습 바구니",
+} as const;
+const inputStyle =
+  "rounded-control border border-border-strong bg-surface px-3 py-2 text-small";
+
 export default function ReviewPage() {
-  return <div>복습</div>;
+  const { tab, source, preset, limit, selected, history } = useReview();
+  const [expanded, setExpanded] = useState(false);
+  const isWords = tab === "words";
+  const noun = isWords ? "단어" : "노트";
+  const items = getList(
+    isWords ? words : notes,
+    history,
+    source,
+    preset,
+    limit,
+  );
+  const allSelected =
+    items.length > 0 && items.every((item) => selected.includes(item.id));
+  function toggle(ids: string[], on: boolean) {
+    useReview.setState((state) => ({
+      selected: on
+        ? [...new Set([...state.selected, ...ids])]
+        : state.selected.filter((id) => !ids.includes(id)),
+    }));
+  }
+
+  return (
+    <div className="mx-auto flex min-h-full max-w-4xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
+      <h1 className="font-display text-h3 font-semibold md:text-h2">복습</h1>
+      <div className="flex gap-5 border-b border-border">
+        {(["notes", "words"] as const).map((key) => {
+          const Icon = key === "notes" ? NotebookPen : Layers2;
+          return (
+            <button
+              key={key}
+              aria-pressed={tab === key}
+              onClick={() => useReview.setState({ tab: key })}
+              className={`flex items-center gap-2 border-b-2 pb-3 font-semibold ${tab === key ? "border-primary text-primary" : "border-transparent text-foreground-muted"}`}
+            >
+              <Icon size={18} />
+              {key === "notes" ? "노트" : "단어"}
+            </button>
+          );
+        })}
+      </div>
+      <section
+        aria-label="조회 조건"
+        className="space-y-4 rounded-xl border border-border bg-surface p-4"
+      >
+        <div className="flex flex-wrap gap-1">
+          {(["oldest", "preset", "basket"] as const).map((key) => (
+            <Button
+              key={key}
+              size="sm"
+              aria-pressed={source === key}
+              variant={source === key ? "primary" : "ghost"}
+              onClick={() => useReview.setState({ source: key })}
+            >
+              {modes[key]}
+            </Button>
+          ))}
+        </div>
+        {source === "oldest" && (
+          <label className="flex items-center gap-3 text-small">
+            조회 개수
+            <select
+              className={inputStyle}
+              value={limit}
+              onChange={(e) =>
+                useReview.setState({ limit: Number(e.target.value) })
+              }
+            >
+              {[3, 5, 10, 20].map((n) => (
+                <option key={n} value={n}>
+                  {n}개
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {source === "preset" && (
+          <select
+            className={inputStyle}
+            aria-label="복습 프리셋"
+            value={preset}
+            onChange={(e) =>
+              useReview.setState({ preset: e.target.value as Preset })
+            }
+          >
+            <option value="week">
+              이번 주에 {isWords ? "추가한 단어" : "쓴 노트"}
+            </option>
+            <option value="never">한 번도 복습 안 한 {noun}</option>
+            <option value="month">한 달 넘게 복습 안 한 {noun}</option>
+          </select>
+        )}
+      </section>
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display text-lead font-semibold">
+            {noun} {items.length}개
+          </h2>
+          {isWords && items.length > 0 && (
+            <label className="flex items-center gap-2 text-small">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                ref={(el) => {
+                  if (el)
+                    el.indeterminate =
+                      !allSelected &&
+                      items.some((item) => selected.includes(item.id));
+                }}
+                onChange={(e) =>
+                  toggle(
+                    items.map((item) => item.id),
+                    e.target.checked,
+                  )
+                }
+              />
+              현재 목록 전체 선택
+            </label>
+          )}
+        </div>
+        <ul className="divide-y divide-border border-y border-border">
+          {items.map((item) => {
+            const body = (
+              <>
+                <span className="min-w-0 flex-1">
+                  <strong className="block break-words">{item.title}</strong>
+                  <span className="block text-small text-foreground-muted">
+                    {item.detail}
+                  </span>
+                </span>
+                <span className="max-w-24 text-right text-xs text-foreground-muted sm:max-w-none">
+                  {item.reviewed
+                    ? `마지막 복습 ${item.reviewed}`
+                    : "복습한 적 없음"}
+                </span>
+              </>
+            );
+            const row =
+              "flex cursor-pointer items-center gap-3 px-2 py-4 hover:bg-surface-sunken";
+            return (
+              <li key={item.id}>
+                {isWords ? (
+                  <label className={row}>
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(item.id)}
+                      onChange={(e) => toggle([item.id], e.target.checked)}
+                    />
+                    {body}
+                  </label>
+                ) : (
+                  <Link className={row} href={`/review/notes/${item.id}`}>
+                    <BookOpen
+                      className="shrink-0 text-foreground-muted"
+                      size={18}
+                    />
+                    {body}
+                    <ChevronRight size={16} />
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {!items.length && (
+          <p className="py-8 text-center text-small text-foreground-muted">
+            조건에 맞는 {noun}가 없어요. 다른 조건을 선택해 보세요.
+          </p>
+        )}
+      </section>
+      {isWords && (
+        <aside className="sticky bottom-0 mt-auto rounded-xl border border-border bg-surface p-3 shadow-sm">
+          {expanded && selected.length > 0 && (
+            <div className="mb-3 flex max-h-32 flex-wrap gap-2 overflow-auto">
+              {selected.map((id) => {
+                const term = words.find((word) => word.id === id)?.title;
+                return (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    key={id}
+                    aria-label={`${term} 선택 해제`}
+                    onClick={() => toggle([id], false)}
+                  >
+                    {term} ×
+                  </Button>
+                );
+              })}
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-expanded={expanded}
+              disabled={!selected.length}
+              onClick={() => setExpanded(!expanded)}
+            >
+              선택 {selected.length}개 {expanded ? "접기" : "보기"}
+            </Button>
+            {selected.length ? (
+              <Link
+                className={buttonStyles()}
+                href={`/review/words?ids=${selected.join(",")}`}
+              >
+                {selected.length}개 복습하기
+              </Link>
+            ) : (
+              <Button disabled>복습하기</Button>
+            )}
+          </div>
+        </aside>
+      )}
+    </div>
+  );
 }

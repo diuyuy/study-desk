@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AppSidebar } from "./_components/app-sidebar";
 import { BottomTabBar } from "./_components/bottom-tab-bar";
 import { MobileHeader } from "./_components/mobile-header";
@@ -28,7 +29,16 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
 
-      <BottomTabBar />
+      <Suspense
+        fallback={
+          <div
+            aria-hidden
+            className="h-[calc(3.5rem+1px+env(safe-area-inset-bottom))] shrink-0 border-t border-border bg-surface md:hidden"
+          />
+        }
+      >
+        <BottomTabBar />
+      </Suspense>
     </div>
   );
 }

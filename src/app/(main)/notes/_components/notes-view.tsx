@@ -171,6 +171,7 @@ export function NotesView() {
         title: "",
         content: { type: "doc", content: [{ type: "paragraph" }] },
         updatedAt: new Date().toISOString(),
+        inBasket: false,
       },
     }));
     setTree((previous) => addNote(previous, id, target));
@@ -199,6 +200,15 @@ export function NotesView() {
     }));
   }
 
+  /** 복습 바구니 담기/빼기. 내용 수정이 아니므로 updatedAt 은 그대로 둔다. */
+  function setInBasket(id: string, inBasket: boolean) {
+    // TODO(API): react-query mutation(낙관적 업데이트)으로 교체한다.
+    setNotes((previous) => ({
+      ...previous,
+      [id]: { ...previous[id], inBasket },
+    }));
+  }
+
   return (
     <div className="flex h-full min-h-0">
       <NoteExplorer
@@ -209,6 +219,7 @@ export function NotesView() {
         onCreateFolder={handleCreateFolder}
         onRenameFolder={handleRenameFolder}
         onRenameNote={(id, title) => saveNote(id, { title })}
+        onToggleBasket={setInBasket}
         onDelete={handleDelete}
         renameRequest={renameRequest}
         onRenameRequestHandled={() => setRenameRequest(null)}
@@ -228,6 +239,7 @@ export function NotesView() {
           isNew={note.id === newNoteId}
           onBack={handleBack}
           onSave={saveNote}
+          onToggleBasket={setInBasket}
         />
       ) : (
         <section className="hidden h-full min-w-0 flex-1 place-items-center bg-surface md:grid">

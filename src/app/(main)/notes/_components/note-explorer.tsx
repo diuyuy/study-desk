@@ -1,15 +1,6 @@
 "use client";
 
 import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  Modal,
-} from "@/components/ui";
-import {
   DragDropProvider,
   PointerSensor,
   useDraggable,
@@ -23,18 +14,9 @@ import {
   FolderPlus,
   type LucideIcon,
   NotebookPen,
-  PencilLine,
-  Trash2,
 } from "lucide-react";
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
-import { useContextMenu } from "../_hooks/use-context-menu";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useContextMenu } from "../../_hooks/use-context-menu";
 import {
   canDrop,
   type DragData,
@@ -42,14 +24,15 @@ import {
   useDropHighlight,
 } from "../_hooks/use-drop-highlight";
 import { useResizableWidth } from "../_hooks/use-resizable-width";
-import {
-  collectContents,
-  folderAt,
-  hasChildFolder,
-  isPathPrefix,
-} from "../_lib/move-entry";
+import { hasChildFolder, isPathPrefix } from "../_lib/move-entry";
+import { displayTitle, sortEntries } from "../_lib/note-tree";
 import type { NoteEntry, StudyNote } from "../mock-notes";
+import { DeleteDialog, type DeleteTarget } from "./delete-dialog";
+import { EntryContextMenu } from "./entry-context-menu";
 import { ExplorerResizeHandle } from "./explorer-resize-handle";
+import { RenameInput } from "./rename-input";
+
+export type { DeleteTarget } from "./delete-dialog";
 
 export type NoteSelection = { noteId: string; path: string[] };
 
@@ -68,15 +51,14 @@ type NoteTreeProps = {
   renameRequest: string | null;
   onRenameRequestHandled: () => void;
   onRenameNote: (noteId: string, title: string) => void;
+  /** 노트를 복습 바구니에 담거나 뺀다. */
+  onToggleBasket: (noteId: string, inBasket: boolean) => void;
   /** 삭제 확인 창을 띄운다. button 은 취소했을 때 포커스를 되돌릴 항목 버튼이다. */
   onRequestDelete: (
     target: DeleteTarget,
     button: HTMLButtonElement | null,
   ) => void;
 };
-
-export type DeleteTarget =
-  { kind: "folder"; folderPath: string[] } | { kind: "note"; noteId: string };
 
 export type MoveRequest =
   | { kind: "note"; noteId: string; target: string[] }
@@ -99,41 +81,6 @@ const folderCollisionPriority = (depth: number) =>
   ROOT_COLLISION_PRIORITY + depth;
 
 const DROP_HIGHLIGHT = "ring-2 ring-inset ring-interactive";
-
-/** 한글·영문을 사전 순으로, 숫자는 크기 순으로(노트 2 < 노트 10) 비교한다. */
-const titleCollator = new Intl.Collator("ko", {
-  numeric: true,
-  sensitivity: "base",
-});
-
-const displayTitle = (note: StudyNote) => note.title.trim() || "제목 없음";
-
-/**
- * 폴더를 먼저 이름순으로 두고, 그 뒤에 노트를 제목의 문자 순서대로 정렬한다.
- * 제목을 고치면 렌더링할 때 다시 정렬되므로 트리에 순서를 따로 저장하지 않는다.
- */
-function sortEntries(
-  items: NoteEntry[],
-  notes: Readonly<Record<string, StudyNote>>,
-): NoteEntry[] {
-  const folders = items
-    .filter(
-      (item): item is Extract<NoteEntry, { folder: string }> =>
-        "folder" in item,
-    )
-    .sort((a, b) => titleCollator.compare(a.folder, b.folder));
-  const noteItems = items
-    .filter((item): item is { noteId: string } => "noteId" in item)
-    .filter((item) => notes[item.noteId])
-    .sort(
-      (a, b) =>
-        titleCollator.compare(
-          displayTitle(notes[a.noteId]),
-          displayTitle(notes[b.noteId]),
-        ) || a.noteId.localeCompare(b.noteId),
-    );
-  return [...folders, ...noteItems];
-}
 
 function NoteList({
   items,
@@ -161,141 +108,6 @@ function NoteList({
         ),
       )}
     </ul>
-  );
-}
-
-/** 폴더·노트 우클릭 메뉴: (폴더만) 노트 추가·폴더 추가, 이름 변경, 삭제 */
-function EntryContextMenu({
-  label,
-  menuAt,
-  onOpenChange,
-  onCreateNote,
-  onCreateFolder,
-  onRename,
-  onDelete,
-}: {
-  label: string;
-  menuAt: { x: number; y: number } | null;
-  onOpenChange: (open: boolean) => void;
-  /** 있으면 맨 위에 "노트 추가" 항목을 둔다. */
-  onCreateNote?: () => void;
-  /** 있으면 맨 위에 "폴더 추가" 항목을 둔다. */
-  onCreateFolder?: () => void;
-  onRename: () => void;
-  onDelete: () => void;
-}) {
-  return (
-    <DropdownMenu open={menuAt !== null} onOpenChange={onOpenChange}>
-      {/* 우클릭한 위치에 메뉴를 띄우기 위한 보이지 않는 기준점 */}
-      <DropdownMenuTrigger asChild>
-        <span
-          aria-hidden
-          className="pointer-events-none fixed size-0"
-          style={menuAt ? { left: menuAt.x, top: menuAt.y } : undefined}
-        />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        sideOffset={0}
-        aria-labelledby={undefined}
-        aria-label={label}
-      >
-        {onCreateNote && (
-          <DropdownMenuItem onSelect={onCreateNote}>
-            <FilePlus aria-hidden />
-            노트 추가
-          </DropdownMenuItem>
-        )}
-        {onCreateFolder && (
-          <DropdownMenuItem onSelect={onCreateFolder}>
-            <FolderPlus aria-hidden />
-            폴더 추가
-          </DropdownMenuItem>
-        )}
-        {(onCreateNote || onCreateFolder) && <DropdownMenuSeparator />}
-        <DropdownMenuItem onSelect={onRename}>
-          <PencilLine aria-hidden />
-          이름 변경
-        </DropdownMenuItem>
-        <DropdownMenuItem variant="danger" onSelect={onDelete}>
-          <Trash2 aria-hidden />
-          삭제
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-/**
- * 이름을 그 자리에서 고치는 입력창. Enter 로 확정, Esc 로 취소, 포커스를 잃으면 확정한다.
- * 비워 두거나 바꾸지 않았거나 validate 가 오류를 돌려주면 확정하지 않는다.
- */
-function RenameInput({
-  leading,
-  label,
-  initialValue,
-  validate,
-  onSubmit,
-  onCancel,
-}: {
-  /** 입력창 앞에 둘 아이콘. 원래 항목과 줄을 맞춘다. */
-  leading: ReactNode;
-  label: string;
-  initialValue: string;
-  validate?: (value: string) => string | null;
-  onSubmit: (value: string) => void;
-  onCancel: () => void;
-}) {
-  const [value, setValue] = useState(initialValue);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const errorId = useId();
-  const trimmed = value.trim();
-  const changed = trimmed !== initialValue.trim();
-  const error = changed && trimmed ? (validate?.(trimmed) ?? null) : null;
-
-  // 메뉴가 닫히면서 포커스가 정리된 뒤에 입력창으로 옮긴다.
-  useEffect(() => {
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, []);
-
-  function commit() {
-    if (!trimmed || !changed || error) onCancel();
-    else onSubmit(trimmed);
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing) return;
-    if (event.key === "Enter") {
-      event.preventDefault();
-      if (!error) commit();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      onCancel();
-    }
-  }
-
-  return (
-    <div className="px-2 py-1">
-      <div className="flex items-center gap-2">
-        {leading}
-        <input
-          ref={inputRef}
-          value={value}
-          aria-label={label}
-          aria-invalid={!!error || undefined}
-          aria-describedby={error ? errorId : undefined}
-          onChange={(event) => setValue(event.target.value)}
-          onKeyDown={handleKeyDown}
-          onBlur={commit}
-          className={`min-w-0 flex-1 rounded-control border bg-surface px-1.5 py-1 text-small outline-none focus-visible:ring-3 ${error ? "border-danger focus-visible:ring-danger-wash" : "border-interactive focus-visible:ring-interactive-wash"}`}
-        />
-      </div>
-      {error && (
-        <p id={errorId} className="mt-1 text-caption text-danger">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }
 
@@ -460,6 +272,7 @@ function NoteItem({
   selectedId,
   onSelect,
   onRenameNote,
+  onToggleBasket,
   onRequestDelete,
 }: NoteTreeProps & { noteId: string; path: string[] }) {
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
@@ -520,6 +333,10 @@ function NoteItem({
         label={`${title} 노트 메뉴`}
         menuAt={menuAt}
         onOpenChange={handleOpenChange}
+        basket={{
+          inBasket: note.inBasket,
+          onToggle: () => onToggleBasket(note.id, !note.inBasket),
+        }}
         onRename={() => setRenaming(true)}
         onDelete={() =>
           onRequestDelete({ kind: "note", noteId: note.id }, buttonRef.current)
@@ -576,64 +393,6 @@ function ExplorerActionButton({
     >
       <Icon aria-hidden className="size-4" />
     </button>
-  );
-}
-
-/** 삭제 확인 창. 폴더라면 하위 폴더·노트도 함께 지워진다는 것을 알려 준다. */
-function DeleteDialog({
-  tree,
-  notes,
-  target,
-  onCancel,
-  onConfirm,
-}: {
-  tree: NoteEntry[];
-  notes: Readonly<Record<string, StudyNote>>;
-  target: DeleteTarget | null;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) {
-  const content = (() => {
-    if (target?.kind === "note") {
-      const note = notes[target.noteId];
-      return (
-        note && {
-          title: "노트를 삭제할까요?",
-          description: `'${displayTitle(note)}' 노트가 삭제돼요. 삭제한 뒤에는 되돌릴 수 없어요.`,
-        }
-      );
-    }
-    const folder = target && folderAt(tree, target.folderPath);
-    if (!folder) return undefined;
-    const { noteIds, folderCount } = collectContents(folder.children);
-    const contents = [
-      noteIds.length > 0 && `노트 ${noteIds.length}개`,
-      folderCount > 0 && `폴더 ${folderCount}개`,
-    ].filter(Boolean);
-    return {
-      title: "폴더를 삭제할까요?",
-      description: `'${folder.folder}' 폴더${contents.length ? `와 그 안의 ${contents.join(", ")}가` : "가"} 함께 삭제돼요. 삭제한 뒤에는 되돌릴 수 없어요.`,
-    };
-  })();
-
-  return (
-    <Modal
-      open={!!content}
-      onClose={onCancel}
-      size="sm"
-      title={content?.title}
-      description={content?.description}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onCancel}>
-            취소
-          </Button>
-          <Button variant="danger" onClick={onConfirm}>
-            삭제
-          </Button>
-        </>
-      }
-    />
   );
 }
 

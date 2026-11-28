@@ -10,6 +10,7 @@ export type Word = {
   meaning: string;
   note: string | null;
   tags: string[];
+  inBasket: boolean;
   createdAt: string;
   updatedAt: string;
   lastReviewedAt: string | null;
@@ -23,6 +24,7 @@ export type WordInput = Pick<
 export const MOCK_WORDS: Word[] = [
   {
     id: "w-01",
+    inBasket: true,
     term: "serendipity",
     pronunciation: "/ˌserənˈdɪpəti/",
     meaning: "뜻밖의 행운, 우연히 좋은 것을 발견하는 일",
@@ -34,6 +36,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-02",
+    inBasket: false,
     term: "give up on",
     pronunciation: null,
     meaning: "~을 단념하다, 포기하다",
@@ -45,6 +48,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-03",
+    inBasket: false,
     term: "ubiquitous",
     pronunciation: "/juːˈbɪkwɪtəs/",
     meaning: "어디에나 있는, 아주 흔한",
@@ -56,6 +60,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-04",
+    inBasket: false,
     term: "take into account",
     pronunciation: null,
     meaning: "~을 고려하다, 참작하다",
@@ -67,6 +72,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-05",
+    inBasket: true,
     term: "meticulous",
     pronunciation: "/məˈtɪkjələs/",
     meaning: "꼼꼼한, 세심한",
@@ -78,6 +84,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-06",
+    inBasket: false,
     term: "procrastinate",
     pronunciation: "/prəˈkræstɪneɪt/",
     meaning: "(해야 할 일을) 미루다, 꾸물거리다",
@@ -89,6 +96,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-07",
+    inBasket: false,
     term: "comply with",
     pronunciation: null,
     meaning: "(규칙·명령 등을) 따르다, 준수하다",
@@ -100,6 +108,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-08",
+    inBasket: false,
     term: "ephemeral",
     pronunciation: "/ɪˈfemərəl/",
     meaning: "수명이 짧은, 순식간의, 덧없는",
@@ -111,6 +120,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-09",
+    inBasket: true,
     term: "alleviate",
     pronunciation: "/əˈliːvieɪt/",
     meaning: "(고통·문제 등을) 완화하다, 덜다",
@@ -122,6 +132,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-10",
+    inBasket: false,
     term: "be fed up with",
     pronunciation: null,
     meaning: "~에 진저리가 나다, 질리다",
@@ -133,6 +144,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-11",
+    inBasket: false,
     term: "resilient",
     pronunciation: "/rɪˈzɪliənt/",
     meaning: "회복력 있는, 탄력 있는",
@@ -144,6 +156,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-12",
+    inBasket: false,
     term: "facilitate",
     pronunciation: "/fəˈsɪlɪteɪt/",
     meaning: "용이하게 하다, 촉진하다",
@@ -155,6 +168,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-13",
+    inBasket: false,
     term: "run out of",
     pronunciation: null,
     meaning: "~이 다 떨어지다, 바닥나다",
@@ -166,6 +180,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-14",
+    inBasket: false,
     term: "inevitable",
     pronunciation: "/ɪnˈevɪtəbl/",
     meaning: "피할 수 없는, 필연적인",
@@ -177,6 +192,7 @@ export const MOCK_WORDS: Word[] = [
   },
   {
     id: "w-15",
+    inBasket: false,
     term: "scrutinize",
     pronunciation: "/ˈskruːtənaɪz/",
     meaning: "면밀히 조사하다, 세심히 살피다",
