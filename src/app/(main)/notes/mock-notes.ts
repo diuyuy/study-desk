@@ -7,6 +7,8 @@ export type StudyNote = {
   content: JSONContent;
   /** ISO 8601 */
   updatedAt: string;
+  /** 복습 바구니에 담겼는지. DB의 notes.in_basket 에 대응한다. */
+  inBasket: boolean;
 };
 
 export type NoteEntry =
@@ -49,6 +51,7 @@ export const initialNotes: Record<string, StudyNote> = {
     id: "derivative",
     title: "미분계수의 정의",
     updatedAt: "2026-11-25T14:10:00+09:00",
+    inBasket: true,
     content: doc(
       heading(2, "평균변화율에서 미분계수로"),
       paragraph(
@@ -85,6 +88,7 @@ export const initialNotes: Record<string, StudyNote> = {
     id: "tangent",
     title: "접선의 방정식",
     updatedAt: "2026-11-25T15:00:00+09:00",
+    inBasket: false,
     content: doc(
       heading(2, "한 점과 기울기로 직선 구하기"),
       paragraph(
@@ -107,6 +111,7 @@ export const initialNotes: Record<string, StudyNote> = {
     id: "parabola-tangent",
     title: "포물선의 접선",
     updatedAt: "2026-11-25T15:15:00+09:00",
+    inBasket: false,
     content: doc(
       heading(2, "y = x² 위의 점 (2, 4)에서 접선 구하기"),
       paragraph(
@@ -134,6 +139,7 @@ export const initialNotes: Record<string, StudyNote> = {
     id: "chain-rule",
     title: "연쇄법칙 예제",
     updatedAt: "2026-11-24T16:35:00+09:00",
+    inBasket: false,
     content: doc(
       heading(2, "합성함수 미분하기"),
       paragraph(
@@ -168,6 +174,7 @@ export const initialNotes: Record<string, StudyNote> = {
     id: "subjunctive",
     title: "가정법 과거",
     updatedAt: "2026-11-23T09:20:00+09:00",
+    inBasket: true,
     content: doc(
       heading(2, "현재와 다른 상황 상상하기"),
       paragraph(
@@ -186,6 +193,7 @@ export const initialNotes: Record<string, StudyNote> = {
     id: "weekly-memo",
     title: "이번 주 공부 메모",
     updatedAt: "2026-11-22T17:00:00+09:00",
+    inBasket: false,
     content: doc(
       heading(2, "이번 주 복습 순서"),
       paragraph(

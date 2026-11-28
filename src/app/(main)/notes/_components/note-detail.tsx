@@ -1,7 +1,13 @@
 "use client";
 
 import type { Editor, JSONContent } from "@tiptap/react";
-import { ArrowLeft, Check, Copy, PencilLine } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  PencilLine,
+  ShoppingBasket,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type Ref } from "react";
 import { Button, Skeleton, toast } from "@/components/ui";
@@ -58,6 +64,7 @@ export function NoteDetail({
   isNew = false,
   onBack,
   onSave,
+  onToggleBasket,
 }: {
   note: StudyNote;
   path: string[];
@@ -67,6 +74,7 @@ export function NoteDetail({
   isNew?: boolean;
   onBack: () => void;
   onSave: (id: string, patch: Partial<NotePatch>) => void | Promise<void>;
+  onToggleBasket: (id: string, inBasket: boolean) => void;
 }) {
   const titleInputId = useId();
   const [editing, setEditing] = useState(isNew);
@@ -147,6 +155,24 @@ export function NoteDetail({
               <Copy aria-hidden className="size-4" />
               <span className="hidden sm:inline">본문 복사</span>
               <span className="sr-only sm:hidden">본문 복사</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={note.inBasket}
+              onClick={() => onToggleBasket(note.id, !note.inBasket)}
+              title={
+                note.inBasket ? "복습 바구니에서 빼기" : "복습 바구니에 담기"
+              }
+            >
+              <ShoppingBasket
+                aria-hidden
+                className={`size-4 ${note.inBasket ? "fill-current text-interactive" : ""}`}
+              />
+              <span className="hidden sm:inline">
+                {note.inBasket ? "바구니에 담김" : "바구니 담기"}
+              </span>
+              <span className="sr-only sm:hidden">복습 바구니</span>
             </Button>
             <Button
               variant={editing ? "primary" : "secondary"}

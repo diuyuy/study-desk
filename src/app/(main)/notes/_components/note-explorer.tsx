@@ -24,6 +24,7 @@ import {
   type LucideIcon,
   NotebookPen,
   PencilLine,
+  ShoppingBasket,
   Trash2,
 } from "lucide-react";
 import {
@@ -68,6 +69,8 @@ type NoteTreeProps = {
   renameRequest: string | null;
   onRenameRequestHandled: () => void;
   onRenameNote: (noteId: string, title: string) => void;
+  /** 노트를 복습 바구니에 담거나 뺀다. */
+  onToggleBasket: (noteId: string, inBasket: boolean) => void;
   /** 삭제 확인 창을 띄운다. button 은 취소했을 때 포커스를 되돌릴 항목 버튼이다. */
   onRequestDelete: (
     target: DeleteTarget,
@@ -164,13 +167,14 @@ function NoteList({
   );
 }
 
-/** 폴더·노트 우클릭 메뉴: (폴더만) 노트 추가·폴더 추가, 이름 변경, 삭제 */
+/** 폴더·노트 우클릭 메뉴: (폴더만) 노트 추가·폴더 추가, (노트만) 바구니 담기·빼기, 이름 변경, 삭제 */
 function EntryContextMenu({
   label,
   menuAt,
   onOpenChange,
   onCreateNote,
   onCreateFolder,
+  basket,
   onRename,
   onDelete,
 }: {
@@ -181,6 +185,8 @@ function EntryContextMenu({
   onCreateNote?: () => void;
   /** 있으면 맨 위에 "폴더 추가" 항목을 둔다. */
   onCreateFolder?: () => void;
+  /** 있으면 "바구니 담기" 또는 "바구니에서 빼기" 항목을 둔다. (노트 전용) */
+  basket?: { inBasket: boolean; onToggle: () => void };
   onRename: () => void;
   onDelete: () => void;
 }) {
@@ -212,6 +218,15 @@ function EntryContextMenu({
           </DropdownMenuItem>
         )}
         {(onCreateNote || onCreateFolder) && <DropdownMenuSeparator />}
+        {basket && (
+          <>
+            <DropdownMenuItem onSelect={basket.onToggle}>
+              <ShoppingBasket aria-hidden />
+              {basket.inBasket ? "바구니에서 빼기" : "바구니 담기"}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuItem onSelect={onRename}>
           <PencilLine aria-hidden />
           이름 변경
@@ -460,6 +475,7 @@ function NoteItem({
   selectedId,
   onSelect,
   onRenameNote,
+  onToggleBasket,
   onRequestDelete,
 }: NoteTreeProps & { noteId: string; path: string[] }) {
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
@@ -520,6 +536,10 @@ function NoteItem({
         label={`${title} 노트 메뉴`}
         menuAt={menuAt}
         onOpenChange={handleOpenChange}
+        basket={{
+          inBasket: note.inBasket,
+          onToggle: () => onToggleBasket(note.id, !note.inBasket),
+        }}
         onRename={() => setRenaming(true)}
         onDelete={() =>
           onRequestDelete({ kind: "note", noteId: note.id }, buttonRef.current)

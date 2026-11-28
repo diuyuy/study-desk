@@ -41,7 +41,7 @@ function noteItems(tree: NoteEntry[], path: string[]): ReviewItem[] {
         detail: path.join(" / ") || "내 노트",
         created,
         reviewed,
-        basket: ["derivative", "subjunctive"].includes(id),
+        basket: initialNotes[id].inBasket,
       },
     ];
   });
