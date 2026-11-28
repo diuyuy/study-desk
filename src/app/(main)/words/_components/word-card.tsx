@@ -1,11 +1,11 @@
 import { Card, Tag } from "@/components/ui";
 import { formatShortDate } from "../_hooks/word-utils";
-import type { Word } from "./mock-words";
+import type { WordDto } from "@/shared/schemas/words";
 
 const MAX_VISIBLE_TAGS = 3;
 
 type WordCardProps = {
-  word: Word;
+  word: WordDto;
   selectedTags: string[];
   onOpen: (id: string) => void;
   onToggleTag: (tag: string) => void;

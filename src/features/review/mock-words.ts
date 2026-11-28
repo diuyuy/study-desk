@@ -1,26 +1,7 @@
-/**
- * 단어 화면 UI 작업용 mock 데이터.
- * API 연동 시 Word 타입은 서버 응답 스키마로 교체한다.
- */
-export type Word = {
-  id: string;
-  term: string;
-  pronunciation: string | null;
-  meaning: string;
-  note: string | null;
-  tags: string[];
-  inBasket: boolean;
-  createdAt: string;
-  updatedAt: string;
-  lastReviewedAt: string | null;
-};
+import type { WordDto } from "@/shared/schemas/words";
 
-export type WordInput = Pick<
-  Word,
-  "term" | "pronunciation" | "meaning" | "note" | "tags"
->;
-
-export const MOCK_WORDS: Word[] = [
+/** 복습 화면 UI 작업용 mock 데이터. 복습 API 연동 시 제거한다. */
+export const MOCK_WORDS: WordDto[] = [
   {
     id: "w-01",
     inBasket: true,

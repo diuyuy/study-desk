@@ -3,7 +3,7 @@ import z from "zod";
 export {
   ErrorResponseSchema,
   SuccessReponseSchema as SuccessResponseSchema,
-} from "@/server/common/schemas/schemas";
+} from "@/shared/schemas/common.schema";
 
 export const PageInfoSchema = z.object({
   page: z.number().int().positive(),

@@ -2,16 +2,19 @@
 
 import { Button, Field, Input, Modal, Textarea } from "@/components/ui";
 import { SyntheticEvent, useId, useState } from "react";
-import type { Word, WordInput } from "./mock-words";
+import type { WordDto } from "@/shared/schemas/words";
+import type { CreateWordParams } from "../_apis/word.api";
 import { TagInput } from "./tag-input";
 
 type WordFormModalProps = {
   open: boolean;
   /** 있으면 수정, 없으면 생성 */
-  word: Word | null;
+  word: WordDto | null;
   tagSuggestions: string[];
+  /** 저장 요청 중이면 제출 버튼을 로딩 상태로 둔다 */
+  pending?: boolean;
   onClose: () => void;
-  onSubmit: (input: WordInput) => void;
+  onSubmit: (input: CreateWordParams) => void;
 };
 
 type Errors = Partial<Record<"term" | "meaning", string>>;
@@ -24,6 +27,7 @@ export function WordFormModal({
   open,
   word,
   tagSuggestions,
+  pending = false,
   onClose,
   onSubmit,
 }: WordFormModalProps) {
@@ -74,7 +78,7 @@ export function WordFormModal({
           <Button variant="secondary" onClick={onClose}>
             취소
           </Button>
-          <Button type="submit" form={formId}>
+          <Button type="submit" form={formId} loading={pending}>
             {word ? "저장" : "추가"}
           </Button>
         </>

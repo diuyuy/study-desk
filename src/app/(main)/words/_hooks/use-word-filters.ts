@@ -99,15 +99,18 @@ export function useWordFilters() {
     [updateFilter],
   );
 
-  /** 페이지 이동은 뒤로 가기로 돌아올 수 있게 history 에 쌓는다 */
+  /**
+   * 페이지 이동은 뒤로 가기로 돌아올 수 있게 history 에 쌓는다.
+   * 범위 밖 페이지 보정처럼 사용자 이동이 아닌 경우에는 replace 로 넘긴다.
+   */
   const setPage = useCallback(
-    (page: number) =>
+    (page: number, history: "push" | "replace" = "push") =>
       update(
         (p) => {
           if (page <= 1) p.delete("page");
           else p.set("page", String(page));
         },
-        { history: "push" },
+        { history },
       ),
     [update],
   );

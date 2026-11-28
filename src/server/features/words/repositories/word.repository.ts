@@ -18,7 +18,7 @@ import type {
   GetWordsQueryDto,
   UpdateWordBasketRequestDto,
   UpdateWordRequestDto,
-} from "../schemas";
+} from "@/shared/schemas/words";
 
 const wordOrder = {
   recent: desc(words.createdAt),

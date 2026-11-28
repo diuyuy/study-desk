@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { MOCK_WORDS } from "@/app/(main)/words/_components/mock-words";
+import { MOCK_WORDS } from "@/features/review/mock-words";
 import { Cards } from "./cards";
 
 export function WordSession() {

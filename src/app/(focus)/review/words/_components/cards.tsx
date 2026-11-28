@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Word } from "@/app/(main)/words/_components/mock-words";
+import type { WordDto } from "@/shared/schemas/words";
 import { Button } from "@/components/ui";
 import { useReview } from "@/features/review/review-store";
 import { BackLink } from "./back-link";
 import { Flashcard } from "./flashcard";
 
-export function Cards({ deck }: { deck: Word[] }) {
+export function Cards({ deck }: { deck: WordDto[] }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const word = deck[index];

@@ -11,7 +11,7 @@ import {
   UpdateWordBasketRequestSchema,
   UpdateWordRequestSchema,
   WordIdParamSchema,
-} from "./schemas";
+} from "@/shared/schemas/words";
 import * as wordService from "./services/word.service";
 
 const wordRoute = new Hono<Env>();

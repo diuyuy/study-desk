@@ -1,11 +1,11 @@
 "use client";
 
-import type { Word } from "./mock-words";
+import type { WordDto } from "@/shared/schemas/words";
 import { WordCard } from "./word-card";
 
 type WordListProps = {
   /** 현재 페이지의 단어들 */
-  words: Word[];
+  words: WordDto[];
   selectedTags: string[];
   onOpen: (id: string) => void;
   onToggleTag: (tag: string) => void;

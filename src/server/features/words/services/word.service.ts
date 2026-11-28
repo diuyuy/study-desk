@@ -13,7 +13,7 @@ import type {
   UpdateWordBasketResponseDto,
   UpdateWordRequestDto,
   WordDto,
-} from "../schemas";
+} from "@/shared/schemas/words";
 
 function mapWord({
   id,

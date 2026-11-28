@@ -3,7 +3,7 @@ import {
   initialNotes,
   type NoteEntry,
 } from "@/app/(main)/notes/mock-notes";
-import { MOCK_WORDS } from "@/app/(main)/words/_components/mock-words";
+import { MOCK_WORDS } from "@/features/review/mock-words";
 
 // 기존 목업이 작성된 주를 기준으로 모든 프리셋을 미리 볼 수 있게 한다.
 export const today = "2026-11-28";
