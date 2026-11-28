@@ -1,15 +1,14 @@
 import { RESPONSE_STATUS } from "@/constants/response-status";
-import { Env } from "@/types/server";
-import type { Hook } from "@hono/zod-validator";
+import type { Env } from "@/types/server";
 import type { Context } from "hono";
-import type { ZodType } from "zod";
 
 export const zodValidationHook = (
-  result: Parameters<Hook<unknown, Env, string, "json", unknown, ZodType>>[0],
-  c: Context<Env>,
+  result: { success: true } | { success: false; error: unknown },
+  c: Context,
 ) => {
   if (!result.success) {
-    c.var.logger.error({ error: result.error }, "요청 스키마 오류");
+    const logger: Env["Variables"]["logger"] | undefined = c.var.logger;
+    logger?.error({ error: result.error }, "요청 스키마 오류");
 
     return c.json(
       {
