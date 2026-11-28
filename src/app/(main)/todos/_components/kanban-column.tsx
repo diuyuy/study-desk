@@ -7,8 +7,10 @@ import { BrushCleaning, Plus } from "lucide-react";
 import {
   COLUMN_DROP_TYPE,
   COLUMN_META,
+  type ColumnDropData,
   TODO_DRAG_TYPE,
 } from "../_lib/todo-utils";
+import { columnPanelId } from "./kanban-tabs";
 import type { Todo, TodoState } from "./mock-todos";
 import { TodoCard } from "./todo-card";
 
@@ -18,6 +20,8 @@ const COLUMN_COLLISION_PRIORITY = 1;
 type KanbanColumnProps = {
   state: TodoState;
   todos: Todo[];
+  /** 모바일 탭 뷰에서 선택된 컬럼인지. md 이상에서는 항상 보인다. */
+  active: boolean;
   onAdd: (state: TodoState) => void;
   onEdit: (todo: Todo) => void;
   onDelete: (todo: Todo) => void;
@@ -29,6 +33,7 @@ type KanbanColumnProps = {
 export function KanbanColumn({
   state,
   todos,
+  active,
   onAdd,
   onEdit,
   onDelete,
@@ -38,19 +43,24 @@ export function KanbanColumn({
   const { label, tone } = COLUMN_META[state];
   const headingId = `kanban-column-${state}`;
 
-  const { ref, isDropTarget } = useDroppable({
+  const { ref, isDropTarget } = useDroppable<ColumnDropData>({
     id: state,
     type: COLUMN_DROP_TYPE,
     accept: TODO_DRAG_TYPE,
     collisionPriority: COLUMN_COLLISION_PRIORITY,
+    data: { state },
   });
 
   return (
     <Card
       variant="sunken"
+      id={columnPanelId(state)}
       role="region"
       aria-labelledby={headingId}
-      className="max-h-full w-[85%] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none"
+      className={cn(
+        "min-h-0 max-md:flex-1 md:max-h-full",
+        !active && "max-md:hidden",
+      )}
     >
       <header className="flex items-center gap-2 px-3 pt-3 pb-2">
         <Badge tone={tone}>

@@ -52,6 +52,9 @@ export function TodosView() {
   });
   const [deleteTarget, setDeleteTarget] = useState<Todo | null>(null);
   const [clearOpen, setClearOpen] = useState(false);
+  // 모바일 탭 뷰에서 보고 있는 컬럼. 헤더의 "할 일 추가" 도 이 컬럼에 추가한다.
+  // (md 이상에서는 탭이 숨겨져 바뀔 일이 없으므로 기본값 TODO 에 추가된다)
+  const [activeTab, setActiveTab] = useState<TodoState>("TODO");
 
   const total =
     columns.TODO.length + columns.PROGRESS.length + columns.COMPLETE.length;
@@ -146,12 +149,14 @@ export function TodosView() {
       <TodosHeader
         total={total}
         completed={columns.COMPLETE.length}
-        onCreate={() => openCreate("TODO")}
+        onCreate={() => openCreate(activeTab)}
       />
 
       <KanbanBoard
         columns={columns}
         setColumns={setColumns}
+        activeTab={activeTab}
+        onActiveTabChange={setActiveTab}
         onAdd={openCreate}
         onEdit={openEdit}
         onDelete={setDeleteTarget}

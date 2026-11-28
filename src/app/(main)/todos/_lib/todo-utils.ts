@@ -11,7 +11,22 @@ import {
 export type TodoColumns = Record<TodoState, Todo[]>;
 
 export const TODO_DRAG_TYPE = "todo";
+/** 컬럼 빈 공간, 모바일 탭처럼 "이 컬럼 맨 끝으로" 를 뜻하는 드롭 대상 */
 export const COLUMN_DROP_TYPE = "column";
+
+export type ColumnDropData = { state: TodoState };
+
+type DropTarget = NonNullable<DragOverEvent["operation"]["target"]>;
+
+/** 컬럼(또는 탭) 드롭 대상이면 그 state 를, 카드면 null 을 돌려준다. */
+export function columnStateOf(target: DropTarget): TodoState | null {
+  if (target.type !== COLUMN_DROP_TYPE) return null;
+  const state = (target.data as Partial<ColumnDropData> | undefined)?.state;
+  return isTodoState(state) ? state : null;
+}
+
+/** 모바일 탭 드롭 대상 id. 컬럼 드롭 대상(id = state)과 겹치지 않게 접두사를 붙인다. */
+export const tabDropId = (state: TodoState) => `tab:${state}`;
 
 export const COLUMN_META: Record<
   TodoState,
@@ -69,7 +84,7 @@ function relocate(
 /**
  * 드래그 중(dragover) 카드 위치를 옮긴다. position 은 아직 바꾸지 않는다.
  * - 카드 위: 같은 컬럼이면 그 자리로, 다른 컬럼이면 포인터가 카드 중앙보다 아래일 때 뒤에 끼운다.
- * - 컬럼 빈 공간 위: 다른 컬럼이면 맨 끝에 붙인다. (빈 컬럼으로 옮길 때 필요)
+ * - 컬럼 빈 공간·모바일 탭 위: 다른 컬럼이면 맨 끝에 붙인다. (빈 컬럼으로 옮길 때 필요)
  */
 export function moveTodo(
   columns: TodoColumns,
@@ -81,9 +96,10 @@ export function moveTodo(
   const from = findTodo(columns, source.id);
   if (!from) return columns;
 
-  if (isTodoState(target.id)) {
-    if (target.id === from.state) return columns;
-    return relocate(columns, from, target.id, columns[target.id].length);
+  const columnState = columnStateOf(target);
+  if (columnState) {
+    if (columnState === from.state) return columns;
+    return relocate(columns, from, columnState, columns[columnState].length);
   }
 
   const to = findTodo(columns, target.id);

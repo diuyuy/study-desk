@@ -16,7 +16,7 @@ import {
   NotebookPen,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { useContextMenu } from "../_hooks/use-context-menu";
+import { useContextMenu } from "../../_hooks/use-context-menu";
 import {
   canDrop,
   type DragData,
