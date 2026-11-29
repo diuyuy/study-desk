@@ -20,7 +20,7 @@ const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
 function StartLink({ size = "lg" }: { size?: "md" | "lg" }) {
   return (
-    <Link href="/words" className={buttonStyles({ size })}>
+    <Link href="/notes" className={buttonStyles({ size })}>
       시작하기
     </Link>
   );

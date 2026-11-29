@@ -29,7 +29,7 @@ const HERO_TODOS: { text: string; tone: BadgeTone; label: string }[] = [
 
 /** 처음 열릴 때 사물이 놓이는 순서 */
 function settle(order: number) {
-  return { animationDelay: `${120 + order * 90}ms` };
+  return { animationDelay: `${120 + order * 100}ms` };
 }
 
 /** 폴더 탭이 달린 카드 (할 일, 노트) */

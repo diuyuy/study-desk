@@ -337,7 +337,7 @@
 /* 랜딩 히어로: 사물이 위에서 살짝 내려와 책상 위에 놓인다.
    rotate/translate 유틸리티는 개별 속성이라 transform 키프레임과 겹치지 않는다. */
 @theme {
-  --animate-settle: desk-settle 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-settle: desk-settle 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
   @keyframes desk-settle {
     from {
