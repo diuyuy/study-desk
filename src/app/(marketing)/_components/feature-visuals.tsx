@@ -52,7 +52,7 @@ export function WordStack() {
   );
 }
 
-const DERIVATIVE = katex.renderToString(
+export const DERIVATIVE_HTML = katex.renderToString(
   "f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}",
   { displayMode: true, throwOnError: false },
 );
@@ -97,7 +97,7 @@ export function NoteSheet() {
         </p>
         <div
           className="mt-2 overflow-x-auto text-foreground"
-          dangerouslySetInnerHTML={{ __html: DERIVATIVE }}
+          dangerouslySetInnerHTML={{ __html: DERIVATIVE_HTML }}
         />
         <ul className="list-disc space-y-1 ps-5 text-small text-foreground-muted marker:text-interactive">
           <li>극한이 존재하면 그 점에서 미분 가능</li>

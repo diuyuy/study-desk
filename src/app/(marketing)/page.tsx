@@ -7,12 +7,13 @@ import {
   NoteSheet,
   WordStack,
 } from "./_components/feature-visuals";
-import { HeroFlashcard } from "./_components/hero-flashcard";
+import { LandingHero } from "./_components/landing-hero";
+import { LightPageChrome } from "./_components/light-page-chrome";
 
 export const metadata: Metadata = {
   title: "Study Desk",
   description:
-    "단어는 플래시카드로, 노트는 Markdown과 수식으로, 할 일은 칸반 보드로 관리하는 학습 노트 앱",
+    "단어는 플래시카드로, 노트는 Markdown으로, 할 일은 칸반 보드로 관리하는 학습 노트 앱",
 };
 
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
@@ -27,7 +28,7 @@ function StartLink({ size = "lg" }: { size?: "md" | "lg" }) {
 
 function SiteHeader() {
   return (
-    <header className="border-b border-border">
+    <header>
       <div className={`${container} flex h-16 items-center justify-between`}>
         <Link
           href="/"
@@ -43,37 +44,6 @@ function SiteHeader() {
         </nav>
       </div>
     </header>
-  );
-}
-
-function Hero() {
-  return (
-    <section
-      className={`${container} grid items-center gap-14 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-16 md:py-24`}
-    >
-      <div className="flex max-w-xl flex-col gap-6">
-        <h1 className="font-display text-h1 font-semibold md:text-display">
-          공부에 필요한 것들을 한 책상 위에
-        </h1>
-        <p className="text-lead text-foreground-muted">
-          단어는 플래시카드로 외우고, 노트는 Markdown과 수식으로 정리하고, 할
-          일은 칸반 보드에서 옮기세요.
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <StartLink />
-          <Link
-            href="/sign-in"
-            className={buttonStyles({ variant: "secondary", size: "lg" })}
-          >
-            로그인
-          </Link>
-        </div>
-      </div>
-
-      <div className="mx-auto w-full max-w-md md:mx-0">
-        <HeroFlashcard />
-      </div>
-    </section>
   );
 }
 
@@ -129,19 +99,20 @@ function Features() {
 
       <FeatureSpread
         id="feature-notes"
-        title="노트는 Markdown과 수식으로"
+        title="노트는 Markdown으로"
         reverse
         visual={<NoteSheet />}
       >
         <p>
+          익숙한 Markdown 문법을 그대로 쓰세요.{" "}
           <code className="rounded-control bg-surface-sunken px-1.5 py-0.5 text-foreground">
-            #
+            ##
           </code>
           으로 제목을,{" "}
           <code className="rounded-control bg-surface-sunken px-1.5 py-0.5 text-foreground">
-            $
+            -
           </code>
-          로 수식을 바로 입력할 수 있어요.
+          로 목록을 바로 만들 수 있어요.
         </p>
         <p>폴더 안에 폴더를 원하는 만큼 만들어 과목별로 정리하세요.</p>
       </FeatureSpread>
@@ -199,7 +170,7 @@ function ReviewFlow() {
           {REVIEW_STEPS.map((step, i) => (
             <li
               key={step.title}
-              className="flex flex-col gap-3 border-t-2 border-rule pt-5 dark:border-border-strong"
+              className="flex flex-col gap-3 border-t-2 border-rule pt-5"
             >
               <span className="font-display text-h2 font-semibold text-interactive tabular-nums">
                 {i + 1}
@@ -238,12 +209,14 @@ function Closing() {
   );
 }
 
+/** 랜딩은 사용자 테마 설정과 상관없이 라이트로 고정한다 (.theme-light, globals.css) */
 export default function LandingPage() {
   return (
-    <>
+    <div className="theme-light flex flex-1 flex-col bg-background text-foreground">
+      <LightPageChrome />
       <SiteHeader />
       <main className="flex-1">
-        <Hero />
+        <LandingHero />
         <Features />
         <ReviewFlow />
         <Closing />
@@ -253,6 +226,6 @@ export default function LandingPage() {
           © Study Desk
         </p>
       </footer>
-    </>
+    </div>
   );
 }

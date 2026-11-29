@@ -13,7 +13,9 @@
    - Red pencil : 빨간 색연필 (위험, 오류)
    ========================================================================= */
 
-:root {
+/* .theme-light: 이 요소 안쪽은 사용자 테마 설정과 상관없이 항상 라이트 토큰을 쓴다 (랜딩 페이지) */
+:root,
+.theme-light {
   /* ---- Raw palette ---------------------------------------------------- */
   --paper: #f3f5f8;
   --paper-sheet: #ffffff;
@@ -330,6 +332,19 @@
 
   /* Motion → ease-paper, duration via arbitrary values */
   --ease-paper: var(--ease-out);
+}
+
+/* 랜딩 히어로: 사물이 위에서 살짝 내려와 책상 위에 놓인다.
+   rotate/translate 유틸리티는 개별 속성이라 transform 키프레임과 겹치지 않는다. */
+@theme {
+  --animate-settle: desk-settle 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes desk-settle {
+    from {
+      opacity: 0;
+      transform: translateY(-18px) scale(1.04);
+    }
+  }
 }
 
 /* =========================================================================
