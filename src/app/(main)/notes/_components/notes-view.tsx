@@ -2,6 +2,7 @@
 
 import { Button, Skeleton, toast } from "@/components/ui";
 import { FilePlus, FolderPlus } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useCreateFolderMutation } from "../_hooks/use-create-folder-mutation";
 import { useCreateNoteMutation } from "../_hooks/use-create-note-mutation";
@@ -30,6 +31,8 @@ import {
   type NoteSelection,
 } from "./note-explorer";
 
+const NOTE_PARAM = "note";
+
 const EMPTY_TREE = { folders: [], notes: [] };
 
 const showError = (title: string) => (error: Error) =>
@@ -41,8 +44,15 @@ export function NotesView() {
     () => buildNoteTree(treeQuery.data ?? EMPTY_TREE),
     [treeQuery.data],
   );
-  const [noteId, setNoteId] = useState<string | null>(null);
-  const noteQuery = useNoteQuery(noteId);
+  // 열린 노트는 `?note=<id>` 로 URL 에 남긴다. 새로 고침·공유·뒤로 가기에도 같은 노트가 열린다.
+  const noteId = useSearchParams().get(NOTE_PARAM);
+  // 목록에 없는 노트(삭제됐거나 잘못된 링크)는 요청하지 않는다.
+  const summary = noteId ? tree.notes[noteId] : undefined;
+  const missing =
+    noteId !== null && treeQuery.status === "success" && !summary;
+  const noteQuery = useNoteQuery(missing ? null : noteId);
+  // 좁은 화면에서는 노트가 열려 있으면 상세 화면을, 아니면 탐색기를 보여 준다.
+  const reading = noteId !== null;
 
   const createNote = useCreateNoteMutation();
   const updateNote = useUpdateNoteMutation();
@@ -55,7 +65,6 @@ export function NotesView() {
   const deleteFolder = useDeleteFolderMutation();
 
   const [expansion, setExpansion] = useState(() => new Map<string, boolean>());
-  const [reading, setReading] = useState(false);
   /** 바로 이름 변경 입력창을 띄울 새 폴더의 경로 키. 입력창이 뜨면 비운다. */
   const [renameRequest, setRenameRequest] = useState<string | null>(null);
   /** 방금 만든 노트의 id. 상세 화면이 편집 모드로 열리고 제목 입력란에 포커스한다. */
@@ -64,7 +73,6 @@ export function NotesView() {
   const title = useRef<HTMLHeadingElement>(null);
 
   // 노트의 위치(breadcrumb)는 트리에서 계산하므로 이동·이름 변경 시 따로 맞출 필요가 없다.
-  const summary = noteId ? tree.notes[noteId] : undefined;
   const path = summary?.folderId
     ? (tree.folderPathById.get(summary.folderId) ?? [])
     : [];
@@ -76,6 +84,17 @@ export function NotesView() {
       : null;
   }
 
+  /** 노트를 열거나(id) 닫는다(null). 브라우저 뒤로 가기로 이전 노트·목록으로 돌아갈 수 있게 기록을 쌓는다. */
+  function navigateToNote(id: string | null, { replace = false } = {}) {
+    const params = new URLSearchParams(window.location.search);
+    if (id) params.set(NOTE_PARAM, id);
+    else params.delete(NOTE_PARAM);
+    const query = params.toString();
+    const url = query ? `?${query}` : window.location.pathname;
+    if (replace) window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
+  }
+
   function toggleFolder(key: string, open: boolean) {
     setExpansion((previous) => new Map(previous).set(key, open));
   }
@@ -84,13 +103,12 @@ export function NotesView() {
     lastButton.current = button;
     // 탐색기에서 고른 노트는 새 노트로 취급하지 않는다. (다시 열 때 편집 모드로 열리지 않게)
     setNewNoteId(null);
-    setNoteId(selection.noteId);
-    setReading(true);
+    if (selection.noteId !== noteId) navigateToNote(selection.noteId);
     requestAnimationFrame(() => title.current?.focus({ preventScroll: true }));
   }
 
   function handleBack() {
-    setReading(false);
+    navigateToNote(null);
     requestAnimationFrame(() =>
       lastButton.current?.focus({ preventScroll: true }),
     );
@@ -184,10 +202,7 @@ export function NotesView() {
 
   /** 열려 있던 노트가 지워졌으면 선택을 비우고 목록으로 돌아간다. */
   function closeIfRemoved(removed: ReadonlySet<string>) {
-    if (noteId && removed.has(noteId)) {
-      setNoteId(null);
-      setReading(false);
-    }
+    if (noteId && removed.has(noteId)) navigateToNote(null, { replace: true });
   }
 
   /** 옮긴 항목이 보이도록 대상 폴더와 그 상위 폴더를 모두 펼친다. */
@@ -209,11 +224,10 @@ export function NotesView() {
       { folderId },
       {
         onSuccess: (note) => {
-          setNoteId(note.id);
           setNewNoteId(note.id);
+          navigateToNote(note.id);
           // 새 노트가 탐색기에서 보이도록 대상 폴더를 펼친다.
           expandPath(target);
-          setReading(true);
         },
         onError: showError("노트를 만들지 못했어요"),
       },
@@ -297,6 +311,23 @@ export function NotesView() {
             </div>
           </div>
         </section>
+      );
+    }
+
+    if (missing) {
+      return (
+        <DetailPlaceholder reading={reading}>
+          <p role="alert" className="text-small text-foreground-muted">
+            노트를 찾을 수 없어요. 삭제되었거나 잘못된 링크예요.{" "}
+            <button
+              type="button"
+              className="text-interactive underline"
+              onClick={() => navigateToNote(null, { replace: true })}
+            >
+              목록으로
+            </button>
+          </p>
+        </DetailPlaceholder>
       );
     }
 
