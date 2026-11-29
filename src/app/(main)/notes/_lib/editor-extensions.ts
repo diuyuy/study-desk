@@ -1,6 +1,8 @@
+import { Extension } from "@tiptap/react";
 import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
 import { TableKit } from "@tiptap/extension-table";
 import { Markdown } from "@tiptap/markdown";
+import { Plugin } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import { MarkdownPaste } from "./markdown-paste";
 
@@ -10,11 +12,23 @@ export type MathClickHandler = (
   pos: number,
 ) => void;
 
+const IS_MAC =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+
+/** 수식 단축키를 눌렀을 때 호출된다. 처리했으면 true 를 돌려준다. */
+export type MathShortcutHandler = (kind: "inline" | "block") => boolean;
+
 /**
  * 노트 에디터가 쓰는 확장 목록.
  * 나중에 서버에서 content 를 검증하거나 HTML/Markdown 으로 변환할 때도 같은 목록을 써야 한다.
  */
-export function createNoteExtensions(onMathClick?: MathClickHandler) {
+export function createNoteExtensions({
+  onMathClick,
+  onMathShortcut,
+}: {
+  onMathClick?: MathClickHandler;
+  onMathShortcut?: MathShortcutHandler;
+} = {}) {
   return [
     StarterKit.configure({
       heading: { levels: [2, 3, 4] },
@@ -34,6 +48,41 @@ export function createNoteExtensions(onMathClick?: MathClickHandler) {
     InlineMath.configure({
       katexOptions: { throwOnError: false },
       onClick: (node, pos) => onMathClick?.("inline", node.attrs.latex, pos),
+    }),
+    // 수식 단축키. Mod-e 는 StarterKit 의 인라인 코드 단축키라 쓰지 않는다.
+    Extension.create({
+      name: "mathShortcuts",
+      addKeyboardShortcuts() {
+        return {
+          "Mod-Shift-e": () => onMathShortcut?.("inline") ?? false,
+        };
+      },
+      addProseMirrorPlugins() {
+        return [
+          new Plugin({
+            props: {
+              // Mod-Alt-e 는 키맵으로 등록하지 않는다. macOS 에서 ⌥E 는 데드 키라
+              // event.key 가 "Dead" 로 와서 ProseMirror 키맵이 매칭하지 못하므로
+              // 물리 키(event.code)로 직접 판단한다.
+              handleKeyDown: (_view, event) => {
+                const mod = IS_MAC ? event.metaKey : event.ctrlKey;
+                if (
+                  event.code !== "KeyE" ||
+                  !mod ||
+                  !event.altKey ||
+                  event.shiftKey ||
+                  (IS_MAC ? event.ctrlKey : event.metaKey)
+                ) {
+                  return false;
+                }
+                if (!onMathShortcut?.("block")) return false;
+                event.preventDefault();
+                return true;
+              },
+            },
+          }),
+        ];
+      },
     }),
     Markdown,
     MarkdownPaste,

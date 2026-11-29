@@ -38,6 +38,7 @@ export function NoteEditor({
   // 확장의 클릭 핸들러는 생성 시점에 고정되므로 편집 여부는 ref 로 읽는다.
   const editingRef = useRef(editing);
   const onChangeRef = useRef(onChange);
+  const requestMathRef = useRef<(kind: MathKind) => void>(() => {});
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -48,8 +49,16 @@ export function NoteEditor({
     // 툴바는 useEditorState 로 필요한 값만 구독한다.
     shouldRerenderOnTransaction: false,
     editable: editing,
-    extensions: createNoteExtensions((kind, latex, pos) => {
-      if (editingRef.current) setMath({ kind, latex, pos });
+    extensions: createNoteExtensions({
+      onMathClick: (kind, latex, pos) => {
+        if (editingRef.current) setMath({ kind, latex, pos });
+      },
+      // 툴바의 수식 버튼과 같은 동작(Mod-Shift-e: 인라인, Mod-Alt-e: 블록).
+      onMathShortcut: (kind) => {
+        if (!editingRef.current) return false;
+        requestMathRef.current(kind);
+        return true;
+      },
     }),
     content,
     editorProps: {
@@ -76,6 +85,11 @@ export function NoteEditor({
     const selected = empty ? "" : editor.state.doc.textBetween(from, to, " ");
     setMath({ kind, latex: selected });
   }
+
+  // 단축키 핸들러는 에디터 생성 시점에 고정되므로 최신 requestMath 를 ref 로 넘긴다.
+  useEffect(() => {
+    requestMathRef.current = requestMath;
+  });
 
   function applyMath(latex: string) {
     if (!editor || !math) return;

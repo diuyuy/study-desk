@@ -1,8 +1,10 @@
 "use client";
 
+import { Tooltip, type TooltipSide } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { TextSelection } from "@tiptap/pm/state";
 import { useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import { TextSelection } from "@tiptap/pm/state";
 import {
   BetweenHorizontalEnd,
   BetweenHorizontalStart,
@@ -16,8 +18,10 @@ import {
   Italic,
   List,
   ListOrdered,
+  PanelTop,
   Quote,
   Redo2,
+  Rows3,
   Sigma,
   SquareCode,
   SquareSigma,
@@ -26,14 +30,10 @@ import {
   TableCellsMerge,
   TableCellsSplit,
   Trash2,
-  PanelTop,
-  Rows3,
   Undo2,
   type LucideIcon,
 } from "lucide-react";
 import { createContext, use } from "react";
-import { Tooltip, type TooltipSide } from "@/components/ui";
-import { cn } from "@/lib/cn";
 
 export type MathKind = "inline" | "block";
 
@@ -43,15 +43,45 @@ export type MathKind = "inline" | "block";
  */
 const TooltipSideContext = createContext<TooltipSide>("bottom");
 
+/** 단축키 표기. 키는 Tiptap 과 같은 이름(Mod, Shift, Alt)으로 받는다. */
+type Shortcut = readonly string[];
+
+/** 수식 단축키. editor-extensions.ts 의 mathShortcuts 와 맞춰야 한다. */
+const MATH_SHORTCUTS = {
+  inline: ["Mod", "Shift", "E"],
+  block: ["Mod", "Alt", "E"],
+} as const satisfies Record<MathKind, Shortcut>;
+
+// NoteEditor 는 ssr: false 로만 렌더되므로 navigator 를 바로 읽어도 된다.
+const IS_MAC =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+
+const MAC_KEYS: Record<string, string> = { Mod: "⌘", Shift: "⇧", Alt: "⌥" };
+
+function formatShortcut(keys: Shortcut) {
+  return IS_MAC
+    ? keys.map((key) => MAC_KEYS[key] ?? key).join("")
+    : keys.map((key) => (key === "Mod" ? "Ctrl" : key)).join("+");
+}
+
+/** aria-keyshortcuts 값 (예: "Meta+Shift+E") */
+function ariaShortcut(keys: Shortcut) {
+  return keys
+    .map((key) => (key === "Mod" ? (IS_MAC ? "Meta" : "Control") : key))
+    .join("+");
+}
+
 function ToolButton({
   icon: Icon,
   label,
+  shortcut,
   active,
   disabled,
   onClick,
 }: {
   icon: LucideIcon;
   label: string;
+  shortcut?: Shortcut;
   active?: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -59,10 +89,25 @@ function ToolButton({
   const side = use(TooltipSideContext);
 
   return (
-    <Tooltip content={label} side={side}>
+    <Tooltip
+      content={
+        shortcut ? (
+          <span className="flex items-center gap-2">
+            {label}
+            <kbd className="font-sans opacity-60">
+              {formatShortcut(shortcut)}
+            </kbd>
+          </span>
+        ) : (
+          label
+        )
+      }
+      side={side}
+    >
       <button
         type="button"
         aria-label={label}
+        aria-keyshortcuts={shortcut ? ariaShortcut(shortcut) : undefined}
         aria-pressed={active}
         disabled={disabled}
         // 버튼이 에디터의 선택 영역을 빼앗지 않도록 한다.
@@ -212,11 +257,13 @@ export function EditorToolbar({
       <ToolButton
         icon={Sigma}
         label="인라인 수식"
+        shortcut={MATH_SHORTCUTS.inline}
         onClick={() => onRequestMath("inline")}
       />
       <ToolButton
         icon={SquareSigma}
         label="블록 수식"
+        shortcut={MATH_SHORTCUTS.block}
         onClick={() => onRequestMath("block")}
       />
       <Divider />
@@ -285,6 +332,7 @@ export function EditorBubbleMenu({
         <ToolButton
           icon={Sigma}
           label="선택한 텍스트를 수식으로"
+          shortcut={MATH_SHORTCUTS.inline}
           onClick={() => onRequestMath("inline")}
         />
       </TooltipSideContext>
