@@ -29,12 +29,6 @@ type FormState = {
   session: number;
 };
 
-/** 되돌리기용: 지운 카드를 원래 position 그대로 다시 넣는다. */
-function restore(columns: TodoColumns, todos: Todo[]): TodoColumns {
-  const existing = Object.values(columns).flat();
-  return groupTodos([...existing, ...todos]);
-}
-
 /**
  * 할 일 페이지의 클라이언트 루트.
  * 지금은 mock 배열을 로컬 상태로 들고 CRUD 를 흉내 낸다.
@@ -123,25 +117,14 @@ export function TodosView() {
       [todo.state]: prev[todo.state].filter((t) => t.id !== todo.id),
     }));
     setDeleteTarget(null);
-    toast("할 일을 삭제했어요", {
-      description: todo.title,
-      action: {
-        label: "되돌리기",
-        onClick: () => setColumns((prev) => restore(prev, [todo])),
-      },
-    });
+    toast("할 일을 삭제했어요", { description: todo.title });
   };
 
   const handleClearCompleted = () => {
-    const removed = columns.COMPLETE;
+    const removedCount = columns.COMPLETE.length;
     setColumns((prev) => ({ ...prev, COMPLETE: [] }));
     setClearOpen(false);
-    toast(`완료 항목 ${removed.length}개를 비웠어요`, {
-      action: {
-        label: "되돌리기",
-        onClick: () => setColumns((prev) => restore(prev, removed)),
-      },
-    });
+    toast(`완료 항목 ${removedCount}개를 비웠어요`);
   };
 
   return (
