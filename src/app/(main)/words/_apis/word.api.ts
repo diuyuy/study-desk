@@ -10,7 +10,10 @@ import type {
   UpdateWordRequestSchema,
   UpdateWordResponseDto,
 } from "@/shared/schemas/words";
+import { request } from "@/lib/api-request";
 import type z from "zod";
+
+export { ApiError } from "@/lib/api-request";
 
 const WORDS_API_URL = "/api/words";
 
@@ -18,42 +21,6 @@ const WORDS_API_URL = "/api/words";
 export type GetWordsParams = z.input<typeof GetWordsQuerySchema>;
 export type CreateWordParams = z.input<typeof CreateWordRequestSchema>;
 export type UpdateWordParams = z.input<typeof UpdateWordRequestSchema>;
-
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-const request = async <T extends { data?: unknown }>(
-  url: string,
-  init?: RequestInit,
-): Promise<NonNullable<T["data"]>> => {
-  const response = await fetch(url, {
-    ...init,
-    headers: {
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      ...init?.headers,
-    },
-  });
-
-  const body = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      body?.code ?? "UNKNOWN_ERROR",
-      body?.message ?? "요청 처리 중 오류가 발생했습니다.",
-    );
-  }
-
-  return (body as T).data as NonNullable<T["data"]>;
-};
 
 const toSearchParams = ({ q, tag, sort, page, limit }: GetWordsParams) => {
   const params = new URLSearchParams();

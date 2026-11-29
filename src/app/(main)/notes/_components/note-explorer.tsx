@@ -16,6 +16,8 @@ import {
   NotebookPen,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Button, Skeleton } from "@/components/ui";
+import type { NoteSummaryDto } from "@/shared/schemas/notes";
 import { useContextMenu } from "../../_hooks/use-context-menu";
 import {
   canDrop,
@@ -25,8 +27,12 @@ import {
 } from "../_hooks/use-drop-highlight";
 import { useResizableWidth } from "../_hooks/use-resizable-width";
 import { hasChildFolder, isPathPrefix } from "../_lib/move-entry";
-import { displayTitle, sortEntries } from "../_lib/note-tree";
-import type { NoteEntry, StudyNote } from "../mock-notes";
+import {
+  displayTitle,
+  type FolderEntry,
+  type NoteEntry,
+  sortEntries,
+} from "../_lib/note-tree";
 import { DeleteDialog, type DeleteTarget } from "./delete-dialog";
 import { EntryContextMenu } from "./entry-context-menu";
 import { ExplorerResizeHandle } from "./explorer-resize-handle";
@@ -39,7 +45,7 @@ export type NoteSelection = { noteId: string; path: string[] };
 type NoteTreeProps = {
   expansion: ReadonlyMap<string, boolean>;
   onToggle: (key: string, open: boolean) => void;
-  notes: Readonly<Record<string, StudyNote>>;
+  notes: Readonly<Record<string, NoteSummaryDto>>;
   selectedId: string;
   onSelect: (selection: NoteSelection, button: HTMLButtonElement) => void;
   /** `target` 폴더(빈 배열이면 루트)에 새 노트를 만든다. */
@@ -117,7 +123,7 @@ function FolderItem({
   siblings,
   ...treeProps
 }: NoteTreeProps & {
-  item: Extract<NoteEntry, { folder: string }>;
+  item: FolderEntry;
   path: string[];
   siblings: NoteEntry[];
 }) {
@@ -142,7 +148,7 @@ function FolderItem({
   useEffect(() => {
     if (renameRequest === key) onRenameRequestHandled();
   }, [renameRequest, key, onRenameRequestHandled]);
-  const open = expansion.get(key) ?? item.expanded ?? false;
+  const open = expansion.get(key) ?? false;
 
   const dropData: DropTargetData = {
     path: folderPath,
@@ -399,12 +405,17 @@ function ExplorerActionButton({
 export function NoteExplorer({
   reading,
   tree,
+  status,
+  onRetry,
   onMove,
   onDelete,
   ...treeProps
 }: Omit<NoteTreeProps, "onRequestDelete"> & {
   reading: boolean;
   tree: NoteEntry[];
+  /** 트리를 불러오는 중이거나 실패했으면 목록 대신 안내를 보여 준다. */
+  status: "pending" | "error" | "success";
+  onRetry: () => void;
   onMove: (request: MoveRequest) => void;
   /** 노트나 폴더(하위 항목째)를 지운다. 사용자가 확인 창에서 삭제를 누른 뒤에 호출된다. */
   onDelete: (target: DeleteTarget) => void;
@@ -472,14 +483,35 @@ export function NoteExplorer({
               onClick={() => treeProps.onCreateFolder([])}
             />
           </div>
-          <NoteList
-            items={tree}
-            path={[]}
-            onRequestDelete={(target, button) =>
-              setDeleteTarget({ target, button })
-            }
-            {...treeProps}
-          />
+          {status === "pending" ? (
+            <div aria-hidden className="space-y-2 px-2">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-5/6" />
+              <Skeleton className="h-8 w-2/3" />
+            </div>
+          ) : status === "error" ? (
+            <div role="alert" className="space-y-3 px-2 py-2">
+              <p className="text-small text-foreground-muted">
+                노트 목록을 불러오지 못했어요.
+              </p>
+              <Button variant="secondary" size="sm" onClick={onRetry}>
+                다시 시도
+              </Button>
+            </div>
+          ) : tree.length ? (
+            <NoteList
+              items={tree}
+              path={[]}
+              onRequestDelete={(target, button) =>
+                setDeleteTarget({ target, button })
+              }
+              {...treeProps}
+            />
+          ) : (
+            <p className="px-2 py-2 text-small text-foreground-muted">
+              아직 노트가 없어요.
+            </p>
+          )}
         </RootDropZone>
       </DragDropProvider>
       <ExplorerResizeHandle width={width} handleProps={handleProps} />

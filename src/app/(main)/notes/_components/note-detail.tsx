@@ -11,8 +11,8 @@ import {
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type Ref } from "react";
 import { Button, Skeleton, toast } from "@/components/ui";
+import type { NoteContentDto, NoteDto } from "@/shared/schemas/notes";
 import { useAutoSave, type SaveStatus } from "../_hooks/use-auto-save";
-import type { StudyNote } from "../mock-notes";
 import { NoteToc } from "./note-toc";
 
 // Tiptap 은 렌더 중 Math.random() 을 호출하므로 서버 프리렌더에서 제외한다.
@@ -21,7 +21,7 @@ const NoteEditor = dynamic(
   { ssr: false, loading: () => <EditorSkeleton /> },
 );
 
-export type NotePatch = { title: string; content: JSONContent };
+export type NotePatch = { title: string; content: NoteContentDto };
 
 /** 저장 대기 중인 변경분. 본문은 변경 여부만 기록한다. */
 type Draft = { title: string; contentChanged: boolean };
@@ -66,7 +66,7 @@ export function NoteDetail({
   onSave,
   onToggleBasket,
 }: {
-  note: StudyNote;
+  note: NoteDto;
   path: string[];
   reading: boolean;
   titleRef: Ref<HTMLHeadingElement>;
@@ -81,19 +81,25 @@ export function NoteDetail({
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(note.title);
   // 탐색기에서 이름을 바꾸는 등 바깥에서 제목이 바뀌면 입력값도 맞춘다.
-  // 자동 저장으로 바뀐 경우에는 이미 입력값과 같으므로 그대로다.
+  // 자동 저장 응답으로 바뀐 경우(서버가 trim 한 값)는 그사이 더 입력했을 수 있으므로 덮어쓰지 않는다.
   const [syncedTitle, setSyncedTitle] = useState(note.title);
+  const [sentTitle, setSentTitle] = useState<string | null>(null);
   if (note.title !== syncedTitle) {
     setSyncedTitle(note.title);
-    setTitle(note.title);
+    if (note.title !== sentTitle?.trim()) setTitle(note.title);
   }
   const [editor, setEditor] = useState<Editor | null>(null);
   const { status, schedule, flush } = useAutoSave<Draft>(
     ({ title, contentChanged }) => {
       const patch: Partial<NotePatch> = {};
-      if (title !== undefined) patch.title = title;
+      if (title !== undefined) {
+        patch.title = title;
+        setSentTitle(title);
+      }
       // 키 입력마다가 아니라 실제로 저장할 때 한 번만 JSON 으로 변환한다.
-      if (contentChanged && editor) patch.content = editor.getJSON();
+      if (contentChanged && editor) {
+        patch.content = editor.getJSON() as NoteContentDto;
+      }
       return onSave(note.id, patch);
     },
   );
@@ -241,7 +247,7 @@ export function NoteDetail({
         </header>
 
         <NoteEditor
-          content={note.content}
+          content={note.content as JSONContent}
           editing={editing}
           onChange={() => schedule({ contentChanged: true })}
           onReady={setEditor}

@@ -1,6 +1,6 @@
 import { useDragOperation } from "@dnd-kit/react";
 import { hasChildFolder, isPathPrefix, samePath } from "../_lib/move-entry";
-import type { NoteEntry } from "../mock-notes";
+import type { NoteEntry } from "../_lib/note-tree";
 
 /** 드래그 중인 항목에 실어 두는 정보. parentPath 는 지금 들어 있는 폴더(빈 배열이면 루트)다. */
 export type DragData =

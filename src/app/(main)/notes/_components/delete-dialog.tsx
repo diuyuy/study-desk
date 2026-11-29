@@ -1,7 +1,7 @@
 import { Button, Modal } from "@/components/ui";
 import { collectContents, folderAt } from "../_lib/move-entry";
-import { displayTitle } from "../_lib/note-tree";
-import type { NoteEntry, StudyNote } from "../mock-notes";
+import type { NoteSummaryDto } from "@/shared/schemas/notes";
+import { displayTitle, type NoteEntry } from "../_lib/note-tree";
 
 export type DeleteTarget =
   | { kind: "folder"; folderPath: string[] }
@@ -16,7 +16,7 @@ export function DeleteDialog({
   onConfirm,
 }: {
   tree: NoteEntry[];
-  notes: Readonly<Record<string, StudyNote>>;
+  notes: Readonly<Record<string, NoteSummaryDto>>;
   target: DeleteTarget | null;
   onCancel: () => void;
   onConfirm: () => void;
