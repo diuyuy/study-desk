@@ -11,7 +11,7 @@ import {
   tabDropId,
   type TodoColumns,
 } from "../_lib/todo-utils";
-import { TODO_STATES, type TodoState } from "./mock-todos";
+import { TODO_STATES, type TodoState } from "../_lib/todo-types";
 
 export const columnPanelId = (state: TodoState) => `kanban-panel-${state}`;
 const tabId = (state: TodoState) => `kanban-tab-${state}`;

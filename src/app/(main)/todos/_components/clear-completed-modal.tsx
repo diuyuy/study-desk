@@ -5,6 +5,7 @@ import { Button, Modal } from "@/components/ui";
 type ClearCompletedModalProps = {
   open: boolean;
   count: number;
+  pending?: boolean;
   onClose: () => void;
   onConfirm: () => void;
 };
@@ -12,6 +13,7 @@ type ClearCompletedModalProps = {
 export function ClearCompletedModal({
   open,
   count,
+  pending = false,
   onClose,
   onConfirm,
 }: ClearCompletedModalProps) {
@@ -27,7 +29,7 @@ export function ClearCompletedModal({
           <Button variant="secondary" onClick={onClose}>
             취소
           </Button>
-          <Button variant="danger" onClick={onConfirm}>
+          <Button variant="danger" loading={pending} onClick={onConfirm}>
             비우기
           </Button>
         </>

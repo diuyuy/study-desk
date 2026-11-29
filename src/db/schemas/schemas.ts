@@ -33,7 +33,7 @@ export const words = pgTable(
     term: text("term").notNull(),
     pronunciation: text("pronunciation"),
     meaning: text("meaning").notNull(),
-    note: jsonb("note"),
+    note: text("note"),
     tags: text("tags").array(),
     inBasket: boolean("in_basket").default(false).notNull(),
     ...timestamps(),

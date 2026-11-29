@@ -1,16 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { Button, buttonStyles, Skeleton } from "@/components/ui";
+import { useReview, type SelectedWord } from "@/features/review/review-store";
+import type { ReviewPresetDto } from "@/shared/schemas/reviews";
 import { BookOpen, ChevronRight, Layers2, NotebookPen } from "lucide-react";
-import { Button, buttonStyles } from "@/components/ui";
-import {
-  getList,
-  notes,
-  words,
-  type Preset,
-} from "@/features/review/review-data";
-import { useReview } from "@/features/review/review-store";
+import Link from "next/link";
+import { useState } from "react";
+import { formatDate } from "../words/_hooks/word-utils";
+import type { GetReviewListParams } from "./_apis/review.api";
+import { useReviewNotesQuery } from "./_hooks/use-review-notes-query";
+import { useReviewWordsQuery } from "./_hooks/use-review-words-query";
 
 const modes = {
   oldest: "오래된 순",
@@ -20,27 +19,66 @@ const modes = {
 const inputStyle =
   "rounded-control border border-border-strong bg-surface px-3 py-2 text-small";
 
+type ReviewListItem = {
+  id: string;
+  title: string;
+  detail: string;
+  lastReviewedAt: string | null;
+};
+
 export default function ReviewPage() {
-  const { tab, source, preset, limit, selected, history } = useReview();
+  const { tab, source, preset, limit, selected } = useReview();
   const [expanded, setExpanded] = useState(false);
   const isWords = tab === "words";
   const noun = isWords ? "단어" : "노트";
-  const items = getList(
-    isWords ? words : notes,
-    history,
-    source,
-    preset,
-    limit,
-  );
+
+  const params: GetReviewListParams =
+    source === "oldest"
+      ? { source, limit }
+      : source === "preset"
+        ? { source, preset }
+        : { source };
+
+  const notesQuery = useReviewNotesQuery(params, { enabled: !isWords });
+  const wordsQuery = useReviewWordsQuery(params, { enabled: isWords });
+  const query = isWords ? wordsQuery : notesQuery;
+
+  const items: ReviewListItem[] = isWords
+    ? (wordsQuery.data?.items.map((word) => ({
+        id: word.id,
+        title: word.term,
+        detail: word.meaning,
+        lastReviewedAt: word.lastReviewedAt,
+      })) ?? [])
+    : (notesQuery.data?.items.map((note) => ({
+        id: note.id,
+        title: note.title || "제목 없음",
+        detail: note.folderPath.join(" / ") || "내 노트",
+        lastReviewedAt: note.lastReviewedAt,
+      })) ?? []);
+
+  const selectedIds = selected.map((word) => word.id);
   const allSelected =
-    items.length > 0 && items.every((item) => selected.includes(item.id));
-  function toggle(ids: string[], on: boolean) {
+    items.length > 0 && items.every((item) => selectedIds.includes(item.id));
+
+  function toggle(words: SelectedWord[], on: boolean) {
+    const ids = words.map((word) => word.id);
     useReview.setState((state) => ({
       selected: on
-        ? [...new Set([...state.selected, ...ids])]
-        : state.selected.filter((id) => !ids.includes(id)),
+        ? [
+            ...state.selected,
+            ...words.filter(
+              (word) => !state.selected.some((s) => s.id === word.id),
+            ),
+          ]
+        : state.selected.filter((word) => !ids.includes(word.id)),
     }));
   }
+
+  const toSelected = (item: ReviewListItem): SelectedWord => ({
+    id: item.id,
+    term: item.title,
+  });
 
   return (
     <div className="mx-auto flex min-h-full max-w-4xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
@@ -102,7 +140,7 @@ export default function ReviewPage() {
             aria-label="복습 프리셋"
             value={preset}
             onChange={(e) =>
-              useReview.setState({ preset: e.target.value as Preset })
+              useReview.setState({ preset: e.target.value as ReviewPresetDto })
             }
           >
             <option value="week">
@@ -113,10 +151,14 @@ export default function ReviewPage() {
           </select>
         )}
       </section>
-      <section>
+      <section aria-busy={query.isPending}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-lead font-semibold">
-            {noun} {items.length}개
+            {query.isPending ? (
+              <Skeleton className="h-6 w-20" />
+            ) : (
+              `${noun} ${items.length}개`
+            )}
           </h2>
           {isWords && items.length > 0 && (
             <label className="flex items-center gap-2 text-small">
@@ -127,87 +169,112 @@ export default function ReviewPage() {
                   if (el)
                     el.indeterminate =
                       !allSelected &&
-                      items.some((item) => selected.includes(item.id));
+                      items.some((item) => selectedIds.includes(item.id));
                 }}
                 onChange={(e) =>
-                  toggle(
-                    items.map((item) => item.id),
-                    e.target.checked,
-                  )
+                  toggle(items.map(toSelected), e.target.checked)
                 }
               />
               현재 목록 전체 선택
             </label>
           )}
         </div>
-        <ul className="divide-y divide-border border-y border-border">
-          {items.map((item) => {
-            const body = (
-              <>
-                <span className="min-w-0 flex-1">
-                  <strong className="block break-words">{item.title}</strong>
-                  <span className="block text-small text-foreground-muted">
-                    {item.detail}
-                  </span>
+        {query.isPending ? (
+          <ul className="divide-y divide-border border-y border-border">
+            {Array.from({ length: 3 }, (_, i) => (
+              <li key={i} className="flex items-center gap-3 px-2 py-4">
+                <span className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-1/3" />
+                  <Skeleton className="h-3.5 w-1/2" />
                 </span>
-                <span className="max-w-24 text-right text-xs text-foreground-muted sm:max-w-none">
-                  {item.reviewed
-                    ? `마지막 복습 ${item.reviewed}`
-                    : "복습한 적 없음"}
-                </span>
-              </>
-            );
-            const row =
-              "flex cursor-pointer items-center gap-3 px-2 py-4 hover:bg-surface-sunken";
-            return (
-              <li key={item.id}>
-                {isWords ? (
-                  <label className={row}>
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(item.id)}
-                      onChange={(e) => toggle([item.id], e.target.checked)}
-                    />
-                    {body}
-                  </label>
-                ) : (
-                  <Link className={row} href={`/review/notes/${item.id}`}>
-                    <BookOpen
-                      className="shrink-0 text-foreground-muted"
-                      size={18}
-                    />
-                    {body}
-                    <ChevronRight size={16} />
-                  </Link>
-                )}
+                <Skeleton className="h-3 w-20" />
               </li>
-            );
-          })}
-        </ul>
-        {!items.length && (
-          <p className="py-8 text-center text-small text-foreground-muted">
-            조건에 맞는 {noun}가 없어요. 다른 조건을 선택해 보세요.
-          </p>
+            ))}
+          </ul>
+        ) : query.isError ? (
+          <div className="flex flex-col items-center gap-3 py-8 text-small text-foreground-muted">
+            <p>{noun} 목록을 불러오지 못했어요.</p>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => query.refetch()}
+            >
+              다시 시도
+            </Button>
+          </div>
+        ) : (
+          <>
+            <ul className="divide-y divide-border border-y border-border">
+              {items.map((item) => {
+                const body = (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block wrap-break-word">
+                        {item.title}
+                      </strong>
+                      <span className="block text-small text-foreground-muted">
+                        {item.detail}
+                      </span>
+                    </span>
+                    <span className="max-w-24 text-right text-xs text-foreground-muted sm:max-w-none">
+                      {item.lastReviewedAt
+                        ? `마지막 복습 ${formatDate(item.lastReviewedAt)}`
+                        : "복습한 적 없음"}
+                    </span>
+                  </>
+                );
+                const row =
+                  "flex cursor-pointer items-center gap-3 px-2 py-4 hover:bg-surface-sunken";
+                return (
+                  <li key={item.id}>
+                    {isWords ? (
+                      <label className={row}>
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(item.id)}
+                          onChange={(e) =>
+                            toggle([toSelected(item)], e.target.checked)
+                          }
+                        />
+                        {body}
+                      </label>
+                    ) : (
+                      <Link className={row} href={`/review/notes/${item.id}`}>
+                        <BookOpen
+                          className="shrink-0 text-foreground-muted"
+                          size={18}
+                        />
+                        {body}
+                        <ChevronRight size={16} />
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {!items.length && (
+              <p className="py-8 text-center text-small text-foreground-muted">
+                조건에 맞는 {noun}가 없어요. 다른 조건을 선택해 보세요.
+              </p>
+            )}
+          </>
         )}
       </section>
       {isWords && (
         <aside className="sticky bottom-0 mt-auto rounded-xl border border-border bg-surface p-3 shadow-sm">
           {expanded && selected.length > 0 && (
             <div className="mb-3 flex max-h-32 flex-wrap gap-2 overflow-auto">
-              {selected.map((id) => {
-                const term = words.find((word) => word.id === id)?.title;
-                return (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    key={id}
-                    aria-label={`${term} 선택 해제`}
-                    onClick={() => toggle([id], false)}
-                  >
-                    {term} ×
-                  </Button>
-                );
-              })}
+              {selected.map((word) => (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  key={word.id}
+                  aria-label={`${word.term} 선택 해제`}
+                  onClick={() => toggle([word], false)}
+                >
+                  {word.term} ×
+                </Button>
+              ))}
             </div>
           )}
           <div className="flex items-center justify-between gap-2">
@@ -223,7 +290,7 @@ export default function ReviewPage() {
             {selected.length ? (
               <Link
                 className={buttonStyles()}
-                href={`/review/words?ids=${selected.join(",")}`}
+                href={`/review/words?ids=${selectedIds.join(",")}`}
               >
                 {selected.length}개 복습하기
               </Link>

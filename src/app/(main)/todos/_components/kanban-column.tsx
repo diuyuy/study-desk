@@ -11,7 +11,7 @@ import {
   TODO_DRAG_TYPE,
 } from "../_lib/todo-utils";
 import { columnPanelId } from "./kanban-tabs";
-import type { Todo, TodoState } from "./mock-todos";
+import type { Todo, TodoState } from "../_lib/todo-types";
 import { TodoCard } from "./todo-card";
 
 /** 카드(Normal)보다 낮춰서, 카드 위에서는 카드가 대상이 되고 빈 공간에서만 컬럼이 대상이 된다. */

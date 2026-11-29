@@ -3,14 +3,14 @@
 import { Badge, Button, Modal } from "@/components/ui";
 import { Pencil, ShoppingBasket, Trash2 } from "lucide-react";
 import { formatDate } from "../_hooks/word-utils";
-import type { Word } from "./mock-words";
+import type { WordDto } from "@/shared/schemas/words";
 
 type WordDetailModalProps = {
-  word: Word | null;
+  word: WordDto | null;
   onClose: () => void;
   onToggleBasket: (id: string, inBasket: boolean) => void;
-  onEdit: (word: Word) => void;
-  onDelete: (word: Word) => void;
+  onEdit: (word: WordDto) => void;
+  onDelete: (word: WordDto) => void;
 };
 
 export function WordDetailModal({

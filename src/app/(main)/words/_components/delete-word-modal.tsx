@@ -1,16 +1,19 @@
 "use client";
 
 import { Button, Modal } from "@/components/ui";
-import type { Word } from "./mock-words";
+import type { WordDto } from "@/shared/schemas/words";
 
 type DeleteWordModalProps = {
-  word: Word | null;
+  word: WordDto | null;
+  /** 삭제 요청 중이면 삭제 버튼을 로딩 상태로 둔다 */
+  pending?: boolean;
   onClose: () => void;
-  onConfirm: (word: Word) => void;
+  onConfirm: (word: WordDto) => void;
 };
 
 export function DeleteWordModal({
   word,
+  pending = false,
   onClose,
   onConfirm,
 }: DeleteWordModalProps) {
@@ -28,7 +31,11 @@ export function DeleteWordModal({
           <Button variant="secondary" onClick={onClose}>
             취소
           </Button>
-          <Button variant="danger" onClick={() => word && onConfirm(word)}>
+          <Button
+            variant="danger"
+            loading={pending}
+            onClick={() => word && onConfirm(word)}
+          >
             삭제
           </Button>
         </>

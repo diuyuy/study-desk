@@ -22,12 +22,16 @@ export const globalExceptionHandler = (
   console.error(error);
 
   if (error instanceof HTTPException) {
-    if (error.status === 401) {
+    if (error.status === 400 || error.status === 401) {
+      const status =
+        error.status === 400
+          ? RESPONSE_STATUS.INVALID_REQUEST_FORMAT
+          : RESPONSE_STATUS.INVALID_SESSION;
       return c.json(
         {
           success: false,
-          code: RESPONSE_STATUS.INVALID_SESSION.code,
-          message: RESPONSE_STATUS.INVALID_SESSION.message,
+          code: status.code,
+          message: status.message,
         },
         error.status,
       );
@@ -38,7 +42,7 @@ export const globalExceptionHandler = (
   return c.json(
     {
       success: false,
-      code: 500,
+      code: RESPONSE_STATUS.INTERNAL_SERVER_ERROR.code,
       message: RESPONSE_STATUS.INTERNAL_SERVER_ERROR.message,
     },
     500,

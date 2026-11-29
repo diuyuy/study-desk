@@ -4,10 +4,10 @@ import { Env } from "@/types/server";
 import { createMiddleware } from "hono/factory";
 import { validateAccessWordPermission } from "./validate-access-word-permission";
 
-export const noteGuard = createMiddleware<Env>(async (c, next) => {
+export const wordGuard = createMiddleware<Env>(async (c, next) => {
   const db = c.get("db");
   const user = c.get("user");
-  const wordId = c.req.param("wordId");
+  const wordId = c.req.param("id");
 
   if (!wordId) {
     throw new CommonHttpException(RESPONSE_STATUS.INVALID_REQUEST_FORMAT);

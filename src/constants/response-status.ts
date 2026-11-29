@@ -118,6 +118,13 @@ export const RESPONSE_STATUS = {
     description: "이미 존재하는 객체",
   },
 
+  FOLDER_ALREADY_EXISTS: {
+    status: 409,
+    code: "FOLDER_ALREADY_EXISTS",
+    message: "이미 존재하는 폴더입니다.",
+    description: "이미 존재하는 폴더",
+  },
+
   // 500
   INTERNAL_SERVER_ERROR: {
     status: 500,

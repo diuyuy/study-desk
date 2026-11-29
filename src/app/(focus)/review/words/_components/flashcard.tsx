@@ -1,7 +1,7 @@
-import type { Word } from "@/app/(main)/words/_components/mock-words";
+import type { WordDto } from "@/shared/schemas/words";
 
 export function Flashcard({ word, flipped, onFlip }: {
-  word: Word;
+  word: WordDto;
   flipped: boolean;
   onFlip: () => void;
 }) {
