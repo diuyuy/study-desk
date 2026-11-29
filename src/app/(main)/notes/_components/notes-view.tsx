@@ -24,9 +24,9 @@ import {
 import { buildNoteTree, type NoteEntry } from "../_lib/note-tree";
 import { NoteDetail, type NotePatch } from "./note-detail";
 import {
+  NoteExplorer,
   type DeleteTarget,
   type MoveRequest,
-  NoteExplorer,
   type NoteSelection,
 } from "./note-explorer";
 
@@ -244,8 +244,9 @@ export function NotesView() {
   }
 
   /** 자동 저장에서 호출한다. 실패하면 상세 화면이 저장 상태로 알려 준다. */
-  function saveNote(id: string, patch: Partial<NotePatch>) {
-    return updateNote.mutateAsync({ id, dto: patch }).then(() => undefined);
+  async function saveNote(id: string, patch: Partial<NotePatch>) {
+    await updateNote.mutateAsync({ id, dto: patch });
+    return undefined;
   }
 
   function renameNote(id: string, title: string) {
@@ -274,7 +275,9 @@ export function NotesView() {
             <div className="flex items-center gap-2">
               <Button
                 size="sm"
-                disabled={treeQuery.status !== "success" || createNote.isPending}
+                disabled={
+                  treeQuery.status !== "success" || createNote.isPending
+                }
                 onClick={() => handleCreateNote([])}
               >
                 <FilePlus aria-hidden className="size-4" />

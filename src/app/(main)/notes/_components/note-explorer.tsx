@@ -16,7 +16,7 @@ import {
   NotebookPen,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button, Skeleton } from "@/components/ui";
+import { Button, Skeleton, Tooltip } from "@/components/ui";
 import type { NoteSummaryDto } from "@/shared/schemas/notes";
 import { useContextMenu } from "../../_hooks/use-context-menu";
 import {
@@ -390,15 +390,16 @@ function ExplorerActionButton({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className="grid size-8 shrink-0 place-items-center rounded-control text-foreground-muted transition-colors hover:bg-surface-sunken hover:text-foreground"
-    >
-      <Icon aria-hidden className="size-4" />
-    </button>
+    <Tooltip content={label} side="bottom">
+      <button
+        type="button"
+        aria-label={label}
+        onClick={onClick}
+        className="grid size-8 shrink-0 place-items-center rounded-control text-foreground-muted transition-colors hover:bg-surface-sunken hover:text-foreground"
+      >
+        <Icon aria-hidden className="size-4" />
+      </button>
+    </Tooltip>
   );
 }
 
