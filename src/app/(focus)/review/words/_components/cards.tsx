@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { WordDto } from "@/shared/schemas/words";
-import { Button } from "@/components/ui";
-import { useReview } from "@/features/review/review-store";
+import { useCompleteWordReviewMutation } from "@/app/(main)/review/_hooks/use-complete-word-review-mutation";
+import { Button, toast } from "@/components/ui";
 import { BackLink } from "./back-link";
 import { Flashcard } from "./flashcard";
 
@@ -9,8 +9,16 @@ export function Cards({ deck }: { deck: WordDto[] }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const word = deck[index];
+  const completeReview = useCompleteWordReviewMutation();
   function advance() {
-    useReview.getState().markReviewed(word.id);
+    // 연달아 넘겨도 단어마다 실패를 알릴 수 있도록 mutate 대신 mutateAsync 를 쓴다.
+    completeReview
+      .mutateAsync(word.id)
+      .catch(() =>
+        toast.error("복습 기록을 저장하지 못했어요", {
+          description: word.term,
+        }),
+      );
     setFlipped(false);
     setIndex(index + 1);
   }
@@ -18,7 +26,11 @@ export function Cards({ deck }: { deck: WordDto[] }) {
     <>
       <header className="flex items-center gap-3 border-b border-border px-4 py-2 sm:gap-4 sm:px-5">
         <BackLink compact />
-        <h1 className={deck.length ? "sr-only" : "font-display text-lead font-semibold"}>
+        <h1
+          className={
+            deck.length ? "sr-only" : "font-display text-lead font-semibold"
+          }
+        >
           단어 복습
         </h1>
         {deck.length > 0 && (
@@ -37,7 +49,10 @@ export function Cards({ deck }: { deck: WordDto[] }) {
                 style={{ transform: `scaleX(${index / deck.length})` }}
               />
             </div>
-            <span className="text-small font-medium tabular-nums" aria-hidden="true">
+            <span
+              className="text-small font-medium tabular-nums"
+              aria-hidden="true"
+            >
               {index}/{deck.length}
             </span>
           </>
@@ -50,7 +65,7 @@ export function Cards({ deck }: { deck: WordDto[] }) {
             <Flashcard
               word={word}
               flipped={flipped}
-              onFlip={() => setFlipped(current => !current)}
+              onFlip={() => setFlipped((current) => !current)}
             />
             <div className="flex gap-2">
               {flipped && (
