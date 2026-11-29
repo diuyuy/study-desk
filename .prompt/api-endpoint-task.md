@@ -2,9 +2,9 @@
 
 ## Instructions
 
-아래 예시를 참고해서 `src/app/(main)/notes/_components/notes-view.tsx`에 필요한 엔드포인트들을 `reference/api-endpoints/review-api-endpoints.md`에 작성해주세요.
+아래 예시를 참고해서 `src/app/(main)/todos/_components/todos-view.tsx`에 필요한 엔드포인트들을 `reference/api-endpoints/todo-api-endpoints.md`에 작성해주세요.
 
-**Base Path**: `/api/reviews`
+**Base Path**: `/api/todos`
 
 ## Examle
 
