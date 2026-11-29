@@ -101,7 +101,7 @@ function DeskMark() {
       className="relative flex size-20 animate-settle items-center justify-center rounded-dialog border border-border bg-surface shadow-floating"
     >
       <span className="absolute h-8 w-11 -translate-x-1 -translate-y-1 -rotate-6 rounded-[3px] bg-highlighter" />
-      <span className="index-card-rules absolute h-8 w-11 translate-x-1 translate-y-1.5 rotate-3 rounded-[3px] border border-border bg-surface shadow-sheet [--rule-gap:0.5rem] [background-position:0_0.55rem,0_0.55rem]" />
+      <span className="index-card-rules absolute h-8 w-11 translate-x-1 translate-y-1.5 rotate-3 rounded-[3px] border border-border bg-surface shadow-sheet [--rule-gap:0.5rem] bg-position-[0_0.55rem,0_0.55rem]" />
     </div>
   );
 }
@@ -153,7 +153,7 @@ export function LandingHero() {
         </div>
       </FolderCard>
 
-      <div className="relative flex flex-col items-center px-4 pt-16 pb-14 text-center sm:pt-20 xl:min-h-[46rem] xl:pt-28 xl:pb-60">
+      <div className="relative flex flex-col items-center px-4 pt-16 pb-14 text-center sm:pt-20 xl:min-h-184 xl:pt-28 xl:pb-60">
         <DeskMark />
 
         <h1

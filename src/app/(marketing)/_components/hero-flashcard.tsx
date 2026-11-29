@@ -22,7 +22,7 @@ export function HeroFlashcard() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative perspective-[1200px]">
+      <div className="relative perspective-distant">
         <div
           className={`grid transform-3d transition-transform duration-500 ease-paper motion-reduce:transition-none ${flipped ? "rotate-y-180" : ""}`}
         >
