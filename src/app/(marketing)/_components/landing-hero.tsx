@@ -167,7 +167,7 @@ export function LandingHero() {
           단어 복습, 노트, 할 일을 한곳에서 관리하세요.
         </p>
         <Link
-          href="/words"
+          href="/notes"
           className={buttonStyles({ size: "lg", className: "mt-8" })}
         >
           시작하기
