@@ -15,7 +15,7 @@ import type {
   WordDto,
 } from "@/shared/schemas/words";
 
-function mapWord({
+export function mapWord({
   id,
   term,
   pronunciation,
