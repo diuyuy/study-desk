@@ -4,6 +4,7 @@ import { sessionMiddleware } from "@/server/common/middleware/session.middleware
 import folderRoute from "@/server/features/folders/folder.route";
 import noteRoute from "@/server/features/notes/note.route";
 import reviewRoute from "@/server/features/reviews/review.route";
+import todoRoute from "@/server/features/todos/todo.route";
 import wordRoute from "@/server/features/words/word.route";
 import { Env } from "@/types/server";
 import { handle } from "@hono/vercel";
@@ -25,6 +26,7 @@ app.use(sessionMiddleware);
 app.route("/folders", folderRoute);
 app.route("/notes", noteRoute);
 app.route("/reviews", reviewRoute);
+app.route("/todos", todoRoute);
 app.route("/words", wordRoute);
 
 export const GET = handle(app);

@@ -1,3 +1,4 @@
+import { generateKeyBetween } from "fractional-indexing";
 import z from "zod";
 
 export {
@@ -24,7 +25,15 @@ export const TodoPositionSchema = z
   .string()
   .min(1)
   .max(256)
-  .regex(/^[0-9A-Za-z]+$/);
+  .regex(/^[0-9A-Za-z]+$/)
+  .refine((position) => {
+    try {
+      generateKeyBetween(position, null);
+      return true;
+    } catch {
+      return false;
+    }
+  }, "유효한 할 일 정렬 키가 아닙니다.");
 
 export const TodoSchema = z.object({
   id: z.uuid(),
