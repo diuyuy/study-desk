@@ -1,16 +1,18 @@
 "use client";
 
 import { Button, Modal } from "@/components/ui";
-import type { Todo } from "./mock-todos";
+import type { Todo } from "../_lib/todo-types";
 
 type DeleteTodoModalProps = {
   todo: Todo | null;
+  pending?: boolean;
   onClose: () => void;
   onConfirm: (todo: Todo) => void;
 };
 
 export function DeleteTodoModal({
   todo,
+  pending = false,
   onClose,
   onConfirm,
 }: DeleteTodoModalProps) {
@@ -26,7 +28,11 @@ export function DeleteTodoModal({
           <Button variant="secondary" onClick={onClose}>
             취소
           </Button>
-          <Button variant="danger" onClick={() => todo && onConfirm(todo)}>
+          <Button
+            variant="danger"
+            loading={pending}
+            onClick={() => todo && onConfirm(todo)}
+          >
             삭제
           </Button>
         </>

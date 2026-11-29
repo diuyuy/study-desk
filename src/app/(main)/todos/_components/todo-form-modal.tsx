@@ -3,7 +3,7 @@
 import { Button, Field, Input, Modal, Textarea } from "@/components/ui";
 import { type SyntheticEvent, useId, useState } from "react";
 import { COLUMN_META } from "../_lib/todo-utils";
-import type { Todo, TodoInput, TodoState } from "./mock-todos";
+import type { Todo, TodoInput, TodoState } from "../_lib/todo-types";
 
 type TodoFormModalProps = {
   open: boolean;
@@ -11,6 +11,7 @@ type TodoFormModalProps = {
   todo: Todo | null;
   /** 생성할 때 들어갈 컬럼 */
   state: TodoState;
+  pending?: boolean;
   onClose: () => void;
   onSubmit: (input: TodoInput) => void;
 };
@@ -23,6 +24,7 @@ export function TodoFormModal({
   open,
   todo,
   state,
+  pending = false,
   onClose,
   onSubmit,
 }: TodoFormModalProps) {
@@ -65,7 +67,7 @@ export function TodoFormModal({
           <Button variant="secondary" onClick={onClose}>
             취소
           </Button>
-          <Button type="submit" form={formId}>
+          <Button type="submit" form={formId} loading={pending}>
             {todo ? "저장" : "추가"}
           </Button>
         </>

@@ -1,11 +1,7 @@
 import type { BadgeTone } from "@/components/ui";
 import type { DragOverEvent } from "@dnd-kit/react";
 import { generateKeyBetween } from "fractional-indexing";
-import {
-  TODO_STATES,
-  type Todo,
-  type TodoState,
-} from "../_components/mock-todos";
+import { TODO_STATES, type Todo, type TodoState } from "./todo-types";
 
 /** state 별로 position 오름차순 정렬된 목록 */
 export type TodoColumns = Record<TodoState, Todo[]>;
@@ -131,7 +127,7 @@ function reposition(columns: TodoColumns, at: Location): TodoColumns {
 
 /**
  * 드롭(dragend) 시 확정. 드래그 전과 자리가 같으면 그대로 둔다.
- * API 연동 시 바뀐 카드 하나의 { state, position } 만 PATCH 하면 된다.
+ * 바뀐 카드 하나(moved)의 { state, position } 만 서버로 보내면 된다.
  */
 export function commitMove(
   columns: TodoColumns,
@@ -148,19 +144,18 @@ export function commitMove(
   return { columns: next, moved: next[now.state][now.index] };
 }
 
-/** 메뉴로 다른 컬럼으로 보낼 때: 대상 컬럼 맨 끝에 붙인다. */
+/**
+ * 메뉴로 다른 컬럼으로 보낼 때: 대상 컬럼 맨 끝에 붙인다.
+ * 옮겨진 카드(새 state·position 반영)를 돌려주고, 옮길 필요가 없으면 null.
+ */
 export function sendTodoTo(
   columns: TodoColumns,
   id: string,
   state: TodoState,
-): TodoColumns {
+): Todo | null {
   const from = findTodo(columns, id);
-  if (!from || from.state === state) return columns;
-  const moved = relocate(columns, from, state, columns[state].length);
-  return reposition(moved, { state, index: moved[state].length - 1 });
-}
-
-/** 컬럼 맨 끝에 올 position */
-export function lastPosition(list: Todo[]): string {
-  return generateKeyBetween(list.at(-1)?.position ?? null, null);
+  if (!from || from.state === state) return null;
+  const relocated = relocate(columns, from, state, columns[state].length);
+  const index = relocated[state].length - 1;
+  return reposition(relocated, { state, index })[state][index];
 }

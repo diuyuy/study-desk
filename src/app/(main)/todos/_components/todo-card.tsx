@@ -14,7 +14,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { ArrowRight, Ellipsis, PencilLine, Trash2 } from "lucide-react";
 import { useContextMenu } from "../../_hooks/use-context-menu";
 import { COLUMN_META, TODO_DRAG_TYPE } from "../_lib/todo-utils";
-import { TODO_STATES, type Todo, type TodoState } from "./mock-todos";
+import { TODO_STATES, type Todo, type TodoState } from "../_lib/todo-types";
 
 /** 이 속성이 붙은 요소(⋯ 메뉴) 안에서 누르면 드래그를 시작하지 않는다. */
 const NO_DRAG_SELECTOR = "[data-no-drag]";
@@ -78,7 +78,7 @@ export function TodoCard({
         <div className="flex items-start gap-2">
           <h3
             className={cn(
-              "min-w-0 flex-1 text-body font-medium break-words",
+              "min-w-0 flex-1 text-body font-medium wrap-break-word",
               isComplete && "text-foreground-muted line-through",
             )}
           >
@@ -109,7 +109,7 @@ export function TodoCard({
         </div>
 
         {todo.description && (
-          <p className="line-clamp-2 text-small break-words text-foreground-muted">
+          <p className="line-clamp-2 text-small wrap-break-word text-foreground-muted">
             {todo.description}
           </p>
         )}

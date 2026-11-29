@@ -1,7 +1,8 @@
 "use client";
 
 import { DragDropProvider } from "@dnd-kit/react";
-import { type Dispatch, type SetStateAction, useRef } from "react";
+import { useRef, useState } from "react";
+import { TODO_STATES, type Todo, type TodoState } from "../_lib/todo-types";
 import {
   columnStateOf,
   commitMove,
@@ -11,11 +12,12 @@ import {
 } from "../_lib/todo-utils";
 import { KanbanColumn } from "./kanban-column";
 import { KanbanTabs } from "./kanban-tabs";
-import { TODO_STATES, type Todo, type TodoState } from "./mock-todos";
 
 type KanbanBoardProps = {
+  /** 서버(쿼리 캐시) 기준 컬럼 */
   columns: TodoColumns;
-  setColumns: Dispatch<SetStateAction<TodoColumns>>;
+  /** 드롭으로 자리가 바뀐 카드 하나. 새 state·position 이 반영돼 있다. */
+  onMove: (todo: Todo) => void;
   /** 모바일 탭 뷰에서 보여줄 컬럼 */
   activeTab: TodoState;
   onActiveTabChange: (state: TodoState) => void;
@@ -27,14 +29,26 @@ type KanbanBoardProps = {
 };
 
 /**
- * 드래그 중에는 React 상태로 카드 위치를 옮기고(dragover), 놓을 때 position 을 확정한다(dragend).
+ * 드래그로 옮긴 로컬 배치.
+ * - dragging 동안에는 항상 이 배치를 보여준다.
+ * - 드롭 후에는 캐시(columns)가 낙관적 업데이트로 바뀔 때까지만 보여준다.
+ *   base 는 드래그 시작 시점의 columns 라서, columns 가 바뀌면 자연히 캐시 기준으로 돌아간다.
+ */
+type DragOverride = {
+  columns: TodoColumns;
+  base: TodoColumns;
+  dragging: boolean;
+};
+
+/**
+ * 드래그 중에는 로컬 상태로 카드 위치를 옮기고(dragover), 놓을 때 position 을 확정해 onMove 로 알린다(dragend).
  * DOM 순서는 항상 React 가 그리도록 dragover 의 기본 동작(OptimisticSortingPlugin 의 DOM 재배치)은 막는다.
  *
  * 레이아웃: md 미만은 탭으로 컬럼을 하나씩 보여주고, md 이상은 3열 그리드.
  */
 export function KanbanBoard({
   columns,
-  setColumns,
+  onMove,
   activeTab,
   onActiveTabChange,
   onAdd,
@@ -43,16 +57,25 @@ export function KanbanBoard({
   onSendTo,
   onClearCompleted,
 }: KanbanBoardProps) {
-  // 취소(Esc) 시 되돌릴 드래그 시작 시점의 상태
-  const snapshot = useRef<TodoColumns | null>(null);
+  const [override, setOverride] = useState<DragOverride | null>(null);
+  // 이벤트 핸들러에서 최신 드래그 배치를 동기적으로 읽기 위한 사본
+  const drag = useRef<{ columns: TodoColumns; base: TodoColumns } | null>(null);
+
+  const visibleColumns =
+    override && (override.dragging || override.base === columns)
+      ? override.columns
+      : columns;
 
   return (
     <DragDropProvider
       onDragStart={() => {
-        snapshot.current = columns;
+        drag.current = { columns, base: columns };
+        setOverride({ columns, base: columns, dragging: true });
       }}
       onDragOver={(event) => {
         event.preventDefault();
+        const current = drag.current;
+        if (!current) return;
         const { operation } = event;
         // 탭 위로 끌고 오면 그 탭을 열어서, 옮겨진 카드가 계속 보이게 한다.
         const { target } = operation;
@@ -60,25 +83,41 @@ export function KanbanBoard({
         if (tabState && target.id === tabDropId(tabState)) {
           onActiveTabChange(tabState);
         }
-        setColumns((prev) => moveTodo(prev, operation));
+        const next = moveTodo(current.columns, operation);
+        if (next === current.columns) return;
+        current.columns = next;
+        setOverride((prev) => prev && { ...prev, columns: next });
       }}
       onDragEnd={(event) => {
-        const before = snapshot.current;
-        snapshot.current = null;
+        const current = drag.current;
+        drag.current = null;
         const id = event.operation.source?.id;
-        if (!before || id === undefined) return;
-
-        if (event.canceled) {
-          setColumns(before);
+        if (!current || id === undefined || event.canceled) {
+          setOverride(null);
           return;
         }
-        // TODO: API 연동 시 moved 의 { state, position } 을 PATCH /api/todos/:id/move 로 보낸다.
-        setColumns((prev) => commitMove(prev, before, id).columns);
+
+        const { columns: committed, moved } = commitMove(
+          current.columns,
+          current.base,
+          id,
+        );
+        if (!moved) {
+          setOverride(null);
+          return;
+        }
+
+        setOverride({
+          columns: committed,
+          base: current.base,
+          dragging: false,
+        });
+        onMove(moved);
       }}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-3 md:grid md:grid-cols-3 md:gap-4">
         <KanbanTabs
-          columns={columns}
+          columns={visibleColumns}
           active={activeTab}
           onChange={onActiveTabChange}
         />
@@ -86,7 +125,7 @@ export function KanbanBoard({
           <KanbanColumn
             key={state}
             state={state}
-            todos={columns[state]}
+            todos={visibleColumns[state]}
             active={state === activeTab}
             onAdd={onAdd}
             onEdit={onEdit}
