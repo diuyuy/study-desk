@@ -2,11 +2,11 @@
 
 ## Instructions
 
-`reference/api-endpoints/note-api-endpoints.md` 내용 참고해서 notes 엔드포인트에 필요한 스키마를 `src/shared/schemas/notes/` 에 정의해주세요.
+`reference/api-endpoints/review-api-endpoints.md` 내용 참고해서 `reviews` 엔드포인트에 필요한 스키마를 `src/shared/schemas/reviews/` 에 정의해주세요.
 
 **요구사항:**
 
-1. 여러 엔드포인트에서 공통적으로 사용되는 스키마는 `src/shared/schemas/notes/common.schema.ts` 에 정의해주세요. 없을 시 생략해주세요.
+1. 여러 엔드포인트에서 공통적으로 사용되는 스키마는 `src/shared/schemas/reviews/common.schema.ts` 에 정의해주세요. 없을 시 생략해주세요.
 2. 각 엔드포인트 별로 별도의 파일에 스키마를 정의해주세요. (예: create-word.schema.ts)
 3. 작성된 스키마 및 타입을 export 하는 `index.ts` 파일 만들어주세요.
 4. Naming Convenstion:

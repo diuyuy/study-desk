@@ -1,8 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { BookOpen, ChevronRight, Layers2, NotebookPen } from "lucide-react";
 import { Button, buttonStyles } from "@/components/ui";
 import {
   getList,
@@ -11,6 +8,9 @@ import {
   type Preset,
 } from "@/features/review/review-data";
 import { useReview } from "@/features/review/review-store";
+import { BookOpen, ChevronRight, Layers2, NotebookPen } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 
 const modes = {
   oldest: "오래된 순",
@@ -145,7 +145,9 @@ export default function ReviewPage() {
             const body = (
               <>
                 <span className="min-w-0 flex-1">
-                  <strong className="block break-words">{item.title}</strong>
+                  <strong className="block wrap-break-word">
+                    {item.title}
+                  </strong>
                   <span className="block text-small text-foreground-muted">
                     {item.detail}
                   </span>
