@@ -18,7 +18,7 @@ import {
   type WordSort,
 } from "../_hooks/word-utils";
 
-const SEARCH_DEBOUNCE_MS = 250;
+const SEARCH_DEBOUNCE_MS = 300;
 
 type WordsToolbarProps = {
   filters: WordFilters;

@@ -10,7 +10,9 @@ export function useHeadings(editor: Editor | null): TocItem[] {
   return (
     useEditorState({
       editor,
-      selector: ({ editor }) => {
+      // 스냅샷의 editor 는 첫 transaction 전까지 처음 받은 값(null)으로 남으므로
+      // 인자로 받은 editor 를 쓴다. 인라인 selector 라 렌더마다 다시 계산된다.
+      selector: () => {
         if (!editor) return [];
         const items: TocItem[] = [];
         editor.state.doc.descendants((node, pos) => {
