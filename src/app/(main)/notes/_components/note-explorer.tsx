@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type Ref,
   type RefObject,
@@ -36,7 +37,9 @@ import {
   type DropTargetData,
   useDropHighlight,
 } from "../_hooks/use-drop-highlight";
+import { useEntrySelection } from "../_hooks/use-entry-selection";
 import { useResizableWidth } from "../_hooks/use-resizable-width";
+import { type EntryKey, folderKey, noteKey } from "../_lib/entry-selection";
 import { hasChildFolder, isPathPrefix } from "../_lib/move-entry";
 import {
   displayTitle,
@@ -71,6 +74,10 @@ type NoteTreeProps = {
   onRenameNote: (noteId: string, title: string) => void;
   /** 노트를 복습 바구니에 담거나 뺀다. */
   onToggleBasket: (noteId: string, inBasket: boolean) => void;
+  /** 다중 선택에 들어 있는 항목인지 */
+  isEntrySelected: (key: EntryKey) => boolean;
+  /** 항목 클릭을 다중 선택에 먼저 넘긴다. ⌘/Ctrl·Shift 클릭이라 선택으로 처리했으면 true. */
+  onEntryClick: (event: MouseEvent, key: EntryKey) => boolean;
   /** 삭제 확인 창을 띄운다. button 은 취소했을 때 포커스를 되돌릴 항목 버튼이다. */
   onRequestDelete: (
     target: DeleteTarget,
@@ -99,6 +106,12 @@ const folderCollisionPriority = (depth: number) =>
   ROOT_COLLISION_PRIORITY + depth;
 
 const DROP_HIGHLIGHT = "ring-2 ring-inset ring-interactive";
+
+/** 다중 선택된 항목. 열린 노트(bg-interactive-wash)와 구분되도록 테두리를 더한다. */
+const SELECTED = "bg-interactive-wash ring-1 ring-inset ring-interactive";
+
+/** 화면에는 색으로만 드러나는 선택 상태를 스크린리더에 알린다. */
+const SelectedLabel = () => <span className="sr-only">(선택됨)</span>;
 
 function NoteList({
   items,
@@ -148,6 +161,8 @@ function FolderItem({
     onRequestDelete,
     renameRequest,
     onRenameRequestHandled,
+    isEntrySelected,
+    onEntryClick,
   } = treeProps;
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
     useContextMenu();
@@ -161,6 +176,8 @@ function FolderItem({
     if (renameRequest === key) onRenameRequestHandled();
   }, [renameRequest, key, onRenameRequestHandled]);
   const open = expansion.get(key) ?? false;
+  const entryKey = folderKey(item.id);
+  const selected = isEntrySelected(entryKey);
 
   const dropData: DropTargetData = {
     path: folderPath,
@@ -243,9 +260,11 @@ function FolderItem({
           }}
           type="button"
           aria-expanded={open}
-          onClick={() => onToggle(key, !open)}
+          onClick={(event) => {
+            if (!onEntryClick(event, entryKey)) onToggle(key, !open);
+          }}
           onContextMenu={openMenu}
-          className={`flex w-full items-center gap-2 rounded-control px-2 py-2 text-left text-small font-medium ${highlighted ? "bg-interactive-wash" : menuAt ? "bg-surface-sunken" : "hover:bg-surface-sunken"} ${isDragging ? "bg-surface opacity-80 shadow-lg" : ""}`}
+          className={`flex w-full items-center gap-2 rounded-control px-2 py-2 text-left text-small font-medium ${highlighted ? "bg-interactive-wash" : selected ? SELECTED : menuAt ? "bg-surface-sunken" : "hover:bg-surface-sunken"} ${isDragging ? "bg-surface opacity-80 shadow-lg" : ""}`}
         >
           <ChevronRight
             aria-hidden
@@ -255,6 +274,7 @@ function FolderItem({
           <span className="truncate" title={item.folder}>
             {item.folder}
           </span>
+          {selected && <SelectedLabel />}
         </button>
       )}
       <EntryContextMenu
@@ -292,6 +312,8 @@ function NoteItem({
   onRenameNote,
   onToggleBasket,
   onRequestDelete,
+  isEntrySelected,
+  onEntryClick,
 }: NoteTreeProps & { noteId: string; path: string[] }) {
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
     useContextMenu();
@@ -307,6 +329,8 @@ function NoteItem({
   const note = notes[noteId];
   if (!note) return null;
   const active = selectedId === note.id;
+  const entryKey = noteKey(note.id);
+  const selected = isEntrySelected(entryKey);
   const title = displayTitle(note);
   const icon = (
     <FileText aria-hidden className="size-4 shrink-0 text-foreground-muted" />
@@ -335,16 +359,18 @@ function NoteItem({
           }}
           type="button"
           aria-current={active ? "page" : undefined}
-          onClick={(event) =>
-            onSelect({ noteId: note.id, path }, event.currentTarget)
-          }
+          onClick={(event) => {
+            if (onEntryClick(event, entryKey)) return;
+            onSelect({ noteId: note.id, path }, event.currentTarget);
+          }}
           onContextMenu={openMenu}
-          className={`flex w-full items-center gap-2 rounded-control px-2 py-2.5 text-left text-small ${active ? "bg-interactive-wash font-semibold" : menuAt ? "bg-surface-sunken" : "hover:bg-surface-sunken"} ${isDragging ? "bg-surface opacity-80 shadow-lg" : ""}`}
+          className={`flex w-full items-center gap-2 rounded-control px-2 py-2.5 text-left text-small ${active ? "font-semibold" : ""} ${selected ? SELECTED : active ? "bg-interactive-wash" : menuAt ? "bg-surface-sunken" : "hover:bg-surface-sunken"} ${isDragging ? "bg-surface opacity-80 shadow-lg" : ""}`}
         >
           {icon}
           <span className="truncate" title={title}>
             {title}
           </span>
+          {selected && <SelectedLabel />}
         </button>
       )}
       <EntryContextMenu
@@ -367,9 +393,11 @@ function NoteItem({
 /** 탐색기 전체를 루트 폴더 드롭 대상으로 삼는다. 폴더 위가 아니면 루트로 옮겨진다. */
 function RootDropZone({
   tree,
+  onKeyDown,
   children,
 }: {
   tree: NoteEntry[];
+  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   children: ReactNode;
 }) {
   const dropData: DropTargetData = { path: [], children: tree };
@@ -385,6 +413,7 @@ function RootDropZone({
     <nav
       ref={ref}
       aria-label="노트 탐색기"
+      onKeyDown={onKeyDown}
       className={`h-full overflow-y-auto px-4 py-6 ${highlighted ? DROP_HIGHLIGHT : ""}`}
     >
       {children}
@@ -485,7 +514,10 @@ export function NoteExplorer({
   onMove,
   onDelete,
   ...treeProps
-}: Omit<NoteTreeProps, "onRequestDelete"> & {
+}: Omit<
+  NoteTreeProps,
+  "onRequestDelete" | "isEntrySelected" | "onEntryClick"
+> & {
   reading: boolean;
   tree: NoteEntry[];
   /** 검색 결과에 노트의 폴더 경로를 보여 줄 때 쓴다. */
@@ -509,8 +541,30 @@ export function NoteExplorer({
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searching = searchOpen && query.trim() !== "";
+  const selection = useEntrySelection({
+    tree,
+    notes: treeProps.notes,
+    folderPathById,
+    expansion: treeProps.expansion,
+    activeKey: treeProps.selectedId ? noteKey(treeProps.selectedId) : null,
+  });
+
+  /** 다중 선택은 Esc 로 해제한다. (이름 변경·검색 입력창이 먼저 처리한 Esc 는 건너뛴다) */
+  function handleExplorerKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      selection.selected.size === 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    selection.clear();
+  }
 
   function openSearch() {
+    // 검색 결과 목록에서는 다중 선택을 지원하지 않으므로 선택을 비운다.
+    selection.clear();
     setSearchOpen(true);
     requestAnimationFrame(() => searchInputRef.current?.focus());
   }
@@ -570,7 +624,7 @@ export function NoteExplorer({
           );
         }}
       >
-        <RootDropZone tree={tree}>
+        <RootDropZone tree={tree} onKeyDown={handleExplorerKeyDown}>
           <h1 className="mb-3 flex items-center gap-2 px-2 font-display text-h3 font-semibold">
             <NotebookPen aria-hidden className="size-5 text-interactive" />
             노트
@@ -635,6 +689,8 @@ export function NoteExplorer({
               items={tree}
               path={[]}
               onRequestDelete={requestDelete}
+              isEntrySelected={selection.isSelected}
+              onEntryClick={selection.handleItemClick}
               {...treeProps}
             />
           ) : (
