@@ -1,3 +1,5 @@
+export * from "./batch-delete-entries.schema";
+export * from "./batch-move-entries.schema";
 export * from "./common.schema";
 export * from "./create-note.schema";
 export * from "./delete-note.schema";

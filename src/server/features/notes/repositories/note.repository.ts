@@ -5,7 +5,7 @@ import type {
   UpdateNoteRequestDto,
 } from "@/shared/schemas/notes";
 import type { DBType } from "@/types/db-type";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 type Transaction = Parameters<Parameters<DBType["transaction"]>[0]>[0];
 
@@ -133,4 +133,60 @@ export async function deleteNote(db: Transaction, userId: string, id: string) {
     .returning({ id: notes.id });
 
   return note ?? null;
+}
+
+export async function selectNoteLocations(
+  db: Transaction,
+  userId: string,
+  ids: string[],
+) {
+  if (!ids.length) return [];
+
+  return db
+    .select(noteLocation)
+    .from(notes)
+    .where(and(eq(notes.userId, userId), inArray(notes.id, ids)));
+}
+
+export async function selectNoteIdsInFolders(
+  db: Transaction,
+  userId: string,
+  folderIds: string[],
+) {
+  if (!folderIds.length) return [];
+
+  const rows = await db
+    .select({ id: notes.id })
+    .from(notes)
+    .where(and(eq(notes.userId, userId), inArray(notes.folderId, folderIds)));
+
+  return rows.map(({ id }) => id);
+}
+
+export async function updateNoteLocations(
+  db: Transaction,
+  userId: string,
+  ids: string[],
+  folderId: string | null,
+) {
+  if (!ids.length) return [];
+
+  return db
+    .update(notes)
+    .set({ folderId, updatedAt: sql`${notes.updatedAt}` })
+    .where(and(eq(notes.userId, userId), inArray(notes.id, ids)))
+    .returning(noteLocation);
+}
+
+export async function deleteNotes(
+  db: Transaction,
+  userId: string,
+  ids: string[],
+) {
+  if (!ids.length) return [];
+
+  return db
+    .delete(notes)
+    .where(and(eq(notes.userId, userId), inArray(notes.id, ids)))
+    .returning({ id: notes.id });
 }

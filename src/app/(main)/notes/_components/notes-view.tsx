@@ -4,6 +4,8 @@ import { Button, Skeleton, toast } from "@/components/ui";
 import { FilePlus, FolderPlus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useBatchDeleteMutation } from "../_hooks/use-batch-delete-mutation";
+import { useBatchMoveMutation } from "../_hooks/use-batch-move-mutation";
 import { useCreateFolderMutation } from "../_hooks/use-create-folder-mutation";
 import { useCreateNoteMutation } from "../_hooks/use-create-note-mutation";
 import { useDeleteFolderMutation } from "../_hooks/use-delete-folder-mutation";
@@ -48,8 +50,7 @@ export function NotesView() {
   const noteId = useSearchParams().get(NOTE_PARAM);
   // 목록에 없는 노트(삭제됐거나 잘못된 링크)는 요청하지 않는다.
   const summary = noteId ? tree.notes[noteId] : undefined;
-  const missing =
-    noteId !== null && treeQuery.status === "success" && !summary;
+  const missing = noteId !== null && treeQuery.status === "success" && !summary;
   const noteQuery = useNoteQuery(missing ? null : noteId);
   // 좁은 화면에서는 노트가 열려 있으면 상세 화면을, 아니면 탐색기를 보여 준다.
   const reading = noteId !== null;
@@ -63,6 +64,8 @@ export function NotesView() {
   const renameFolder = useRenameFolderMutation();
   const moveFolder = useMoveFolderMutation();
   const deleteFolder = useDeleteFolderMutation();
+  const batchDelete = useBatchDeleteMutation();
+  const batchMove = useBatchMoveMutation();
 
   const [expansion, setExpansion] = useState(() => new Map<string, boolean>());
   /** 바로 이름 변경 입력창을 띄울 새 폴더의 경로 키. 입력창이 뜨면 비운다. */
@@ -119,6 +122,27 @@ export function NotesView() {
     const targetId = folderIdAt(target);
     if (targetId === undefined) return;
 
+    if (request.kind === "selection") {
+      // 선택은 id 로 저장하므로 옮긴 뒤에도 그대로 유지된다.
+      const { noteIds, folderIds, folderPaths } = request.selection;
+      const moves = folderPaths.map((folderPath) => ({
+        from: folderPath,
+        to: movedFolderPath(folderPath, target),
+      }));
+      batchMove.mutate(
+        { noteIds, folderIds, targetFolderId: targetId },
+        {
+          onError: (error) => {
+            moves.forEach(({ from, to }) => rebaseExpansion(to, from));
+            showError("선택한 항목을 옮기지 못했어요")(error);
+          },
+        },
+      );
+      moves.forEach(({ from, to }) => rebaseExpansion(from, to));
+      expandPath(target);
+      return;
+    }
+
     if (request.kind === "note") {
       moveNote.mutate(
         { id: request.noteId, folderId: targetId },
@@ -170,8 +194,24 @@ export function NotesView() {
     );
   }
 
-  /** 노트를 지우거나, 폴더를 하위 폴더·노트째로 지운다. */
+  /** 노트를 지우거나, 폴더를 하위 폴더·노트째로 지운다. 여러 항목을 고른 경우에는 한 번에 지운다. */
   function handleDelete(target: DeleteTarget) {
+    if (target.kind === "selection") {
+      const { noteIds, folderIds, folderPaths } = target;
+      // 선택은 지워진 항목이 트리에서 사라지면 저절로 비워진다.
+      batchDelete.mutate(
+        { noteIds, folderIds },
+        {
+          onSuccess: ({ deletedNoteIds }) => {
+            closeIfRemoved(new Set(deletedNoteIds));
+            pruneExpansion(folderPaths);
+          },
+          onError: showError("선택한 항목을 삭제하지 못했어요"),
+        },
+      );
+      return;
+    }
+
     if (target.kind === "note") {
       deleteNote.mutate(target.noteId, {
         onSuccess: ({ id }) => closeIfRemoved(new Set([id])),
@@ -186,17 +226,23 @@ export function NotesView() {
     deleteFolder.mutate(id, {
       onSuccess: ({ deletedNoteIds }) => {
         closeIfRemoved(new Set(deletedNoteIds));
-        setExpansion((previous) => {
-          const next = new Map(previous);
-          next.forEach((_, key) => {
-            if (isPathPrefix(folderPath, JSON.parse(key) as string[])) {
-              next.delete(key);
-            }
-          });
-          return next;
-        });
+        pruneExpansion([folderPath]);
       },
       onError: showError("폴더를 삭제하지 못했어요"),
+    });
+  }
+
+  /** 지워진 폴더와 그 하위 폴더의 펼침 상태를 지운다. */
+  function pruneExpansion(folderPaths: string[][]) {
+    setExpansion((previous) => {
+      const next = new Map(previous);
+      next.forEach((_, key) => {
+        const path = JSON.parse(key) as string[];
+        if (folderPaths.some((folderPath) => isPathPrefix(folderPath, path))) {
+          next.delete(key);
+        }
+      });
+      return next;
     });
   }
 
@@ -383,6 +429,7 @@ export function NotesView() {
       <NoteExplorer
         reading={reading}
         tree={tree.entries}
+        folderPathById={tree.folderPathById}
         status={treeQuery.status}
         onRetry={() => void treeQuery.refetch()}
         onMove={handleMove}

@@ -1,4 +1,5 @@
 import { useEditorState, type Editor } from "@tiptap/react";
+import { editorViewport } from "../_lib/editor-viewport";
 
 export type TocItem = { level: number; text: string; pos: number };
 
@@ -35,40 +36,16 @@ function headingElement(editor: Editor, pos: number) {
   return dom instanceof HTMLElement ? dom : null;
 }
 
-/**
- * 노트 본문이 스크롤되는 컨테이너와, 그 위쪽을 덮는 고정 바들의 높이.
- * 고정 바(상단 바, 편집 툴바)는 data-sticky-chrome 으로 표시한다.
- * 아직 붙지 않은 바도 있을 수 있으니 실제 위치 대신
- * "붙었을 때의 아래쪽 = CSS top + 높이" 로 계산한다.
- */
-function scrollContext(editor: Editor) {
-  const scroller = editor.view.dom.closest("section");
-  if (!scroller) return null;
-
-  let covered = 0;
-  for (const bar of scroller.querySelectorAll<HTMLElement>(
-    "[data-sticky-chrome]",
-  )) {
-    const top = parseFloat(getComputedStyle(bar).top) || 0;
-    covered = Math.max(covered, top + bar.offsetHeight);
-  }
-  return {
-    scroller,
-    containerTop: scroller.getBoundingClientRect().top,
-    offset: covered + HEADING_GAP,
-  };
-}
-
 /** 헤딩이 고정 바 바로 아래에 오도록 스크롤한다. */
 export function scrollToHeading(editor: Editor, pos: number) {
   const element = headingElement(editor, pos);
-  const context = scrollContext(editor);
-  if (!element || !context) return;
+  const viewport = editorViewport(editor);
+  if (!element || !viewport) return;
 
-  const { scroller, containerTop, offset } = context;
-  const top = element.getBoundingClientRect().top - containerTop;
+  const { scroller, visibleTop } = viewport;
+  const top = element.getBoundingClientRect().top - visibleTop;
   scroller.scrollTo({
-    top: scroller.scrollTop + top - offset,
+    top: scroller.scrollTop + top - HEADING_GAP,
     behavior: "instant",
   });
 }
@@ -78,16 +55,17 @@ export function scrollToHeading(editor: Editor, pos: number) {
  * 위쪽이 고정 바 아래 선을 넘어 올라간 마지막 헤딩이다.
  */
 export function findCurrentHeading(editor: Editor, headings: TocItem[]) {
-  const context = scrollContext(editor);
-  if (!context) return null;
+  const viewport = editorViewport(editor);
+  if (!viewport) return null;
 
-  const { containerTop, offset } = context;
+  const { visibleTop } = viewport;
   let current: number | null = null;
   for (const { pos } of headings) {
     const element = headingElement(editor, pos);
     if (!element) continue;
     // 스크롤 직후 소수점 오차를 감안해 1px 여유를 둔다.
-    if (element.getBoundingClientRect().top - containerTop - offset > 1) break;
+    if (element.getBoundingClientRect().top - visibleTop - HEADING_GAP > 1)
+      break;
     current = pos;
   }
   return current;
