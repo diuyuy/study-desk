@@ -15,6 +15,7 @@ import {
   type LucideIcon,
   NotebookPen,
   Search,
+  Trash2,
   X,
 } from "lucide-react";
 import {
@@ -39,7 +40,12 @@ import {
 } from "../_hooks/use-drop-highlight";
 import { useEntrySelection } from "../_hooks/use-entry-selection";
 import { useResizableWidth } from "../_hooks/use-resizable-width";
-import { type EntryKey, folderKey, noteKey } from "../_lib/entry-selection";
+import {
+  type EntryKey,
+  folderKey,
+  noteKey,
+  topLevelSelection,
+} from "../_lib/entry-selection";
 import { hasChildFolder, isPathPrefix } from "../_lib/move-entry";
 import {
   displayTitle,
@@ -78,6 +84,10 @@ type NoteTreeProps = {
   isEntrySelected: (key: EntryKey) => boolean;
   /** 항목 클릭을 다중 선택에 먼저 넘긴다. ⌘/Ctrl·Shift 클릭이라 선택으로 처리했으면 true. */
   onEntryClick: (event: MouseEvent, key: EntryKey) => boolean;
+  /** 다중 선택된 항목 수 */
+  selectionCount: number;
+  /** 다중 선택 전체의 삭제 확인 창을 띄운다. */
+  onRequestSelectionDelete: (button: HTMLButtonElement | null) => void;
   /** 삭제 확인 창을 띄운다. button 은 취소했을 때 포커스를 되돌릴 항목 버튼이다. */
   onRequestDelete: (
     target: DeleteTarget,
@@ -163,6 +173,8 @@ function FolderItem({
     onRenameRequestHandled,
     isEntrySelected,
     onEntryClick,
+    selectionCount,
+    onRequestSelectionDelete,
   } = treeProps;
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
     useContextMenu();
@@ -287,6 +299,14 @@ function FolderItem({
         onDelete={() =>
           onRequestDelete({ kind: "folder", folderPath }, buttonRef.current)
         }
+        bulkDelete={
+          selected && selectionCount > 1
+            ? {
+                count: selectionCount,
+                onDelete: () => onRequestSelectionDelete(buttonRef.current),
+              }
+            : undefined
+        }
       />
       {open && (
         <div className="ms-2 border-s border-border ps-1">
@@ -314,6 +334,8 @@ function NoteItem({
   onRequestDelete,
   isEntrySelected,
   onEntryClick,
+  selectionCount,
+  onRequestSelectionDelete,
 }: NoteTreeProps & { noteId: string; path: string[] }) {
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
     useContextMenu();
@@ -385,6 +407,14 @@ function NoteItem({
         onDelete={() =>
           onRequestDelete({ kind: "note", noteId: note.id }, buttonRef.current)
         }
+        bulkDelete={
+          selected && selectionCount > 1
+            ? {
+                count: selectionCount,
+                onDelete: () => onRequestSelectionDelete(buttonRef.current),
+              }
+            : undefined
+        }
       />
     </li>
   );
@@ -454,6 +484,49 @@ function ExplorerActionButton({
   );
 }
 
+/** 다중 선택 중에 버튼 줄 자리에 보여 주는 바: "N개 선택됨 · 삭제 · 선택 해제" */
+function SelectionBar({
+  count,
+  onDelete,
+  onClear,
+}: {
+  count: number;
+  onDelete: (button: HTMLButtonElement) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div
+      role="toolbar"
+      aria-label="선택한 항목"
+      className="mb-3 flex items-center gap-1 rounded-control bg-interactive-wash ps-3 pe-1"
+    >
+      <p aria-live="polite" className="me-auto text-small font-medium">
+        {count}개 선택됨
+      </p>
+      <Tooltip content="선택한 항목 삭제" side="bottom">
+        <button
+          type="button"
+          aria-label="선택한 항목 삭제"
+          onClick={(event) => onDelete(event.currentTarget)}
+          className="grid size-8 shrink-0 place-items-center rounded-control text-foreground-muted transition-colors hover:bg-danger-wash hover:text-danger"
+        >
+          <Trash2 aria-hidden className="size-4" />
+        </button>
+      </Tooltip>
+      <Tooltip content="선택 해제 (Esc)" side="bottom">
+        <button
+          type="button"
+          aria-label="선택 해제"
+          onClick={onClear}
+          className="grid size-8 shrink-0 place-items-center rounded-control text-foreground-muted transition-colors hover:bg-surface-sunken hover:text-foreground"
+        >
+          <X aria-hidden className="size-4" />
+        </button>
+      </Tooltip>
+    </div>
+  );
+}
+
 /** 탐색기 상단의 제목 검색창. Esc 나 우측 ✕ 버튼으로 닫는다. */
 function ExplorerSearchInput({
   id,
@@ -516,7 +589,11 @@ export function NoteExplorer({
   ...treeProps
 }: Omit<
   NoteTreeProps,
-  "onRequestDelete" | "isEntrySelected" | "onEntryClick"
+  | "onRequestDelete"
+  | "isEntrySelected"
+  | "onEntryClick"
+  | "selectionCount"
+  | "onRequestSelectionDelete"
 > & {
   reading: boolean;
   tree: NoteEntry[];
@@ -585,6 +662,15 @@ export function NoteExplorer({
     setDeleteTarget({ target, button });
   }
 
+  /** 선택한 항목 중 가장 위 항목만 지운다. 하위 항목은 상위 폴더와 함께 지워진다. */
+  function requestSelectionDelete(button: HTMLButtonElement | null) {
+    if (selection.selected.size === 0) return;
+    requestDelete(
+      { kind: "selection", ...topLevelSelection(tree, selection.selected) },
+      button,
+    );
+  }
+
   function cancelDelete() {
     const button = deleteTarget?.button;
     setDeleteTarget(null);
@@ -629,26 +715,34 @@ export function NoteExplorer({
             <NotebookPen aria-hidden className="size-5 text-interactive" />
             노트
           </h1>
-          <div className="mb-3 flex items-center gap-1 px-1">
-            <ExplorerActionButton
-              icon={FilePlus}
-              label="노트 추가"
-              onClick={() => treeProps.onCreateNote([])}
+          {selection.selected.size > 0 ? (
+            <SelectionBar
+              count={selection.selected.size}
+              onDelete={requestSelectionDelete}
+              onClear={selection.clear}
             />
-            <ExplorerActionButton
-              icon={FolderPlus}
-              label="폴더 추가"
-              onClick={() => treeProps.onCreateFolder([])}
-            />
-            <ExplorerActionButton
-              ref={searchButtonRef}
-              icon={Search}
-              label={searchOpen ? "검색 닫기" : "노트 검색"}
-              expanded={searchOpen}
-              controls={searchId}
-              onClick={() => (searchOpen ? closeSearch() : openSearch())}
-            />
-          </div>
+          ) : (
+            <div className="mb-3 flex items-center gap-1 px-1">
+              <ExplorerActionButton
+                icon={FilePlus}
+                label="노트 추가"
+                onClick={() => treeProps.onCreateNote([])}
+              />
+              <ExplorerActionButton
+                icon={FolderPlus}
+                label="폴더 추가"
+                onClick={() => treeProps.onCreateFolder([])}
+              />
+              <ExplorerActionButton
+                ref={searchButtonRef}
+                icon={Search}
+                label={searchOpen ? "검색 닫기" : "노트 검색"}
+                expanded={searchOpen}
+                controls={searchId}
+                onClick={() => (searchOpen ? closeSearch() : openSearch())}
+              />
+            </div>
+          )}
           {searchOpen && (
             <ExplorerSearchInput
               id={searchId}
@@ -691,6 +785,8 @@ export function NoteExplorer({
               onRequestDelete={requestDelete}
               isEntrySelected={selection.isSelected}
               onEntryClick={selection.handleItemClick}
+              selectionCount={selection.selected.size}
+              onRequestSelectionDelete={requestSelectionDelete}
               {...treeProps}
             />
           ) : (
