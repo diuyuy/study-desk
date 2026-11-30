@@ -5,6 +5,7 @@ import { FilePlus, FolderPlus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useBatchDeleteMutation } from "../_hooks/use-batch-delete-mutation";
+import { useBatchMoveMutation } from "../_hooks/use-batch-move-mutation";
 import { useCreateFolderMutation } from "../_hooks/use-create-folder-mutation";
 import { useCreateNoteMutation } from "../_hooks/use-create-note-mutation";
 import { useDeleteFolderMutation } from "../_hooks/use-delete-folder-mutation";
@@ -64,6 +65,7 @@ export function NotesView() {
   const moveFolder = useMoveFolderMutation();
   const deleteFolder = useDeleteFolderMutation();
   const batchDelete = useBatchDeleteMutation();
+  const batchMove = useBatchMoveMutation();
 
   const [expansion, setExpansion] = useState(() => new Map<string, boolean>());
   /** 바로 이름 변경 입력창을 띄울 새 폴더의 경로 키. 입력창이 뜨면 비운다. */
@@ -119,6 +121,27 @@ export function NotesView() {
     const { target } = request;
     const targetId = folderIdAt(target);
     if (targetId === undefined) return;
+
+    if (request.kind === "selection") {
+      // 선택은 id 로 저장하므로 옮긴 뒤에도 그대로 유지된다.
+      const { noteIds, folderIds, folderPaths } = request.selection;
+      const moves = folderPaths.map((folderPath) => ({
+        from: folderPath,
+        to: movedFolderPath(folderPath, target),
+      }));
+      batchMove.mutate(
+        { noteIds, folderIds, targetFolderId: targetId },
+        {
+          onError: (error) => {
+            moves.forEach(({ from, to }) => rebaseExpansion(to, from));
+            showError("선택한 항목을 옮기지 못했어요")(error);
+          },
+        },
+      );
+      moves.forEach(({ from, to }) => rebaseExpansion(from, to));
+      expandPath(target);
+      return;
+    }
 
     if (request.kind === "note") {
       moveNote.mutate(

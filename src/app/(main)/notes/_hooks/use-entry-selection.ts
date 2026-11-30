@@ -1,7 +1,7 @@
 "use client";
 
 import type { NoteSummaryDto } from "@/shared/schemas/notes";
-import { type MouseEvent, useMemo, useState } from "react";
+import { type MouseEvent, useCallback, useMemo, useState } from "react";
 import {
   type EntryKey,
   rangeBetween,
@@ -66,9 +66,8 @@ export function useEntrySelection({
   );
   const usableActiveKey = activeKey && exists(activeKey) ? activeKey : null;
 
-  function clear() {
-    setState(EMPTY);
-  }
+  // Esc 처리를 document 에 붙일 때 매 렌더 다시 등록하지 않도록 고정한다.
+  const clear = useCallback(() => setState(EMPTY), []);
 
   /** 선택 키가 눌린 클릭이면 선택을 바꾸고 true 를 돌려준다. 아니면 선택을 비우고 false. */
   function handleItemClick(event: MouseEvent, key: EntryKey) {

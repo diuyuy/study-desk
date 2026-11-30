@@ -2,6 +2,7 @@
 
 import {
   DragDropProvider,
+  DragOverlay,
   PointerSensor,
   useDraggable,
   useDroppable,
@@ -26,6 +27,7 @@ import {
   type RefObject,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -44,6 +46,7 @@ import {
   type EntryKey,
   folderKey,
   noteKey,
+  type TopLevelSelection,
   topLevelSelection,
 } from "../_lib/entry-selection";
 import { hasChildFolder, isPathPrefix } from "../_lib/move-entry";
@@ -54,6 +57,7 @@ import {
   sortEntries,
 } from "../_lib/note-tree";
 import { DeleteDialog, type DeleteTarget } from "./delete-dialog";
+import { DragPreview } from "./drag-preview";
 import { EntryContextMenu } from "./entry-context-menu";
 import { ExplorerResizeHandle } from "./explorer-resize-handle";
 import { NoteSearchResults } from "./note-search-results";
@@ -88,6 +92,10 @@ type NoteTreeProps = {
   selectionCount: number;
   /** 다중 선택 전체의 삭제 확인 창을 띄운다. */
   onRequestSelectionDelete: (button: HTMLButtonElement | null) => void;
+  /** 2개 이상 선택했을 때, 선택된 항목을 끌면 대신 실을 선택 전체의 드래그 정보 */
+  selectionDrag: (DragData & { kind: "selection" }) | null;
+  /** 선택 전체를 끌고 있는 중. 원래 자리의 선택 항목을 흐리게 보여 준다. */
+  selectionDragging: boolean;
   /** 삭제 확인 창을 띄운다. button 은 취소했을 때 포커스를 되돌릴 항목 버튼이다. */
   onRequestDelete: (
     target: DeleteTarget,
@@ -97,7 +105,9 @@ type NoteTreeProps = {
 
 export type MoveRequest =
   | { kind: "note"; noteId: string; target: string[] }
-  | { kind: "folder"; folderPath: string[]; target: string[] };
+  | { kind: "folder"; folderPath: string[]; target: string[] }
+  /** 다중 선택(가장 위 항목만)을 한꺼번에 옮긴다. */
+  | { kind: "selection"; selection: TopLevelSelection; target: string[] };
 
 const NOTE_DRAG_TYPE = "note";
 const FOLDER_DRAG_TYPE = "folder";
@@ -175,6 +185,8 @@ function FolderItem({
     onEntryClick,
     selectionCount,
     onRequestSelectionDelete,
+    selectionDrag,
+    selectionDragging,
   } = treeProps;
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
     useContextMenu();
@@ -198,22 +210,31 @@ function FolderItem({
   const { ref, isDropTarget } = useDroppable<DropTargetData>({
     id: `folder:${key}`,
     // 폴더를 자기 자신이나 하위 폴더 위로 끌면 이 폴더는 대상에서 빠지고 바깥 폴더가 대상이 된다.
-    accept: (source) =>
-      source.type === NOTE_DRAG_TYPE ||
-      (source.type === FOLDER_DRAG_TYPE &&
-        !isPathPrefix(
-          (source.data as DragData & { kind: "folder" }).folderPath,
-          folderPath,
-        )),
+    // 여러 항목을 끌 때도 선택한 폴더 중 하나라도 이 폴더(또는 상위)면 대상에서 빠진다.
+    // 드래그 종류는 source.type 이 아니라 data.kind 로 판단한다.
+    // (useDraggable 은 type 을 처음 만들 때만 쓰고 바뀌어도 반영하지 않지만 data 는 매번 반영한다)
+    accept: (source) => {
+      if (!DRAG_TYPES.includes(String(source.type))) return false;
+      const data = source.data as DragData;
+      if (data.kind === "note") return true;
+      const draggedFolders =
+        data.kind === "folder" ? [data.folderPath] : data.selection.folderPaths;
+      return !draggedFolders.some((dragged) =>
+        isPathPrefix(dragged, folderPath),
+      );
+    },
     collisionPriority: folderCollisionPriority(folderPath.length),
     data: dropData,
   });
   const highlighted = useDropHighlight(isDropTarget, dropData);
 
+  // 선택된 폴더를 끌면 선택 전체를 함께 옮긴다.
+  const dragSelection = selected ? selectionDrag : null;
   const { ref: dragRef, isDragging } = useDraggable<DragData>({
     id: `folder-drag:${key}`,
+    // type 은 처음 값으로 고정되므로 바뀌지 않는 값만 쓰고, 선택 여부는 data 로 구분한다.
     type: FOLDER_DRAG_TYPE,
-    data: { kind: "folder", folderPath, parentPath: path },
+    data: dragSelection ?? { kind: "folder", folderPath, parentPath: path },
     // Enter/Space 로 폴더를 여닫을 수 있도록 포인터로만 드래그한다.
     sensors: [PointerSensor],
   });
@@ -276,7 +297,7 @@ function FolderItem({
             if (!onEntryClick(event, entryKey)) onToggle(key, !open);
           }}
           onContextMenu={openMenu}
-          className={`flex w-full items-center gap-2 rounded-control px-2 py-2 text-left text-small font-medium ${highlighted ? "bg-interactive-wash" : selected ? SELECTED : menuAt ? "bg-surface-sunken" : "hover:bg-surface-sunken"} ${isDragging ? "bg-surface opacity-80 shadow-lg" : ""}`}
+          className={`flex w-full items-center gap-2 rounded-control px-2 py-2 text-left text-small font-medium ${highlighted ? "bg-interactive-wash" : selected ? SELECTED : menuAt ? "bg-surface-sunken" : "hover:bg-surface-sunken"} ${isDragging || (selected && selectionDragging) ? "opacity-50" : ""}`}
         >
           <ChevronRight
             aria-hidden
@@ -336,14 +357,21 @@ function NoteItem({
   onEntryClick,
   selectionCount,
   onRequestSelectionDelete,
+  selectionDrag,
+  selectionDragging,
 }: NoteTreeProps & { noteId: string; path: string[] }) {
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
     useContextMenu();
   const [renaming, setRenaming] = useState(false);
+  const entryKey = noteKey(noteId);
+  const selected = isEntrySelected(entryKey);
+  // 선택된 노트를 끌면 선택 전체를 함께 옮긴다.
+  const dragSelection = selected ? selectionDrag : null;
   const { ref, isDragging } = useDraggable<DragData>({
     id: `note:${noteId}`,
+    // type 은 처음 값으로 고정되므로 바뀌지 않는 값만 쓰고, 선택 여부는 data 로 구분한다.
     type: NOTE_DRAG_TYPE,
-    data: { kind: "note", noteId, parentPath: path },
+    data: dragSelection ?? { kind: "note", noteId, parentPath: path },
     // 기본 KeyboardSensor 는 Enter/Space 로 드래그를 시작해 버튼의 선택 동작을 가로채므로 포인터로만 드래그한다.
     sensors: [PointerSensor],
   });
@@ -351,8 +379,6 @@ function NoteItem({
   const note = notes[noteId];
   if (!note) return null;
   const active = selectedId === note.id;
-  const entryKey = noteKey(note.id);
-  const selected = isEntrySelected(entryKey);
   const title = displayTitle(note);
   const icon = (
     <FileText aria-hidden className="size-4 shrink-0 text-foreground-muted" />
@@ -386,7 +412,7 @@ function NoteItem({
             onSelect({ noteId: note.id, path }, event.currentTarget);
           }}
           onContextMenu={openMenu}
-          className={`flex w-full items-center gap-2 rounded-control px-2 py-2.5 text-left text-small ${active ? "font-semibold" : ""} ${selected ? SELECTED : active ? "bg-interactive-wash" : menuAt ? "bg-surface-sunken" : "hover:bg-surface-sunken"} ${isDragging ? "bg-surface opacity-80 shadow-lg" : ""}`}
+          className={`flex w-full items-center gap-2 rounded-control px-2 py-2.5 text-left text-small ${active ? "font-semibold" : ""} ${selected ? SELECTED : active ? "bg-interactive-wash" : menuAt ? "bg-surface-sunken" : "hover:bg-surface-sunken"} ${isDragging || (selected && selectionDragging) ? "opacity-50" : ""}`}
         >
           {icon}
           <span className="truncate" title={title}>
@@ -423,11 +449,9 @@ function NoteItem({
 /** 탐색기 전체를 루트 폴더 드롭 대상으로 삼는다. 폴더 위가 아니면 루트로 옮겨진다. */
 function RootDropZone({
   tree,
-  onKeyDown,
   children,
 }: {
   tree: NoteEntry[];
-  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   children: ReactNode;
 }) {
   const dropData: DropTargetData = { path: [], children: tree };
@@ -443,7 +467,6 @@ function RootDropZone({
     <nav
       ref={ref}
       aria-label="노트 탐색기"
-      onKeyDown={onKeyDown}
       className={`h-full overflow-y-auto px-4 py-6 ${highlighted ? DROP_HIGHLIGHT : ""}`}
     >
       {children}
@@ -594,6 +617,8 @@ export function NoteExplorer({
   | "onEntryClick"
   | "selectionCount"
   | "onRequestSelectionDelete"
+  | "selectionDrag"
+  | "selectionDragging"
 > & {
   reading: boolean;
   tree: NoteEntry[];
@@ -625,19 +650,48 @@ export function NoteExplorer({
     expansion: treeProps.expansion,
     activeKey: treeProps.selectedId ? noteKey(treeProps.selectedId) : null,
   });
+  /** 지금 끌고 있는 항목. 드래그 중이 아니면 null */
+  const [activeDrag, setActiveDrag] = useState<DragData | null>(null);
+  const selectionDrag = useMemo<NoteTreeProps["selectionDrag"]>(
+    () =>
+      selection.selected.size > 1
+        ? {
+            kind: "selection",
+            selection: topLevelSelection(tree, selection.selected),
+            count: selection.selected.size,
+          }
+        : null,
+    [tree, selection.selected],
+  );
 
-  /** 다중 선택은 Esc 로 해제한다. (이름 변경·검색 입력창이 먼저 처리한 Esc 는 건너뛴다) */
-  function handleExplorerKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (
-      event.key !== "Escape" ||
-      event.defaultPrevented ||
-      selection.selected.size === 0
-    ) {
-      return;
+  /**
+   * 다중 선택은 Esc 로 해제한다.
+   * 항목을 옮기면 버튼이 다른 폴더 아래에 새로 그려지며 포커스가 <body> 로 빠지므로,
+   * 탐색기가 아니라 document 에서 받는다. 단 포커스가 탐색기 안이나 <body> 일 때만 처리해
+   * 편집기·메뉴·확인 창의 Esc 는 건드리지 않는다. (이름 변경·검색 입력창이 먼저 처리한 Esc 도 건너뛴다)
+   */
+  const hasSelection = selection.selected.size > 0;
+  const clearSelection = selection.clear;
+  useEffect(() => {
+    if (!hasSelection) return;
+    function handleKeyDown(event: globalThis.KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing
+      ) {
+        return;
+      }
+      const { target } = event;
+      const inExplorer =
+        target instanceof Node && !!containerRef.current?.contains(target);
+      if (target !== document.body && !inExplorer) return;
+      event.preventDefault();
+      clearSelection();
     }
-    event.preventDefault();
-    selection.clear();
-  }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [hasSelection, clearSelection]);
 
   function openSearch() {
     // 검색 결과 목록에서는 다중 선택을 지원하지 않으므로 선택을 비운다.
@@ -693,24 +747,27 @@ export function NoteExplorer({
       className={`relative h-full w-full shrink-0 md:block md:w-[min(var(--explorer-width,256px),max(224px,100%-360px))] ${reading ? "hidden" : "block"}`}
     >
       <DragDropProvider
+        onDragStart={(event) =>
+          setActiveDrag((event.operation.source?.data as DragData) ?? null)
+        }
         onDragEnd={(event) => {
+          setActiveDrag(null);
           const { source, target } = event.operation;
           if (event.canceled || !source || !target) return;
           const data = source.data as DragData;
           const dropTarget = target.data as DropTargetData;
           if (!canDrop(data, dropTarget)) return;
+          const { path } = dropTarget;
           onMove(
-            data.kind === "note"
-              ? { kind: "note", noteId: data.noteId, target: dropTarget.path }
-              : {
-                  kind: "folder",
-                  folderPath: data.folderPath,
-                  target: dropTarget.path,
-                },
+            data.kind === "selection"
+              ? { kind: "selection", selection: data.selection, target: path }
+              : data.kind === "note"
+                ? { kind: "note", noteId: data.noteId, target: path }
+                : { kind: "folder", folderPath: data.folderPath, target: path },
           );
         }}
       >
-        <RootDropZone tree={tree} onKeyDown={handleExplorerKeyDown}>
+        <RootDropZone tree={tree}>
           <h1 className="mb-3 flex items-center gap-2 px-2 font-display text-h3 font-semibold">
             <NotebookPen aria-hidden className="size-5 text-interactive" />
             노트
@@ -787,6 +844,8 @@ export function NoteExplorer({
               onEntryClick={selection.handleItemClick}
               selectionCount={selection.selected.size}
               onRequestSelectionDelete={requestSelectionDelete}
+              selectionDrag={selectionDrag}
+              selectionDragging={activeDrag?.kind === "selection"}
               {...treeProps}
             />
           ) : (
@@ -795,6 +854,15 @@ export function NoteExplorer({
             </p>
           )}
         </RootDropZone>
+        {/* 원래 자리로 돌아가는 기본 애니메이션은 카드와 항목 모양이 달라 어색하므로 끈다. */}
+        <DragOverlay dropAnimation={null}>
+          {(source) => (
+            <DragPreview
+              data={source.data as DragData}
+              notes={treeProps.notes}
+            />
+          )}
+        </DragOverlay>
       </DragDropProvider>
       <ExplorerResizeHandle width={width} handleProps={handleProps} />
       <DeleteDialog

@@ -47,6 +47,8 @@ export type TopLevelSelection = {
   folderIds: string[];
   /** folderIds 와 같은 순서의 폴더 이름 경로. 펼침 상태를 옮기거나 정리할 때 쓴다. */
   folderPaths: string[][];
+  /** noteIds 와 같은 순서로, 각 노트가 들어 있는 폴더 경로(루트면 빈 배열). 놓을 곳이 지금 위치와 같은지 볼 때 쓴다. */
+  noteParentPaths: string[][];
 };
 
 /**
@@ -57,11 +59,19 @@ export function topLevelSelection(
   items: NoteEntry[],
   selected: ReadonlySet<EntryKey>,
   path: string[] = [],
-  result: TopLevelSelection = { noteIds: [], folderIds: [], folderPaths: [] },
+  result: TopLevelSelection = {
+    noteIds: [],
+    folderIds: [],
+    folderPaths: [],
+    noteParentPaths: [],
+  },
 ): TopLevelSelection {
   for (const item of items) {
     if ("noteId" in item) {
-      if (selected.has(noteKey(item.noteId))) result.noteIds.push(item.noteId);
+      if (selected.has(noteKey(item.noteId))) {
+        result.noteIds.push(item.noteId);
+        result.noteParentPaths.push(path);
+      }
       continue;
     }
     const folderPath = [...path, item.folder];
