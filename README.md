@@ -1,36 +1,167 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Study Desk
 
-## Getting Started
+> 단어 암기, 노트 정리, 할 일 관리를 한 곳에서 할 수 있는 학습 노트 앱
 
-First, run the development server:
+<!-- TODO: 메인 화면 스크린샷 또는 GIF -->
+<!-- ![Study Desk](./docs/images/main.png) -->
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **개발 기간**: 2026.11.26 – 2026.11.30
+- **개발 인원**: 1인 (기획 · 디자인 · 프론트엔드 · 백엔드 · 배포)
+
+<br />
+
+## 프로젝트 소개
+
+공부하다 보면 단어장은 앱 A에, 정리 노트는 앱 B에, 할 일은 앱 C에 흩어지기 쉽습니다.
+Study Desk는 **학습에 필요한 세 가지 도구(단어장, 노트, 칸반 보드)와 복습 기능을 하나로 합친** 개인용 학습 앱입니다.
+데스크톱과 모바일 환경을 모두 지원합니다.
+
+<br />
+
+## 주요 기능
+
+### 1. 단어 학습
+
+- 단어(숙어), 발음, 뜻, 필기, 태그로 단어를 등록 · 수정 · 삭제
+- 키워드 검색, 태그 필터, 정렬, 페이지네이션
+- 플래시카드 복습: 앞면(단어 · 발음) / 뒷면(뜻 · 필기)을 뒤집으며 암기
+
+### 2. 노트
+
+- Tiptap 기반 리치 텍스트 에디터: Markdown 문법, 표, KaTeX 수식 입력 지원
+- Markdown 붙여넣기 변환, Markdown 파일로 내보내기
+- 목차(TOC) 자동 생성
+- 입력 내용 자동 저장 (디바운스 + 화면 이동 시 즉시 저장)
+- 깊이 제한 없는 폴더 트리: 드래그 앤 드롭으로 노트와 폴더 이동, 이름 변경, 삭제
+
+### 3. 복습
+
+- 마지막 복습일을 기준으로 오래 복습하지 않은 단어 · 노트 목록 조회
+- 복습할 항목을 **복습 바구니**에 담아 따로 모아 볼 수 있음
+- 복습을 마치면 마지막 복습일이 갱신됨
+
+### 4. 할 일 (칸반 보드)
+
+- `Todo` / `In Progress` / `Complete` 3단계 칸반 보드
+- **드래그 앤 드롭**으로 상태와 순서 변경
+- 완료된 항목 한 번에 정리
+
+### 5. 공통
+
+- 이메일 · 비밀번호 회원가입, Google 소셜 로그인
+- 라이트 / 다크 테마
+- 반응형 레이아웃 (데스크톱 사이드바 / 모바일 하단 탭 바)
+
+<br />
+
+## 기술 스택
+
+| 구분         | 기술                                          |
+| ------------ | --------------------------------------------- |
+| Framework    | Next.js 16 (App Router), React 19, TypeScript |
+| API Server   | Hono (Next.js Route Handler 위에서 동작)      |
+| Database     | PostgreSQL 18, Drizzle ORM (v1)               |
+| Auth         | Better Auth (이메일 · 비밀번호, Google OAuth) |
+| Validation   | Zod (클라이언트와 서버가 스키마 공유)         |
+| Server State | TanStack Query                                |
+| Client State | Zustand                                       |
+| Editor       | Tiptap, KaTeX                                 |
+| Drag & Drop  | dnd-kit, fractional-indexing                  |
+| Styling      | Tailwind CSS 4                                |
+| Logging      | pino (요청 ID 기반 구조화 로그)               |
+| Infra        | Railway, Docker Compose (로컬 DB)             |
+
+<br />
+
+## 아키텍처
+
+```
+┌─────────────────────────── Next.js ───────────────────────────┐
+│                                                                │
+│  App Router (React)                  /api/[...route]           │
+│  ┌──────────────────────┐           ┌──────────────────────┐   │
+│  │ Page / Component     │           │ Hono App             │   │
+│  │   ↓                  │   fetch   │  Middleware          │   │
+│  │ TanStack Query Hook  │ ────────▶ │  (Logger · DB · Auth │   │
+│  │   ↓                  │           │   · Session)         │   │
+│  │ API Client           │           │   ↓                  │   │
+│  └──────────────────────┘           │  Route → Guard       │   │
+│             ▲                       │   → Service          │   │
+│             │  shared/schemas (Zod) │   → Repository       │   │
+│             └───────────────────────┤                      │   │
+│                                     └──────────┬───────────┘   │
+└────────────────────────────────────────────────┼───────────────┘
+                                                 ▼
+                                    PostgreSQL (Drizzle ORM)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Hono를 Next.js Route Handler에 올려서** 프론트엔드와 백엔드를 하나의 앱으로 배포합니다.
+- 서버는 `Route → Guard → Service → Repository` 계층으로 나눠 책임을 분리했습니다.
+  - **Guard**: 요청한 리소스가 현재 사용자 소유인지 검증
+  - **Service**: 비즈니스 로직과 트랜잭션
+  - **Repository**: Drizzle 쿼리
+- 요청 · 응답 스키마를 `src/shared/schemas`에 Zod로 정의해 **클라이언트와 서버가 같은 타입과 검증 규칙을 사용**합니다.
+- 에러는 `CommonHttpException`과 전역 예외 핸들러로 일관된 응답 형식을 유지합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+<br />
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 로컬에서 실행하기
 
-## Learn More
+### 요구 사항
 
-To learn more about Next.js, take a look at the following resources:
+- Node.js 20 이상
+- pnpm
+- Docker (로컬 PostgreSQL용)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. 설치
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+git clone https://github.com/diuyuy/study-desk.git
+cd study-desk
+pnpm install
+```
 
-## Deploy on Vercel
+### 2. 환경 변수
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+루트에 `.env` 파일을 만들고 아래 값을 채웁니다.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+BETTER_AUTH_SECRET=         # 임의의 긴 문자열
+BETTER_AUTH_URL=            # 예: http://localhost:3000
+
+POSTGRES_USER=
+POSTGRES_PASSWORD=
+POSTGRES_DB=
+DATABASE_URL=               # 예: postgresql://USER:PASSWORD@localhost:5435/DB
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+```
+
+### 3. 데이터베이스 실행 및 마이그레이션
+
+```bash
+docker compose up -d
+pnpm db:mig
+```
+
+### 4. 개발 서버 실행
+
+```bash
+pnpm dev
+```
+
+[http://localhost:3000](http://localhost:3000)에서 확인할 수 있습니다.
+
+### 스크립트
+
+| 명령어                      | 설명                           |
+| --------------------------- | ------------------------------ |
+| `pnpm dev`                  | 개발 서버 실행                 |
+| `pnpm build` / `pnpm start` | 프로덕션 빌드 / 실행           |
+| `pnpm lint`                 | ESLint 검사                    |
+| `pnpm type`                 | 타입 검사                      |
+| `pnpm db:gen`               | Drizzle 마이그레이션 파일 생성 |
+| `pnpm db:mig`               | 마이그레이션 적용              |
+| `pnpm db:studio`            | Drizzle Studio 실행            |
