@@ -15,7 +15,7 @@ import {
 
 /**
  * 탐색기를 넓혀도 본문 영역에 최소한 이만큼은 남긴다.
- * 창 크기가 바뀔 때는 note-explorer.tsx 의 CSS(min(...)) 가 같은 값으로 제한하므로 함께 바꿔야 한다.
+ * 창 크기가 바뀔 때는 note-explorer/index.tsx 의 CSS(min(...)) 가 같은 값으로 제한하므로 함께 바꿔야 한다.
  */
 const DETAIL_MIN_WIDTH = 360;
 

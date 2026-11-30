@@ -7,7 +7,7 @@ import { useContextMenu } from "../../_hooks/use-context-menu";
 import { type NoteSearchResult, searchNotes } from "../_lib/note-search";
 import type { DeleteTarget } from "./delete-dialog";
 import { EntryContextMenu } from "./entry-context-menu";
-import type { NoteSelection } from "./note-explorer";
+import type { NoteSelection } from "./note-explorer/types";
 import { RenameInput } from "./rename-input";
 
 type ResultActions = {

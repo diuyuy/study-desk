@@ -15,7 +15,7 @@ import {
   type DropBlockReason,
   type DropTargetData,
   dropBlockReason,
-} from "../_hooks/use-drop-highlight";
+} from "../_lib/drag-drop";
 import { displayTitle } from "../_lib/note-tree";
 
 const BLOCK_MESSAGES: Record<DropBlockReason | "outside", string> = {
