@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/notes",
     scope: "/",
     display: "standalone",
-    background_color: "#f3f5f8",
-    theme_color: "#f3f5f8",
+    background_color: "#141a2e",
+    theme_color: "#141a2e",
     icons: [
       { src: "/pwa-icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/pwa-icon-512.png", sizes: "512x512", type: "image/png" },

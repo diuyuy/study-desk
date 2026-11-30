@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Hahmlet, IBM_Plex_Sans_KR, JetBrains_Mono } from "next/font/google";
 import { QueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui";
@@ -36,6 +36,14 @@ export const metadata: Metadata = {
     icon: { url: "/favicon.png", sizes: "48x48", type: "image/png" },
     apple: { url: "/pwa-icon-192.png", sizes: "192x192", type: "image/png" },
   },
+};
+
+/** 상태바/타이틀바 색: OS 테마에 맞춰 globals.css 의 --background 와 맞춘다 */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f5f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#141a2e" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
