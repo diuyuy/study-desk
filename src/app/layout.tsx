@@ -32,6 +32,10 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Study Desk",
   description: "단어 복습, 노트, 할 일을 한 책상에서",
+  icons: {
+    icon: { url: "/favicon.png", sizes: "48x48", type: "image/png" },
+    apple: { url: "/pwa-icon-192.png", sizes: "192x192", type: "image/png" },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
