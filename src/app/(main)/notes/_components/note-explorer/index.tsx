@@ -18,8 +18,9 @@ import { ExplorerLoadState } from "./explorer-load-state";
 import { ExplorerSearchInput } from "./explorer-search-input";
 import { ExplorerActionButton, SelectionBar } from "./explorer-toolbar";
 import { NoteList } from "./note-list";
+import { NoteTreeContext } from "./note-tree-context";
 import { RootDropZone } from "./root-drop-zone";
-import type { ExplorerOwnedTreeProps, NoteTreeProps } from "./types";
+import type { NoteTreeBaseProps, NoteTreeExplorerState } from "./types";
 
 export type { MoveRequest } from "../../_lib/drag-drop";
 export type { DeleteTarget } from "../delete-dialog";
@@ -34,7 +35,7 @@ export function NoteExplorer({
   onMove,
   onDelete,
   ...treeProps
-}: Omit<NoteTreeProps, ExplorerOwnedTreeProps> & {
+}: NoteTreeBaseProps & {
   reading: boolean;
   tree: NoteEntry[];
   /** 검색 결과에 노트의 폴더 경로를 보여 줄 때 쓴다. */
@@ -63,7 +64,7 @@ export function NoteExplorer({
     selection.clear,
   );
 
-  const selectionDrag = useMemo<NoteTreeProps["selectionDrag"]>(
+  const selectionDrag = useMemo<NoteTreeExplorerState["selectionDrag"]>(
     () =>
       selection.selected.size > 1
         ? {
@@ -156,18 +157,20 @@ export function NoteExplorer({
                   onRequestDelete={deletion.request}
                 />
               ) : tree.length ? (
-                <NoteList
-                  items={tree}
-                  path={[]}
-                  onRequestDelete={deletion.request}
-                  isEntrySelected={selection.isSelected}
-                  onEntryClick={selection.handleItemClick}
-                  selectionCount={selection.selected.size}
-                  onRequestSelectionDelete={requestSelectionDelete}
-                  selectionDrag={selectionDrag}
-                  selectionDragging={activeDrag?.kind === "selection"}
-                  {...treeProps}
-                />
+                <NoteTreeContext
+                  value={{
+                    ...treeProps,
+                    onRequestDelete: deletion.request,
+                    isEntrySelected: selection.isSelected,
+                    onEntryClick: selection.handleItemClick,
+                    selectionCount: selection.selected.size,
+                    onRequestSelectionDelete: requestSelectionDelete,
+                    selectionDrag,
+                    selectionDragging: activeDrag?.kind === "selection",
+                  }}
+                >
+                  <NoteList items={tree} path={[]} />
+                </NoteTreeContext>
               ) : (
                 <p className="px-2 py-2 text-small text-foreground-muted">
                   아직 노트가 없어요.

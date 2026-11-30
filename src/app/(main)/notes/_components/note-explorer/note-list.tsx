@@ -29,33 +29,30 @@ import {
   SelectedLabel,
 } from "./constants";
 import { NoteItem } from "./note-item";
-import type { NoteTreeProps } from "./types";
+import { useNoteTree } from "./note-tree-context";
 
 // FolderItem 과 NoteList 는 서로를 재귀로 그리므로 순환 import 를 피하려고 한 파일에 둔다.
 
 export function NoteList({
   items,
   path,
-  ...treeProps
-}: NoteTreeProps & { items: NoteEntry[]; path: string[] }) {
+}: {
+  items: NoteEntry[];
+  path: string[];
+}) {
+  const { notes } = useNoteTree();
   return (
     <ul className="space-y-1">
-      {sortEntries(items, treeProps.notes).map((item) =>
+      {sortEntries(items, notes).map((item) =>
         "folder" in item ? (
           <FolderItem
             key={JSON.stringify([...path, item.folder])}
             item={item}
             path={path}
             siblings={items}
-            {...treeProps}
           />
         ) : (
-          <NoteItem
-            key={item.noteId}
-            noteId={item.noteId}
-            path={path}
-            {...treeProps}
-          />
+          <NoteItem key={item.noteId} noteId={item.noteId} path={path} />
         ),
       )}
     </ul>
@@ -66,8 +63,7 @@ function FolderItem({
   item,
   path,
   siblings,
-  ...treeProps
-}: NoteTreeProps & {
+}: {
   item: FolderEntry;
   path: string[];
   siblings: NoteEntry[];
@@ -87,7 +83,7 @@ function FolderItem({
     onRequestSelectionDelete,
     selectionDrag,
     selectionDragging,
-  } = treeProps;
+  } = useNoteTree();
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
     useContextMenu();
   const folderPath = [...path, item.folder];
@@ -223,7 +219,7 @@ function FolderItem({
       {open && (
         <div className="ms-2 border-s border-border ps-1">
           {item.children.length ? (
-            <NoteList items={item.children} path={folderPath} {...treeProps} />
+            <NoteList items={item.children} path={folderPath} />
           ) : (
             <p className="px-2 py-2 text-caption text-foreground-muted">
               빈 폴더

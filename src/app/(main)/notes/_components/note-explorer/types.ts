@@ -6,7 +6,8 @@ import type { DeleteTarget } from "../delete-dialog";
 
 export type NoteSelection = { noteId: string; path: string[] };
 
-export type NoteTreeProps = {
+/** NoteExplorer 바깥(notes-view)에서 받아 트리에 그대로 전하는 데이터와 동작 */
+export type NoteTreeBaseProps = {
   expansion: ReadonlyMap<string, boolean>;
   onToggle: (key: string, open: boolean) => void;
   notes: Readonly<Record<string, NoteSummaryDto>>;
@@ -23,6 +24,10 @@ export type NoteTreeProps = {
   onRenameNote: (noteId: string, title: string) => void;
   /** 노트를 복습 바구니에 담거나 뺀다. */
   onToggleBasket: (noteId: string, inBasket: boolean) => void;
+};
+
+/** NoteExplorer 가 직접 만들어 트리에 전하는 다중 선택·삭제 상태 */
+export type NoteTreeExplorerState = {
   /** 다중 선택에 들어 있는 항목인지 */
   isEntrySelected: (key: EntryKey) => boolean;
   /** 항목 클릭을 다중 선택에 먼저 넘긴다. ⌘/Ctrl·Shift 클릭이라 선택으로 처리했으면 true. */
@@ -42,12 +47,5 @@ export type NoteTreeProps = {
   ) => void;
 };
 
-/** NoteExplorer 가 직접 만들어 트리에 넘기는 props. 바깥에서는 받지 않는다. */
-export type ExplorerOwnedTreeProps =
-  | "onRequestDelete"
-  | "isEntrySelected"
-  | "onEntryClick"
-  | "selectionCount"
-  | "onRequestSelectionDelete"
-  | "selectionDrag"
-  | "selectionDragging";
+/** 트리의 모든 항목이 NoteTreeContext 로 받는 값 */
+export type NoteTreeContextValue = NoteTreeBaseProps & NoteTreeExplorerState;

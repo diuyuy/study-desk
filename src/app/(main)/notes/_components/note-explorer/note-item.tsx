@@ -10,24 +10,23 @@ import { displayTitle } from "../../_lib/note-tree";
 import { EntryContextMenu } from "../entry-context-menu";
 import { RenameInput } from "../rename-input";
 import { NOTE_DRAG_TYPE, SELECTED, SelectedLabel } from "./constants";
-import type { NoteTreeProps } from "./types";
+import { useNoteTree } from "./note-tree-context";
 
-export function NoteItem({
-  noteId,
-  path,
-  notes,
-  selectedId,
-  onSelect,
-  onRenameNote,
-  onToggleBasket,
-  onRequestDelete,
-  isEntrySelected,
-  onEntryClick,
-  selectionCount,
-  onRequestSelectionDelete,
-  selectionDrag,
-  selectionDragging,
-}: NoteTreeProps & { noteId: string; path: string[] }) {
+export function NoteItem({ noteId, path }: { noteId: string; path: string[] }) {
+  const {
+    notes,
+    selectedId,
+    onSelect,
+    onRenameNote,
+    onToggleBasket,
+    onRequestDelete,
+    isEntrySelected,
+    onEntryClick,
+    selectionCount,
+    onRequestSelectionDelete,
+    selectionDrag,
+    selectionDragging,
+  } = useNoteTree();
   const { buttonRef, menuAt, openMenu, handleOpenChange, focusButton } =
     useContextMenu();
   const [renaming, setRenaming] = useState(false);
