@@ -1,4 +1,7 @@
-import type { GetNoteTreeResponseDto, NoteSummaryDto } from "@/shared/schemas/notes";
+import type {
+  GetNoteTreeResponseDto,
+  NoteSummaryDto,
+} from "@/shared/schemas/notes";
 
 /** 폴더는 이름 경로로 구분한다. (서버가 같은 위치의 폴더 이름 중복을 막는다) */
 export type FolderEntry = { folder: string; id: string; children: NoteEntry[] };
@@ -16,7 +19,7 @@ export type NoteTree = {
 };
 
 /** 한글·영문을 사전 순으로, 숫자는 크기 순으로(노트 2 < 노트 10) 비교한다. */
-const titleCollator = new Intl.Collator("ko", {
+export const titleCollator = new Intl.Collator("ko", {
   numeric: true,
   sensitivity: "base",
 });

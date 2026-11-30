@@ -14,8 +14,19 @@ import {
   FolderPlus,
   type LucideIcon,
   NotebookPen,
+  Search,
+  X,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Button, Skeleton, Tooltip } from "@/components/ui";
 import type { NoteSummaryDto } from "@/shared/schemas/notes";
 import { useContextMenu } from "../../_hooks/use-context-menu";
@@ -36,6 +47,7 @@ import {
 import { DeleteDialog, type DeleteTarget } from "./delete-dialog";
 import { EntryContextMenu } from "./entry-context-menu";
 import { ExplorerResizeHandle } from "./explorer-resize-handle";
+import { NoteSearchResults } from "./note-search-results";
 import { RenameInput } from "./rename-input";
 
 export type { DeleteTarget } from "./delete-dialog";
@@ -381,21 +393,31 @@ function RootDropZone({
 }
 
 function ExplorerActionButton({
+  ref,
   icon: Icon,
   label,
   onClick,
+  expanded,
+  controls,
 }: {
+  ref?: Ref<HTMLButtonElement>;
   icon: LucideIcon;
   label: string;
   onClick: () => void;
+  /** 있으면 여닫는 버튼으로 보고 열린 상태를 표시한다. */
+  expanded?: boolean;
+  controls?: string;
 }) {
   return (
     <Tooltip content={label} side="bottom">
       <button
+        ref={ref}
         type="button"
         aria-label={label}
+        aria-expanded={expanded}
+        aria-controls={expanded ? controls : undefined}
         onClick={onClick}
-        className="grid size-8 shrink-0 place-items-center rounded-control text-foreground-muted transition-colors hover:bg-surface-sunken hover:text-foreground"
+        className={`grid size-8 shrink-0 place-items-center rounded-control transition-colors hover:bg-surface-sunken hover:text-foreground ${expanded ? "bg-surface-sunken text-foreground" : "text-foreground-muted"}`}
       >
         <Icon aria-hidden className="size-4" />
       </button>
@@ -403,9 +425,61 @@ function ExplorerActionButton({
   );
 }
 
+/** 탐색기 상단의 제목 검색창. Esc 나 우측 ✕ 버튼으로 닫는다. */
+function ExplorerSearchInput({
+  id,
+  inputRef,
+  query,
+  onQueryChange,
+  onClose,
+}: {
+  id: string;
+  inputRef: RefObject<HTMLInputElement | null>;
+  query: string;
+  onQueryChange: (query: string) => void;
+  onClose: () => void;
+}) {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+    }
+  }
+
+  return (
+    <div id={id} className="relative mb-3 px-1">
+      <Search
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-foreground-muted"
+      />
+      <input
+        ref={inputRef}
+        type="search"
+        value={query}
+        aria-label="노트 제목 검색"
+        placeholder="제목 검색"
+        onChange={(event) => onQueryChange(event.target.value)}
+        onKeyDown={handleKeyDown}
+        className="h-9 w-full rounded-control border border-border-strong bg-surface ps-8 pe-8 text-small text-foreground placeholder:text-foreground-subtle hover:border-foreground-subtle focus-visible:border-interactive focus-visible:ring-3 focus-visible:ring-interactive-wash focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+      />
+      {/* 모바일처럼 Esc 키가 없는 환경에서도 검색창을 닫을 수 있게 항상 보여 준다. */}
+      <button
+        type="button"
+        aria-label="검색 닫기"
+        onClick={onClose}
+        className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-control text-foreground-muted hover:bg-surface-sunken hover:text-foreground"
+      >
+        <X aria-hidden className="size-4" />
+      </button>
+    </div>
+  );
+}
+
 export function NoteExplorer({
   reading,
   tree,
+  folderPathById,
   status,
   onRetry,
   onMove,
@@ -414,6 +488,8 @@ export function NoteExplorer({
 }: Omit<NoteTreeProps, "onRequestDelete"> & {
   reading: boolean;
   tree: NoteEntry[];
+  /** 검색 결과에 노트의 폴더 경로를 보여 줄 때 쓴다. */
+  folderPathById: ReadonlyMap<string, string[]>;
   /** 트리를 불러오는 중이거나 실패했으면 목록 대신 안내를 보여 준다. */
   status: "pending" | "error" | "success";
   onRetry: () => void;
@@ -427,6 +503,33 @@ export function NoteExplorer({
     target: DeleteTarget;
     button: HTMLButtonElement | null;
   } | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchId = useId();
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searching = searchOpen && query.trim() !== "";
+
+  function openSearch() {
+    setSearchOpen(true);
+    requestAnimationFrame(() => searchInputRef.current?.focus());
+  }
+
+  /** 검색창을 닫으면 검색어도 비우고 트리로 돌아간다. */
+  function closeSearch({ restoreFocus = false } = {}) {
+    setSearchOpen(false);
+    setQuery("");
+    if (restoreFocus) {
+      requestAnimationFrame(() => searchButtonRef.current?.focus());
+    }
+  }
+
+  function requestDelete(
+    target: DeleteTarget,
+    button: HTMLButtonElement | null,
+  ) {
+    setDeleteTarget({ target, button });
+  }
 
   function cancelDelete() {
     const button = deleteTarget?.button;
@@ -483,7 +586,24 @@ export function NoteExplorer({
               label="폴더 추가"
               onClick={() => treeProps.onCreateFolder([])}
             />
+            <ExplorerActionButton
+              ref={searchButtonRef}
+              icon={Search}
+              label={searchOpen ? "검색 닫기" : "노트 검색"}
+              expanded={searchOpen}
+              controls={searchId}
+              onClick={() => (searchOpen ? closeSearch() : openSearch())}
+            />
           </div>
+          {searchOpen && (
+            <ExplorerSearchInput
+              id={searchId}
+              inputRef={searchInputRef}
+              query={query}
+              onQueryChange={setQuery}
+              onClose={() => closeSearch({ restoreFocus: true })}
+            />
+          )}
           {status === "pending" ? (
             <div aria-hidden className="space-y-2 px-2">
               <Skeleton className="h-8 w-full" />
@@ -499,13 +619,22 @@ export function NoteExplorer({
                 다시 시도
               </Button>
             </div>
+          ) : searching ? (
+            <NoteSearchResults
+              query={query}
+              notes={treeProps.notes}
+              folderPathById={folderPathById}
+              selectedId={treeProps.selectedId}
+              onSelect={treeProps.onSelect}
+              onRenameNote={treeProps.onRenameNote}
+              onToggleBasket={treeProps.onToggleBasket}
+              onRequestDelete={requestDelete}
+            />
           ) : tree.length ? (
             <NoteList
               items={tree}
               path={[]}
-              onRequestDelete={(target, button) =>
-                setDeleteTarget({ target, button })
-              }
+              onRequestDelete={requestDelete}
               {...treeProps}
             />
           ) : (

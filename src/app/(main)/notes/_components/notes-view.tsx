@@ -383,6 +383,7 @@ export function NotesView() {
       <NoteExplorer
         reading={reading}
         tree={tree.entries}
+        folderPathById={tree.folderPathById}
         status={treeQuery.status}
         onRetry={() => void treeQuery.refetch()}
         onMove={handleMove}
