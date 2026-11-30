@@ -11,7 +11,7 @@ import type {
 import type { DBType } from "@/types/db-type";
 import * as folderRepository from "../repositories/folder.repository";
 
-function mapFolder({
+export function mapFolder({
   id,
   parentFolderId,
   name,

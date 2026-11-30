@@ -1,7 +1,7 @@
 import { folders, notes } from "@/db/schemas/schemas";
 import type { CreateFolderRequestDto } from "@/shared/schemas/folders";
 import type { DBType } from "@/types/db-type";
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 
 type Transaction = Parameters<Parameters<DBType["transaction"]>[0]>[0];
 
@@ -143,4 +143,38 @@ export async function deleteFolder(
     .returning({ id: folders.id });
 
   return folder ?? null;
+}
+
+/** 사용자의 폴더 전체. 여러 항목을 옮기거나 지울 때 조상 관계·이름 충돌을 한 번에 판단하는 데 쓴다. */
+export async function selectFolders(db: Transaction, userId: string) {
+  return db.select().from(folders).where(eq(folders.userId, userId));
+}
+
+export async function updateFoldersParent(
+  db: Transaction,
+  userId: string,
+  ids: string[],
+  parentFolderId: string | null,
+) {
+  if (!ids.length) return [];
+
+  return db
+    .update(folders)
+    .set({ parentFolderId })
+    .where(and(eq(folders.userId, userId), inArray(folders.id, ids)))
+    .returning();
+}
+
+/** 하위 폴더·노트는 FK 의 on delete cascade 로 함께 지워진다. */
+export async function deleteFolders(
+  db: Transaction,
+  userId: string,
+  ids: string[],
+) {
+  if (!ids.length) return [];
+
+  return db
+    .delete(folders)
+    .where(and(eq(folders.userId, userId), inArray(folders.id, ids)))
+    .returning({ id: folders.id });
 }

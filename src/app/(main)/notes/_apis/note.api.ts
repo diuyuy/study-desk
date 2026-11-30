@@ -1,5 +1,9 @@
 import { request } from "@/lib/api-request";
 import type {
+  BatchDeleteEntriesRequestDto,
+  BatchDeleteEntriesResponseDto,
+  BatchMoveEntriesRequestDto,
+  BatchMoveEntriesResponseDto,
   CreateNoteRequestSchema,
   CreateNoteResponseDto,
   DeleteNoteResponseDto,
@@ -53,4 +57,16 @@ export const moveNote = (id: string, dto: MoveNoteRequestDto) =>
 export const deleteNote = (id: string) =>
   request<DeleteNoteResponseDto>(`${NOTES_API_URL}/${id}`, {
     method: "DELETE",
+  });
+
+export const batchMoveEntries = (dto: BatchMoveEntriesRequestDto) =>
+  request<BatchMoveEntriesResponseDto>(`${NOTES_API_URL}/batch/move`, {
+    method: "POST",
+    body: JSON.stringify(dto),
+  });
+
+export const batchDeleteEntries = (dto: BatchDeleteEntriesRequestDto) =>
+  request<BatchDeleteEntriesResponseDto>(`${NOTES_API_URL}/batch/delete`, {
+    method: "POST",
+    body: JSON.stringify(dto),
   });
