@@ -11,6 +11,7 @@ import {
 import dynamic from "next/dynamic";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -52,6 +53,17 @@ const statusText: Record<SaveStatus, string> = {
   saved: "저장됨",
   error: "저장하지 못했어요",
 };
+
+/** 글자를 입력하거나 메뉴·목록을 키보드로 조작하는 중인지 */
+function isTypingTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  return (
+    target.closest(
+      'input, textarea, select, [role="menu"], [role="listbox"], [role="combobox"]',
+    ) !== null
+  );
+}
 
 function EditorSkeleton() {
   return (
@@ -137,6 +149,28 @@ export function NoteDetail({
     setEditing(!editing);
   }
 
+  // 읽기 모드에서 E 를 누르면 편집 모드로 들어간다.
+  const sectionRef = useRef<HTMLElement>(null);
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (editing || !editor) return;
+    // 한글 입력 상태에서도 동작하도록 key 대신 물리 키(code)로 본다.
+    if (event.code !== "KeyE" || event.repeat || event.isComposing) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (isTypingTarget(event.target)) return;
+    // 모달이 열려 있으면 그쪽 조작으로 본다.
+    if (document.querySelector("dialog[open]")) return;
+    // 모바일에서 노트 목록을 보고 있어 상세가 숨겨진 경우.
+    if (!sectionRef.current?.getClientRects().length) return;
+
+    event.preventDefault();
+    toggleEditing();
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
+
   async function copyBody() {
     if (!editor) return;
     try {
@@ -151,6 +185,7 @@ export function NoteDetail({
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="note-title"
       className={`h-full min-w-0 flex-1 overflow-y-auto bg-surface md:block ${reading ? "block" : "hidden"}`}
     >
@@ -207,6 +242,8 @@ export function NoteDetail({
               size="sm"
               disabled={!editor}
               onClick={toggleEditing}
+              title={editing ? undefined : "편집 (E)"}
+              aria-keyshortcuts={editing ? undefined : "E"}
             >
               {editing ? (
                 <Check aria-hidden className="size-4" />
