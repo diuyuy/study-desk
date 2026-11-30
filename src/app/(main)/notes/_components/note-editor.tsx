@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { createNoteExtensions } from "../_lib/editor-extensions";
 import {
+  CodeBlockBubbleMenu,
   EditorBubbleMenu,
   EditorToolbar,
   TableBubbleMenu,
@@ -130,6 +131,7 @@ export function NoteEditor({
           <EditorToolbar editor={editor} onRequestMath={requestMath} />
           <EditorBubbleMenu editor={editor} onRequestMath={requestMath} />
           <TableBubbleMenu editor={editor} />
+          <CodeBlockBubbleMenu editor={editor} />
         </>
       )}
       <EditorContent editor={editor} className="min-h-64 py-7" />

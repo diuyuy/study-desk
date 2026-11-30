@@ -1,6 +1,15 @@
 "use client";
 
-import { Tooltip, type TooltipSide } from "@/components/ui";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+  Tooltip,
+  type TooltipSide,
+} from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { TextSelection } from "@tiptap/pm/state";
 import { useEditorState, type Editor } from "@tiptap/react";
@@ -34,6 +43,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { createContext, use } from "react";
+import { CODE_LANGUAGES, PLAIN_TEXT } from "../_lib/code-languages";
 
 export type MathKind = "inline" | "block";
 
@@ -436,9 +446,100 @@ export function TableBubbleMenu({ editor }: { editor: Editor }) {
   );
 }
 
+/** 코드 블록 테두리에서 언어 메뉴까지의 간격(px) */
+const CODE_MENU_INSET = 8;
+
+/** 커서가 코드 블록 안에 있을 때 코드 블록 안쪽 오른쪽 위에 뜨는 언어 선택 메뉴 */
+export function CodeBlockBubbleMenu({ editor }: { editor: Editor }) {
+  const language = useEditorState({
+    editor,
+    selector: ({ editor }) =>
+      (editor.getAttributes("codeBlock").language as string | null) ?? null,
+  });
+  // 마크다운에서 들어온 별칭(ts, py 등)처럼 목록에 없는 값도 그대로 보여준다.
+  const unlisted =
+    language && !CODE_LANGUAGES.some((item) => item.value === language)
+      ? language
+      : null;
+
+  function changeLanguage(value: string) {
+    editor
+      .chain()
+      .focus()
+      .updateAttributes("codeBlock", {
+        language: value === PLAIN_TEXT ? null : value,
+      })
+      .run();
+  }
+
+  return (
+    <BubbleMenu
+      editor={editor}
+      pluginKey="codeBlockBubbleMenu"
+      // 텍스트를 드래그하는 동안은 서식 메뉴에 자리를 내준다.
+      shouldShow={({ editor, state }) =>
+        editor.isEditable &&
+        editor.isActive("codeBlock") &&
+        !(state.selection instanceof TextSelection && !state.selection.empty)
+      }
+      getReferencedVirtualElement={() => {
+        const pre = findSelectedElement(editor, "pre");
+        return pre
+          ? { getBoundingClientRect: () => pre.getBoundingClientRect() }
+          : null;
+      }}
+      // top-end 에서 메뉴 높이만큼 아래로 당겨 코드 블록 안쪽 오른쪽 위에 겹쳐 띄운다.
+      // -end 정렬에서 alignmentAxis 의 양수는 안쪽(왼쪽)으로 민다.
+      options={{
+        placement: "top-end",
+        offset: ({ rects }) => ({
+          mainAxis: -rects.floating.height - CODE_MENU_INSET,
+          alignmentAxis: CODE_MENU_INSET,
+        }),
+      }}
+      className={cn(BUBBLE_MENU_CLASS, "shadow-sheet")}
+    >
+      <Select value={language ?? PLAIN_TEXT} onValueChange={changeLanguage}>
+        <SelectTrigger
+          aria-label="코드 언어"
+          className="h-7 w-40 border-transparent text-small hover:border-border"
+          // 버블 메뉴는 에디터가 포커스를 잃으면 닫힌다. relatedTarget 이 메뉴 안이면
+          // 유지되므로, 클릭으로 포커스를 주지 않는 Safari 에서도 트리거에 직접 포커스한다.
+          onMouseDown={(event) => {
+            event.preventDefault();
+            event.currentTarget.focus();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") editor.commands.focus();
+          }}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent className="max-h-72 w-40">
+          <SelectItem value={PLAIN_TEXT}>일반 텍스트</SelectItem>
+          {unlisted && <SelectItem value={unlisted}>{unlisted}</SelectItem>}
+          <SelectSeparator />
+          {CODE_LANGUAGES.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </BubbleMenu>
+  );
+}
+
 function findSelectedTable(editor: Editor): HTMLElement | null {
+  // resizable 표는 .tableWrapper 로 감싸져 있어서 보이는 너비 기준으로 위치를 잡는다.
+  return findSelectedElement(editor, ".tableWrapper, table");
+}
+
+function findSelectedElement(
+  editor: Editor,
+  selector: string,
+): HTMLElement | null {
   const { node } = editor.view.domAtPos(editor.state.selection.from);
   const element = node instanceof HTMLElement ? node : node.parentElement;
-  // resizable 표는 .tableWrapper 로 감싸져 있어서 보이는 너비 기준으로 위치를 잡는다.
-  return element?.closest<HTMLElement>(".tableWrapper, table") ?? null;
+  return element?.closest<HTMLElement>(selector) ?? null;
 }
