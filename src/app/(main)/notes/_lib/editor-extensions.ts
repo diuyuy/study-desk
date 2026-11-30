@@ -1,10 +1,15 @@
 import { Extension } from "@tiptap/react";
+import { CodeBlockLowlight } from "@tiptap/extension-code-block-lowlight";
 import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
 import { TableKit } from "@tiptap/extension-table";
 import { Markdown } from "@tiptap/markdown";
 import { Plugin } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
+import { common, createLowlight } from "lowlight";
 import { MarkdownPaste } from "./markdown-paste";
+
+// 자주 쓰는 언어(~35개)만 등록한다. 색은 globals.css 의 --code-* 토큰이 정한다.
+const lowlight = createLowlight(common);
 
 export type MathClickHandler = (
   kind: "inline" | "block",
@@ -33,7 +38,10 @@ export function createNoteExtensions({
     StarterKit.configure({
       heading: { levels: [2, 3, 4] },
       link: { openOnClick: false, autolink: true },
+      // 문법 하이라이트가 되는 CodeBlockLowlight 로 대체한다(노드 이름은 같은 codeBlock).
+      codeBlock: false,
     }),
+    CodeBlockLowlight.configure({ lowlight }),
     // 표: 열 너비 드래그 조절(편집 모드에서만 동작)과 셀 병합을 지원한다.
     TableKit.configure({
       table: { resizable: true, cellMinWidth: 64 },

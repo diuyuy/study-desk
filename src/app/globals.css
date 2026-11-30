@@ -94,6 +94,16 @@
   --status-done: var(--leaf);
   --status-done-wash: var(--leaf-wash);
 
+  /* 코드 블록 문법 하이라이트 (lowlight 의 .hljs-* 클래스) */
+  --code-comment: #7a8197;
+  --code-keyword: #8a3ffc;
+  --code-string: #2f7d4f;
+  --code-number: #b35a00;
+  --code-function: #2d4fd6;
+  --code-type: #a1306b;
+  --code-variable: #b8322a;
+  --code-meta: #5b6478;
+
   /* ---- Elevation: 종이가 책상 위에 놓인 그림자 (잉크 색조) ------------- */
   --shadow-sheet: 0 1px 0 rgb(28 35 64 / 0.06), 0 1px 3px rgb(28 35 64 / 0.06);
   --shadow-lifted:
@@ -174,6 +184,14 @@
     --status-progress-wash: #3b3618;
     --status-done: #5cc28f;
     --status-done-wash: #183a30;
+    --code-comment: #7d869f;
+    --code-keyword: #c4a7ff;
+    --code-string: #8fd6a8;
+    --code-number: #ffb86b;
+    --code-function: #8fa2ff;
+    --code-type: #ff9ac6;
+    --code-variable: #ff8a80;
+    --code-meta: #a6adc2;
     --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.2);
     --shadow-lifted: 0 8px 20px -6px rgb(0 0 0 / 0.45);
     --shadow-floating: 0 24px 56px -12px rgb(0 0 0 / 0.6);
@@ -214,6 +232,14 @@
   --status-progress-wash: #3b3618;
   --status-done: #5cc28f;
   --status-done-wash: #183a30;
+  --code-comment: #7d869f;
+  --code-keyword: #c4a7ff;
+  --code-string: #8fd6a8;
+  --code-number: #ffb86b;
+  --code-function: #8fa2ff;
+  --code-type: #ff9ac6;
+  --code-variable: #ff8a80;
+  --code-meta: #a6adc2;
   --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.2);
   --shadow-lifted: 0 8px 20px -6px rgb(0 0 0 / 0.45);
   --shadow-floating: 0 24px 56px -12px rgb(0 0 0 / 0.6);
@@ -632,10 +658,63 @@
     @apply rounded-control bg-surface-sunken px-1 py-0.5 font-mono text-[0.9em];
   }
   .note-content pre {
-    @apply overflow-x-auto rounded-card bg-surface-sunken px-4 py-3 font-mono text-small leading-6;
+    @apply overflow-x-auto rounded-card bg-surface-sunken px-4 py-3 font-mono text-body leading-6;
   }
   .note-content pre code {
-    @apply bg-transparent p-0 text-inherit;
+    /* 인라인 code 의 0.9em 축소를 되돌려 pre 의 text-body(16px)를 그대로 쓴다. */
+    @apply bg-transparent p-0 text-[1em] text-inherit;
+  }
+  .note-content .hljs-comment,
+  .note-content .hljs-quote {
+    color: var(--code-comment);
+    font-style: italic;
+  }
+  .note-content .hljs-keyword,
+  .note-content .hljs-selector-tag,
+  .note-content .hljs-literal,
+  .note-content .hljs-doctag {
+    color: var(--code-keyword);
+  }
+  .note-content .hljs-string,
+  .note-content .hljs-regexp,
+  .note-content .hljs-addition,
+  .note-content .hljs-template-tag {
+    color: var(--code-string);
+  }
+  .note-content .hljs-number,
+  .note-content .hljs-symbol,
+  .note-content .hljs-bullet {
+    color: var(--code-number);
+  }
+  .note-content .hljs-title,
+  .note-content .hljs-section {
+    color: var(--code-function);
+  }
+  .note-content .hljs-type,
+  .note-content .hljs-built_in,
+  .note-content .hljs-title.class_,
+  .note-content .hljs-selector-class {
+    color: var(--code-type);
+  }
+  .note-content .hljs-variable,
+  .note-content .hljs-attr,
+  .note-content .hljs-attribute,
+  .note-content .hljs-name,
+  .note-content .hljs-tag,
+  .note-content .hljs-deletion,
+  .note-content .hljs-template-variable {
+    color: var(--code-variable);
+  }
+  .note-content .hljs-meta,
+  .note-content .hljs-selector-id,
+  .note-content .hljs-link {
+    color: var(--code-meta);
+  }
+  .note-content .hljs-emphasis {
+    font-style: italic;
+  }
+  .note-content .hljs-strong {
+    font-weight: 600;
   }
   .note-content hr {
     @apply my-7 border-border;
