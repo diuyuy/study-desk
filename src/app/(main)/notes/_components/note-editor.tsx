@@ -7,8 +7,9 @@ import {
   type Editor,
   type JSONContent,
 } from "@tiptap/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createNoteExtensions } from "../_lib/editor-extensions";
+import { firstVisiblePosition } from "../_lib/editor-viewport";
 import {
   CodeBlockBubbleMenu,
   EditorBubbleMenu,
@@ -72,12 +73,24 @@ export function NoteEditor({
     onReady(editor);
   }, [editor, onReady]);
 
-  useEffect(() => {
+  // 부모가 레이아웃 단계에서 스크롤을 되돌리기 전에 편집 가능 여부부터 반영한다.
+  // (자식의 layout effect 가 부모보다 먼저 실행된다.)
+  const focusOnEnterRef = useRef(false);
+  useLayoutEffect(() => {
     if (!editor || editor.isEditable === editing) return;
     editingRef.current = editing;
     // emitUpdate=false: 모드 전환만으로 저장이 일어나지 않게 한다.
     editor.setEditable(editing, false);
-    if (editing) editor.commands.focus("end");
+    focusOnEnterRef.current = editing;
+  }, [editor, editing]);
+
+  // 보던 위치로 스크롤이 돌아온 뒤, 화면 맨 위 줄에 커서를 둔다. 스크롤은 하지 않는다.
+  useEffect(() => {
+    if (!editor || !focusOnEnterRef.current) return;
+    focusOnEnterRef.current = false;
+    editor.commands.focus(firstVisiblePosition(editor), {
+      scrollIntoView: false,
+    });
   }, [editor, editing]);
 
   function requestMath(kind: MathKind) {

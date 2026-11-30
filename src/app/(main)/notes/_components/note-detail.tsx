@@ -9,10 +9,22 @@ import {
   ShoppingBasket,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { Button, Skeleton, toast } from "@/components/ui";
 import type { NoteContentDto, NoteDto } from "@/shared/schemas/notes";
 import { useAutoSave, type SaveStatus } from "../_hooks/use-auto-save";
+import {
+  captureViewportAnchor,
+  restoreViewportAnchor,
+  type ViewportAnchor,
+} from "../_lib/editor-viewport";
 import { NoteToc } from "./note-toc";
 
 // Tiptap 은 렌더 중 Math.random() 을 호출하므로 서버 프리렌더에서 제외한다.
@@ -110,8 +122,18 @@ export function NoteDetail({
     if (isNew) titleInputRef.current?.focus({ preventScroll: true });
   }, [isNew]);
 
+  // 편집 툴바가 생기거나 사라지면 본문이 밀리므로, 전환 직전에 보던 위치를 기록했다가
+  // 화면을 그리기 전에 같은 블록이 같은 자리에 오도록 되돌린다.
+  const anchorRef = useRef<ViewportAnchor | null>(null);
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    anchorRef.current = null;
+    if (anchor && editor) restoreViewportAnchor(editor, anchor);
+  }, [editor, editing]);
+
   function toggleEditing() {
     if (editing) void flush();
+    if (editor) anchorRef.current = captureViewportAnchor(editor);
     setEditing(!editing);
   }
 
