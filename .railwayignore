@@ -1,0 +1,11 @@
+docker-compose.yml
+drizzle.config.ts
+eslint.config.mjs
+vitest*
+test
+.prompt
+.claude
+.agents
+CLAUDE.md
+AGENTS.md
+reference
