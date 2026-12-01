@@ -94,13 +94,13 @@ Study Desk는 **학습에 필요한 세 가지 도구(단어장, 노트, 칸반 
                                     PostgreSQL (Drizzle ORM)
 ```
 
-- **Hono를 Next.js Route Handler에 올려서** 프론트엔드와 백엔드를 하나의 앱으로 배포합니다.
+- Hono를 Next.js Route Handler에 올려서 프론트엔드와 백엔드를 하나의 앱으로 배포합니다.
 - 서버는 `Route → Guard → Service → Repository` 계층으로 나눠 책임을 분리했습니다.
   - **Guard**: 요청한 리소스가 현재 사용자 소유인지 검증
   - **Service**: 비즈니스 로직과 트랜잭션
-  - **Repository**: Drizzle 쿼리
-- 요청 · 응답 스키마를 `src/shared/schemas`에 Zod로 정의해 **클라이언트와 서버가 같은 타입과 검증 규칙을 사용**합니다.
-- 에러는 `CommonHttpException`과 전역 예외 핸들러로 일관된 응답 형식을 유지합니다.
+  - **Repository**: Drizzle ORM 쿼리
+- 요청 · 응답 스키마를 `src/shared/schemas`에 Zod로 정의해 클라이언트와 서버가 같은 타입과 검증 규칙을 사용합니다.
+- 에러는 전역 예외 핸들러로 일관된 응답 형식을 유지합니다.
 
 <br />
 

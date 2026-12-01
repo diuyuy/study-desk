@@ -2,7 +2,6 @@
 
 import { Button, Field, Input } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { z } from "zod";
 import { AuthDivider, FormError } from "../../_components/auth-shell";
@@ -75,7 +74,6 @@ function mapSignUpError(error: { status?: number; code?: string }): {
 }
 
 export function SignUpForm() {
-  const router = useRouter();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [emailPending, setEmailPending] = useState(false);
@@ -124,8 +122,10 @@ export function SignUpForm() {
     }
 
     // better-auth 는 기본적으로 가입 직후 세션을 만들어 준다.
-    router.replace(AFTER_AUTH_PATH);
-    router.refresh();
+    // 사용자가 바뀌는 이동은 전체 페이지 로드로 한다. cacheComponents 환경에서는 클라이언트 이동 시
+    // 이전 화면이 Activity 로 보존되어 이전 사용자의 상태가 남을 수 있기 때문이다.
+    // 페이지가 바뀔 때까지 pending 상태를 유지해 중복 제출을 막는다.
+    window.location.replace(AFTER_AUTH_PATH);
   };
 
   const clearFieldError = (name: FieldName) => {
