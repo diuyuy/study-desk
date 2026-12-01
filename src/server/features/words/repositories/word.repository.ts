@@ -9,11 +9,14 @@ import {
   desc,
   eq,
   ilike,
+  inArray,
   isNotNull,
   or,
   sql,
 } from "drizzle-orm";
 import type {
+  BulkDeleteWordsRequestDto,
+  BulkUpdateWordBasketRequestDto,
   CreateWordRequestDto,
   GetWordsQueryDto,
   UpdateWordBasketRequestDto,
@@ -130,4 +133,30 @@ export async function deleteWord(db: DBType, userId: string, id: string) {
     .returning({ id: words.id });
 
   return word ?? null;
+}
+
+export function updateWordsBasket(
+  db: DBType,
+  userId: string,
+  { ids, inBasket }: BulkUpdateWordBasketRequestDto,
+) {
+  return (
+    db
+      .update(words)
+      // Keep the previous timestamp instead of applying Drizzle's $onUpdate.
+      .set({ inBasket, updatedAt: sql`${words.updatedAt}` })
+      .where(and(eq(words.userId, userId), inArray(words.id, ids)))
+      .returning({ id: words.id })
+  );
+}
+
+export function deleteWords(
+  db: DBType,
+  userId: string,
+  { ids }: BulkDeleteWordsRequestDto,
+) {
+  return db
+    .delete(words)
+    .where(and(eq(words.userId, userId), inArray(words.id, ids)))
+    .returning({ id: words.id });
 }

@@ -4,6 +4,10 @@ import { CommonHttpException } from "@/server/common/errors/common-http-exceptio
 import type { DBType } from "@/types/db-type";
 import * as wordRepository from "../repositories/word.repository";
 import type {
+  BulkDeleteWordsRequestDto,
+  BulkDeleteWordsResponseDto,
+  BulkUpdateWordBasketRequestDto,
+  BulkUpdateWordBasketResponseDto,
   CreateWordRequestDto,
   DeleteWordResponseDto,
   GetWordTagsResponseDto,
@@ -119,4 +123,26 @@ export async function deleteWord(
   const word = await wordRepository.deleteWord(db, userId, id);
 
   return requireWord(word);
+}
+
+/** 본인 소유가 아니거나 없는 ID 는 무시하고, 실제로 변경된 ID 만 돌려준다. */
+export async function updateWordsBasket(
+  db: DBType,
+  userId: string,
+  dto: BulkUpdateWordBasketRequestDto,
+): Promise<BulkUpdateWordBasketResponseDto["data"]> {
+  const updated = await wordRepository.updateWordsBasket(db, userId, dto);
+
+  return { ids: updated.map(({ id }) => id), inBasket: dto.inBasket };
+}
+
+/** 본인 소유가 아니거나 없는 ID 는 무시하고, 실제로 삭제된 ID 만 돌려준다. */
+export async function deleteWords(
+  db: DBType,
+  userId: string,
+  dto: BulkDeleteWordsRequestDto,
+): Promise<BulkDeleteWordsResponseDto["data"]> {
+  const deleted = await wordRepository.deleteWords(db, userId, dto);
+
+  return { ids: deleted.map(({ id }) => id) };
 }

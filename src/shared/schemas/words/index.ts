@@ -1,3 +1,5 @@
+export * from "./bulk-delete-words.schema";
+export * from "./bulk-update-word-basket.schema";
 export * from "./common.schema";
 export * from "./create-word.schema";
 export * from "./delete-word.schema";
