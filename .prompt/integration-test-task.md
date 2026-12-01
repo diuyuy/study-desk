@@ -2,7 +2,7 @@
 
 ## Instructions
 
-`test/integrations/words/create-word.test.ts` 파일에 `src/server/features/words/word.route.ts`에 있는 `POST /`에 대한 integration test를 작성해주세요.
+`test/integrations/todos/create-todo.test.ts` 파일에 `src/server/features/todos/todo.route.ts`에 있는 `POST /`에 대한 integration test를 작성해주세요.
 
 테스트는 `pnpm test {{FileName}}`으로 하면 됩니다.
 
