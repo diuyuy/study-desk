@@ -3,28 +3,43 @@
 import { Button, Modal } from "@/components/ui";
 import type { WordDto } from "@/shared/schemas/words";
 
+/** 상세에서 한 단어를 지우거나, 선택 모드에서 여러 단어를 한꺼번에 지운다. */
+export type DeleteWordTarget =
+  { kind: "single"; word: WordDto } | { kind: "bulk"; ids: string[] };
+
 type DeleteWordModalProps = {
-  word: WordDto | null;
+  target: DeleteWordTarget | null;
   /** 삭제 요청 중이면 삭제 버튼을 로딩 상태로 둔다 */
   pending?: boolean;
   onClose: () => void;
-  onConfirm: (word: WordDto) => void;
+  onConfirm: (target: DeleteWordTarget) => void;
 };
 
 export function DeleteWordModal({
-  word,
+  target,
   pending = false,
   onClose,
   onConfirm,
 }: DeleteWordModalProps) {
+  const bulk = target?.kind === "bulk";
+
   return (
     <Modal
-      open={word !== null}
+      open={target !== null}
       onClose={onClose}
       size="sm"
-      title="단어를 삭제할까요?"
+      title={
+        bulk
+          ? `단어 ${target.ids.length}개를 삭제할까요?`
+          : "단어를 삭제할까요?"
+      }
       description={
-        word && <>&lsquo;{word.term}&rsquo;과 필기가 함께 삭제돼요.</>
+        target &&
+        (target.kind === "bulk" ? (
+          <>선택한 단어 {target.ids.length}개와 필기가 함께 삭제돼요.</>
+        ) : (
+          <>&lsquo;{target.word.term}&rsquo;과 필기가 함께 삭제돼요.</>
+        ))
       }
       footer={
         <>
@@ -34,7 +49,7 @@ export function DeleteWordModal({
           <Button
             variant="danger"
             loading={pending}
-            onClick={() => word && onConfirm(word)}
+            onClick={() => target && onConfirm(target)}
           >
             삭제
           </Button>

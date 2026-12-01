@@ -1,26 +1,39 @@
 "use client";
 
 import { Button, Pagination, toast } from "@/components/ui";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useBulkDeleteWordsMutation } from "../_hooks/use-bulk-delete-words-mutation";
+import { useBulkUpdateWordBasketMutation } from "../_hooks/use-bulk-update-word-basket-mutation";
 import { useCreateWordMutation } from "../_hooks/use-create-word-mutation";
 import { useDeleteWordMutation } from "../_hooks/use-delete-word-mutation";
 import { useUpdateWordBasketMutation } from "../_hooks/use-update-word-basket-mutation";
 import { useUpdateWordMutation } from "../_hooks/use-update-word-mutation";
 import { useWordFilters } from "../_hooks/use-word-filters";
+import { useWordSelection } from "../_hooks/use-word-selection";
 import { useWordTagsQuery } from "../_hooks/use-word-tags-query";
 import { useWordsQuery } from "../_hooks/use-words-query";
-import { DeleteWordModal } from "./delete-word-modal";
+import { DeleteWordModal, type DeleteWordTarget } from "./delete-word-modal";
 import type { WordDto } from "@/shared/schemas/words";
 import type { CreateWordParams } from "../_apis/word.api";
 import { WordDetailModal } from "./word-detail-modal";
 import { WordFormModal } from "./word-form-modal";
 import { WordList } from "./word-list";
+import { WordSelectionBar } from "./word-selection-bar";
 import { WordsEmpty } from "./words-empty";
 import { WordsHeader } from "./words-header";
 import { WordsSkeleton } from "./words-skeleton";
 import { WordsToolbar } from "./words-toolbar";
 
 type FormState = { open: boolean; word: WordDto | null; session: number };
+
+/** 입력 중인 곳에서는 Esc·전체 선택 단축키를 가로채지 않는다. */
+function isEditableTarget(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      target.closest("input, textarea, select, [role='combobox']") !== null)
+  );
+}
 
 /**
  * 단어 페이지의 클라이언트 루트.
@@ -44,6 +57,8 @@ export function WordsView() {
   const updateMutation = useUpdateWordMutation();
   const basketMutation = useUpdateWordBasketMutation();
   const deleteMutation = useDeleteWordMutation();
+  const bulkBasketMutation = useBulkUpdateWordBasketMutation();
+  const bulkDeleteMutation = useBulkDeleteWordsMutation();
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>({
@@ -51,7 +66,9 @@ export function WordsView() {
     word: null,
     session: 0,
   });
-  const [deleteTarget, setDeleteTarget] = useState<WordDto | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DeleteWordTarget | null>(
+    null,
+  );
   // 바깥에서 검색어를 비울 때 툴바의 입력 상태도 초기화하기 위한 key
   const [toolbarKey, setToolbarKey] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
@@ -63,6 +80,47 @@ export function WordsView() {
     [tagsQuery.data],
   );
   const detailWord = words.find((w) => w.id === detailId) ?? null;
+
+  // 선택은 현재 페이지로 한정한다. 필터·정렬·페이지가 바뀌면 선택을 비운다.
+  const pageIds = useMemo(() => words.map((w) => w.id), [words]);
+  const selection = useWordSelection({
+    pageIds,
+    resetKey: JSON.stringify([
+      filters.q,
+      filters.tags,
+      filters.sort,
+      filters.page,
+    ]),
+  });
+  // 단어가 하나도 없으면(모두 삭제 등) 선택 모드도 의미가 없으므로 꺼진 것으로 본다.
+  const selecting = selection.active && (data?.totalCount ?? 0) > 0;
+  const modalOpen = form.open || deleteTarget !== null || detailWord !== null;
+
+  const onSelectionKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (modalOpen || event.defaultPrevented || isEditableTarget(event.target))
+      return;
+
+    if (event.key === "Escape") {
+      selection.exit();
+      return;
+    }
+
+    if (
+      event.key.toLowerCase() === "a" &&
+      (event.metaKey || event.ctrlKey) &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      event.preventDefault();
+      if (!selection.allSelected) selection.toggleAll();
+    }
+  });
+
+  useEffect(() => {
+    if (!selecting) return;
+    document.addEventListener("keydown", onSelectionKeyDown);
+    return () => document.removeEventListener("keydown", onSelectionKeyDown);
+  }, [selecting]);
 
   // 삭제 등으로 현재 페이지가 범위를 벗어나면 마지막 페이지로 보정한다.
   useEffect(() => {
@@ -121,7 +179,40 @@ export function WordsView() {
     );
   };
 
-  const handleDelete = (word: WordDto) => {
+  const setBasketForSelection = (inBasket: boolean) => {
+    bulkBasketMutation.mutate(
+      { ids: selection.selectedIds, inBasket },
+      {
+        onSuccess: ({ ids }) => {
+          toast.success(
+            inBasket
+              ? `단어 ${ids.length}개를 바구니에 담았어요`
+              : `단어 ${ids.length}개를 바구니에서 뺐어요`,
+          );
+          selection.clear();
+        },
+        onError: showError("단어장 바구니를 변경하지 못했어요"),
+      },
+    );
+  };
+
+  const handleDelete = (target: DeleteWordTarget) => {
+    if (target.kind === "bulk") {
+      bulkDeleteMutation.mutate(
+        { ids: target.ids },
+        {
+          onSuccess: ({ ids }) => {
+            setDeleteTarget(null);
+            selection.exit();
+            toast(`단어 ${ids.length}개를 삭제했어요`);
+          },
+          onError: showError("단어를 삭제하지 못했어요"),
+        },
+      );
+      return;
+    }
+
+    const { word } = target;
     deleteMutation.mutate(word.id, {
       onSuccess: () => {
         setDeleteTarget(null);
@@ -153,6 +244,9 @@ export function WordsView() {
         total={totalCount}
         matched={isFiltering ? matchedCount : undefined}
         onCreate={() => openForm(null)}
+        onEnterSelection={
+          !selecting && matchedCount > 0 ? selection.enter : undefined
+        }
       />
 
       {totalCount > 0 && (
@@ -164,6 +258,21 @@ export function WordsView() {
           onToggleTag={toggleTag}
           onClearTags={clearTags}
           onSortChange={setSort}
+        />
+      )}
+
+      {selecting && (
+        <WordSelectionBar
+          count={selection.count}
+          allSelected={selection.allSelected}
+          someSelected={selection.someSelected}
+          basketPending={bulkBasketMutation.isPending}
+          onToggleAll={selection.toggleAll}
+          onSetBasket={setBasketForSelection}
+          onDelete={() =>
+            setDeleteTarget({ kind: "bulk", ids: selection.selectedIds })
+          }
+          onExit={selection.exit}
         />
       )}
 
@@ -185,6 +294,9 @@ export function WordsView() {
             selectedTags={filters.tags}
             onOpen={setDetailId}
             onToggleTag={toggleTag}
+            selectable={selecting}
+            isSelected={selection.isSelected}
+            onToggleSelect={selection.toggle}
           />
           <Pagination
             aria-label="단어 목록 페이지"
@@ -203,7 +315,7 @@ export function WordsView() {
           setDetailId(null);
           openForm(word);
         }}
-        onDelete={setDeleteTarget}
+        onDelete={(word) => setDeleteTarget({ kind: "single", word })}
       />
 
       <WordFormModal
@@ -217,8 +329,8 @@ export function WordsView() {
       />
 
       <DeleteWordModal
-        word={deleteTarget}
-        pending={deleteMutation.isPending}
+        target={deleteTarget}
+        pending={deleteMutation.isPending || bulkDeleteMutation.isPending}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

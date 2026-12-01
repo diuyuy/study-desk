@@ -1,4 +1,8 @@
 import type {
+  BulkDeleteWordsRequestSchema,
+  BulkDeleteWordsResponseDto,
+  BulkUpdateWordBasketRequestSchema,
+  BulkUpdateWordBasketResponseDto,
   CreateWordRequestSchema,
   CreateWordResponseDto,
   DeleteWordResponseDto,
@@ -21,6 +25,12 @@ const WORDS_API_URL = "/api/words";
 export type GetWordsParams = z.input<typeof GetWordsQuerySchema>;
 export type CreateWordParams = z.input<typeof CreateWordRequestSchema>;
 export type UpdateWordParams = z.input<typeof UpdateWordRequestSchema>;
+export type BulkUpdateWordBasketParams = z.input<
+  typeof BulkUpdateWordBasketRequestSchema
+>;
+export type BulkDeleteWordsParams = z.input<
+  typeof BulkDeleteWordsRequestSchema
+>;
 
 const toSearchParams = ({ q, tag, sort, page, limit }: GetWordsParams) => {
   const params = new URLSearchParams();
@@ -70,4 +80,16 @@ export const updateWordBasket = (id: string, dto: UpdateWordBasketRequestDto) =>
 export const deleteWord = (id: string) =>
   request<DeleteWordResponseDto>(`${WORDS_API_URL}/${id}`, {
     method: "DELETE",
+  });
+
+export const bulkUpdateWordBasket = (dto: BulkUpdateWordBasketParams) =>
+  request<BulkUpdateWordBasketResponseDto>(`${WORDS_API_URL}/basket`, {
+    method: "PATCH",
+    body: JSON.stringify(dto),
+  });
+
+export const bulkDeleteWords = (dto: BulkDeleteWordsParams) =>
+  request<BulkDeleteWordsResponseDto>(`${WORDS_API_URL}/bulk-delete`, {
+    method: "POST",
+    body: JSON.stringify(dto),
   });

@@ -15,6 +15,13 @@ export const WordIdParamSchema = z.object({
   id: z.uuid(),
 });
 
+// 한 페이지 최대 개수(100)만큼만 한 번에 처리한다. 중복 ID 는 제거한다.
+export const WordIdsSchema = z
+  .array(z.uuid())
+  .min(1)
+  .max(100)
+  .transform((ids) => [...new Set(ids)]);
+
 export const WordSchema = z.object({
   id: z.uuid(),
   term: z.string(),
