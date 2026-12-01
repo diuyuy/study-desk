@@ -1,0 +1,1 @@
+ALTER TABLE "words" ALTER COLUMN "note" SET DATA TYPE text USING "note"::text;
