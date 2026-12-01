@@ -1,7 +1,7 @@
 "use client";
 
 import type { WordDto } from "@/shared/schemas/words";
-import { WordCard } from "./word-card";
+import { type ToggleSelectOptions, WordCard } from "./word-card";
 
 type WordListProps = {
   /** 현재 페이지의 단어들 */
@@ -9,6 +9,10 @@ type WordListProps = {
   selectedTags: string[];
   onOpen: (id: string) => void;
   onToggleTag: (tag: string) => void;
+  /** 선택 모드 여부 */
+  selectable?: boolean;
+  isSelected?: (id: string) => boolean;
+  onToggleSelect?: (id: string, options: ToggleSelectOptions) => void;
 };
 
 export function WordList({
@@ -16,6 +20,9 @@ export function WordList({
   selectedTags,
   onOpen,
   onToggleTag,
+  selectable = false,
+  isSelected,
+  onToggleSelect,
 }: WordListProps) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -26,6 +33,9 @@ export function WordList({
             selectedTags={selectedTags}
             onOpen={onOpen}
             onToggleTag={onToggleTag}
+            selectable={selectable}
+            selected={isSelected?.(word.id) ?? false}
+            onToggleSelect={onToggleSelect}
           />
         </li>
       ))}

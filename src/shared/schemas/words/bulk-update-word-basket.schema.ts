@@ -12,11 +12,9 @@ export const BulkUpdateWordBasketResponseDataSchema = z.object({
   inBasket: z.boolean(),
 });
 
-export const BulkUpdateWordBasketResponseSchema = SuccessResponseSchema.extend(
-  {
-    data: BulkUpdateWordBasketResponseDataSchema,
-  },
-);
+export const BulkUpdateWordBasketResponseSchema = SuccessResponseSchema.extend({
+  data: BulkUpdateWordBasketResponseDataSchema,
+});
 
 export type BulkUpdateWordBasketRequestDto = z.infer<
   typeof BulkUpdateWordBasketRequestSchema
