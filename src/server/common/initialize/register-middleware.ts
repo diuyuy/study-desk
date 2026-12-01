@@ -1,21 +1,41 @@
 import { Env } from "@/types/server";
 import { structuredLogger } from "@hono/structured-logger";
 import { Hono } from "hono";
-import { logger } from "hono/logger";
 import { requestId } from "hono/request-id";
 import pino from "pino";
 import { setupAuthMiddleware } from "../middleware/setup-auth.middleware";
 import { setupDBMiddleware } from "../middleware/setup-db.middleware";
 
-const rootLogger = pino();
+const isProduction = process.env.NODE_ENV === "production";
+
+const rootLogger = pino({
+  level: isProduction ? "info" : "debug",
+  transport: isProduction
+    ? undefined
+    : {
+        target: "pino-pretty",
+        options: {
+          colorize: true,
+        },
+      },
+});
 
 export const registerMiddlewares = (app: Hono<Env>) => {
-  app.use(logger());
   app.use(requestId());
   app.use(
     structuredLogger({
       createLogger: (c) => rootLogger.child({ requestId: c.var.requestId }),
-      onResponse: () => {},
+      onResponse: (log, c, elapsedMs) => {
+        log.info(
+          {
+            method: c.req.method,
+            path: c.req.path,
+            status: c.res.status,
+            elapsedMs,
+          },
+          "request completed",
+        );
+      },
     }),
   );
   // app.use("*", (c, next) => {
