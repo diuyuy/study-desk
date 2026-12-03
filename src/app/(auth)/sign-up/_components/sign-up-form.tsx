@@ -11,6 +11,7 @@ import {
   PASSWORD_MIN_LENGTH,
 } from "../../_components/constants";
 import { GoogleAuthButton } from "../../_components/google-auth-button";
+import { PasswordInput } from "../../_components/password-input";
 
 const signUpSchema = z
   .object({
@@ -174,9 +175,8 @@ export function SignUpForm() {
           hint={`${PASSWORD_MIN_LENGTH}자 이상 입력해 주세요.`}
           error={fieldErrors.password}
         >
-          <Input
+          <PasswordInput
             {...inputProps("password")}
-            type="password"
             autoComplete="new-password"
             aria-describedby="password-message"
             placeholder="비밀번호를 입력하세요"
@@ -188,9 +188,8 @@ export function SignUpForm() {
           label="비밀번호 확인"
           error={fieldErrors.passwordConfirm}
         >
-          <Input
+          <PasswordInput
             {...inputProps("passwordConfirm")}
-            type="password"
             autoComplete="new-password"
             placeholder="비밀번호를 한 번 더 입력하세요"
           />

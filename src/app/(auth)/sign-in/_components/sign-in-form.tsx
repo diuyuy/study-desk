@@ -7,6 +7,7 @@ import { z } from "zod";
 import { AuthDivider, FormError } from "../../_components/auth-shell";
 import { AFTER_AUTH_PATH } from "../../_components/constants";
 import { GoogleAuthButton } from "../../_components/google-auth-button";
+import { PasswordInput } from "../../_components/password-input";
 
 const signInSchema = z.object({
   email: z
@@ -105,10 +106,9 @@ export function SignInForm() {
         </Field>
 
         <Field htmlFor="password" label="비밀번호" error={fieldErrors.password}>
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             autoComplete="current-password"
             placeholder="비밀번호를 입력하세요"
             required
