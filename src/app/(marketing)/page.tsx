@@ -18,6 +18,27 @@ export const metadata: Metadata = {
 
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
+/** 랜딩은 사용자 테마 설정과 상관없이 라이트로 고정한다 (.theme-light, globals.css) */
+export default function LandingPage() {
+  return (
+    <div className="theme-light flex flex-1 flex-col bg-background text-foreground">
+      <LightPageChrome />
+      <SiteHeader />
+      <main className="flex-1">
+        <LandingHero />
+        <Features />
+        <ReviewFlow />
+        <Closing />
+      </main>
+      <footer className="border-t border-border">
+        <p className={`${container} py-6 text-small text-foreground-subtle`}>
+          © Study Desk
+        </p>
+      </footer>
+    </div>
+  );
+}
+
 function StartLink({ size = "lg" }: { size?: "md" | "lg" }) {
   return (
     <Link href="/notes" className={buttonStyles({ size })}>
@@ -206,26 +227,5 @@ function Closing() {
       </div>
       <StartLink />
     </section>
-  );
-}
-
-/** 랜딩은 사용자 테마 설정과 상관없이 라이트로 고정한다 (.theme-light, globals.css) */
-export default function LandingPage() {
-  return (
-    <div className="theme-light flex flex-1 flex-col bg-background text-foreground">
-      <LightPageChrome />
-      <SiteHeader />
-      <main className="flex-1">
-        <LandingHero />
-        <Features />
-        <ReviewFlow />
-        <Closing />
-      </main>
-      <footer className="border-t border-border">
-        <p className={`${container} py-6 text-small text-foreground-subtle`}>
-          © Study Desk
-        </p>
-      </footer>
-    </div>
   );
 }

@@ -149,9 +149,24 @@
   color-scheme: light;
 }
 
+/* ---- dark: variant 는 data-theme 또는 시스템 설정을 따른다 -------------- */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-theme="light"]),
+      :root:not([data-theme="light"]) *
+    ) {
+      @slot;
+    }
+  }
+}
+
 /* 밤에 스탠드 아래 펼친 책상: 검정이 아닌 깊은 잉크 남색 */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+:root {
+  @variant dark {
     --background: #141a2e;
     --surface: #1c2340;
     --surface-sunken: #10152a;
@@ -196,68 +211,6 @@
     --shadow-lifted: 0 8px 20px -6px rgb(0 0 0 / 0.45);
     --shadow-floating: 0 24px 56px -12px rgb(0 0 0 / 0.6);
     color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --background: #141a2e;
-  --surface: #1c2340;
-  --surface-sunken: #10152a;
-  --foreground: #e6eaf2;
-  --foreground-muted: #a6adc2;
-  --foreground-subtle: #767e96;
-  --border: #2e3757;
-  --border-strong: #414b70;
-  --primary: #e6eaf2;
-  --primary-hover: #ffffff;
-  --primary-foreground: #1c2340;
-  --interactive: #8fa2ff;
-  --interactive-hover: #b3c0ff;
-  --interactive-wash: #232d5a;
-  --mark-wash: #3b3618;
-  --marker-ink: rgb(255 225 77 / 0.3);
-  --card-rule: rgb(143 162 255 / 0.12);
-  --card-headline: rgb(143 162 255 / 0.45);
-  --danger: #ef6b5f;
-  --danger-hover: #ff8a80;
-  --danger-wash: #3a1f28;
-  --danger-foreground: #1c2340;
-  --success: #5cc28f;
-  --success-wash: #183a30;
-  --focus-ring: #8fa2ff;
-  --overlay: rgb(5 8 20 / 0.6);
-  --status-todo: #a6adc2;
-  --status-todo-wash: #252c4a;
-  --status-progress: #ffe14d;
-  --status-progress-wash: #3b3618;
-  --status-done: #5cc28f;
-  --status-done-wash: #183a30;
-  --code-comment: #7d869f;
-  --code-keyword: #c4a7ff;
-  --code-string: #8fd6a8;
-  --code-number: #ffb86b;
-  --code-function: #8fa2ff;
-  --code-type: #ff9ac6;
-  --code-variable: #ff8a80;
-  --code-meta: #a6adc2;
-  --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.2);
-  --shadow-lifted: 0 8px 20px -6px rgb(0 0 0 / 0.45);
-  --shadow-floating: 0 24px 56px -12px rgb(0 0 0 / 0.6);
-  color-scheme: dark;
-}
-
-/* ---- dark: variant 는 data-theme 또는 시스템 설정을 따른다 -------------- */
-@custom-variant dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(
-      :root:not([data-theme="light"]),
-      :root:not([data-theme="light"]) *
-    ) {
-      @slot;
-    }
   }
 }
 
