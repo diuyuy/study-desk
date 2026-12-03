@@ -1,5 +1,5 @@
-import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
+import type { ComponentProps } from "react";
 
 export type BadgeTone = "neutral" | "todo" | "progress" | "done" | "danger";
 
@@ -56,7 +56,7 @@ export function Tag({
       type={type}
       aria-pressed={selected}
       className={cn(
-        "inline-flex items-center rounded-control border transition-colors duration-[120ms]",
+        "inline-flex items-center rounded-control border transition-colors duration-120",
         tagSizes[size],
         selected
           ? "border-mark-strong bg-mark font-medium text-mark-foreground"

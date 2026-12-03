@@ -6,9 +6,18 @@ import {
   DEFAULT_WORD_SORT,
   isWordSort,
   parsePage,
-  WordFilters,
-  WordSort,
+  type WordFilters,
+  type WordSort,
 } from "./word-utils";
+
+type HistoryMode = "push" | "replace";
+
+type QueryChanges = Partial<{
+  q: string | null;
+  tag: string[] | null;
+  sort: WordSort | null;
+  page: string | null;
+}>;
 
 /**
  * 검색어·태그·정렬·페이지를 URL 쿼리(?q=&tag=&tag=&sort=&page=)로 관리한다.
@@ -30,13 +39,25 @@ export function useWordFilters() {
     };
   }, [searchParams]);
 
-  const update = useCallback(
-    (
-      mutate: (params: URLSearchParams) => void,
-      { history = "replace" }: { history?: "push" | "replace" } = {},
-    ) => {
+  const updateParams = useCallback(
+    (changes: QueryChanges, history: HistoryMode = "replace") => {
       const params = new URLSearchParams(searchParams.toString());
-      mutate(params);
+
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === undefined) continue;
+        if (typeof value === "string") {
+          params.set(key, value);
+          continue;
+        }
+
+        params.delete(key);
+        for (const tag of value ?? []) params.append(key, tag);
+      }
+
+      if ("q" in changes || "tag" in changes || "sort" in changes) {
+        params.delete("page");
+      }
+
       const qs = params.toString();
       const href = qs ? `${pathname}?${qs}` : pathname;
       router[history](href, { scroll: false });
@@ -44,59 +65,36 @@ export function useWordFilters() {
     [searchParams, router, pathname],
   );
 
-  /** 검색 조건 변경: 첫 페이지로 돌아간다 */
-  const updateFilter = useCallback(
-    (mutate: (params: URLSearchParams) => void) =>
-      update((p) => {
-        mutate(p);
-        p.delete("page");
-      }),
-    [update],
-  );
-
   const setQuery = useCallback(
-    (q: string) =>
-      updateFilter((p) => {
-        if (q.trim()) p.set("q", q);
-        else p.delete("q");
-      }),
-    [updateFilter],
+    (q: string) => updateParams({ q: q.trim() ? q : null }),
+    [updateParams],
   );
 
   const toggleTag = useCallback(
-    (tag: string) =>
-      updateFilter((p) => {
-        const current = p.getAll("tag");
-        p.delete("tag");
-        const next = current.includes(tag)
-          ? current.filter((t) => t !== tag)
-          : [...current, tag];
-        next.forEach((t) => p.append("tag", t));
-      }),
-    [updateFilter],
+    (tag: string) => {
+      const currentTags = searchParams.getAll("tag");
+      const nextTags = currentTags.includes(tag)
+        ? currentTags.filter((currentTag) => currentTag !== tag)
+        : [...currentTags, tag];
+      updateParams({ tag: nextTags });
+    },
+    [searchParams, updateParams],
   );
 
   const clearTags = useCallback(
-    () => updateFilter((p) => p.delete("tag")),
-    [updateFilter],
+    () => updateParams({ tag: null }),
+    [updateParams],
   );
 
   const setSort = useCallback(
     (sort: WordSort) =>
-      updateFilter((p) => {
-        if (sort === DEFAULT_WORD_SORT) p.delete("sort");
-        else p.set("sort", sort);
-      }),
-    [updateFilter],
+      updateParams({ sort: sort === DEFAULT_WORD_SORT ? null : sort }),
+    [updateParams],
   );
 
   const clearAll = useCallback(
-    () =>
-      updateFilter((p) => {
-        p.delete("q");
-        p.delete("tag");
-      }),
-    [updateFilter],
+    () => updateParams({ q: null, tag: null }),
+    [updateParams],
   );
 
   /**
@@ -104,15 +102,9 @@ export function useWordFilters() {
    * 범위 밖 페이지 보정처럼 사용자 이동이 아닌 경우에는 replace 로 넘긴다.
    */
   const setPage = useCallback(
-    (page: number, history: "push" | "replace" = "push") =>
-      update(
-        (p) => {
-          if (page <= 1) p.delete("page");
-          else p.set("page", String(page));
-        },
-        { history },
-      ),
-    [update],
+    (page: number, history: HistoryMode = "push") =>
+      updateParams({ page: page <= 1 ? null : String(page) }, history),
+    [updateParams],
   );
 
   const isFiltering = filters.q.trim() !== "" || filters.tags.length > 0;
