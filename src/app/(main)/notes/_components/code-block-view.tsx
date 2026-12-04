@@ -13,7 +13,7 @@ const COPIED_DURATION = 1500;
 
 /**
  * 코드 블록 노드 뷰. 오른쪽 위에 내용 복사 버튼을 둔다.
- * 버튼은 편집 모드에서(globals.css 의 .code-copy-button), 코드 블록에 마우스를 올렸거나
+ * 버튼은 보기 모드에서(globals.css 의 .code-copy-button), 코드 블록에 마우스를 올렸거나
  * 버튼에 키보드 포커스가 있을 때만 보인다. 호버가 없는 터치 기기에서는 늘 보인다.
  * 문법 하이라이트는 lowlight 데코레이션이 NodeViewContent(code) 안에 그대로 입힌다.
  */
