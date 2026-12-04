@@ -448,6 +448,8 @@ export function TableBubbleMenu({ editor }: { editor: Editor }) {
 
 /** 코드 블록 테두리에서 언어 메뉴까지의 간격(px) */
 const CODE_MENU_INSET = 8;
+/** 코드 블록 오른쪽 위 복사 버튼(code-block-view.tsx, size-7)과 그 옆 간격 */
+const CODE_COPY_BUTTON_SPACE = 28 + 4;
 
 /** 커서가 코드 블록 안에 있을 때 코드 블록 안쪽 오른쪽 위에 뜨는 언어 선택 메뉴 */
 export function CodeBlockBubbleMenu({ editor }: { editor: Editor }) {
@@ -490,11 +492,12 @@ export function CodeBlockBubbleMenu({ editor }: { editor: Editor }) {
       }}
       // top-end 에서 메뉴 높이만큼 아래로 당겨 코드 블록 안쪽 오른쪽 위에 겹쳐 띄운다.
       // -end 정렬에서 alignmentAxis 의 양수는 안쪽(왼쪽)으로 민다.
+      // 복사 버튼을 가리지 않도록 그 왼쪽에 띄운다.
       options={{
         placement: "top-end",
         offset: ({ rects }) => ({
           mainAxis: -rects.floating.height - CODE_MENU_INSET,
-          alignmentAxis: CODE_MENU_INSET,
+          alignmentAxis: CODE_MENU_INSET + CODE_COPY_BUTTON_SPACE,
         }),
       }}
       className={cn(BUBBLE_MENU_CLASS, "shadow-sheet")}

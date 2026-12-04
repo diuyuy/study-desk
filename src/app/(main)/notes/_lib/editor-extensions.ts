@@ -1,4 +1,4 @@
-import { Extension } from "@tiptap/react";
+import { Extension, type NodeViewRenderer } from "@tiptap/react";
 import { CodeBlockLowlight } from "@tiptap/extension-code-block-lowlight";
 import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
 import { TableKit } from "@tiptap/extension-table";
@@ -30,9 +30,12 @@ export type MathShortcutHandler = (kind: "inline" | "block") => boolean;
 export function createNoteExtensions({
   onMathClick,
   onMathShortcut,
+  codeBlockView,
 }: {
   onMathClick?: MathClickHandler;
   onMathShortcut?: MathShortcutHandler;
+  /** 코드 블록 노드 뷰(복사 버튼). 화면 없이 쓸 때는 넘기지 않는다. */
+  codeBlockView?: NodeViewRenderer;
 } = {}) {
   return [
     StarterKit.configure({
@@ -41,7 +44,9 @@ export function createNoteExtensions({
       // 문법 하이라이트가 되는 CodeBlockLowlight 로 대체한다(노드 이름은 같은 codeBlock).
       codeBlock: false,
     }),
-    CodeBlockLowlight.configure({ lowlight }),
+    CodeBlockLowlight.extend({
+      addNodeView: codeBlockView ? () => codeBlockView : undefined,
+    }).configure({ lowlight }),
     // 표: 열 너비 드래그 조절(편집 모드에서만 동작)과 셀 병합을 지원한다.
     TableKit.configure({
       table: { resizable: true, cellMinWidth: 64 },

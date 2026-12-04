@@ -3,6 +3,7 @@
 import "katex/dist/katex.min.css";
 import {
   EditorContent,
+  ReactNodeViewRenderer,
   useEditor,
   type Editor,
   type JSONContent,
@@ -10,6 +11,7 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createNoteExtensions } from "../_lib/editor-extensions";
 import { firstVisiblePosition } from "../_lib/editor-viewport";
+import { CodeBlockView } from "./code-block-view";
 import {
   CodeBlockBubbleMenu,
   EditorBubbleMenu,
@@ -52,6 +54,7 @@ export function NoteEditor({
     shouldRerenderOnTransaction: false,
     editable: editing,
     extensions: createNoteExtensions({
+      codeBlockView: ReactNodeViewRenderer(CodeBlockView),
       onMathClick: (kind, latex, pos) => {
         if (editingRef.current) setMath({ kind, latex, pos });
       },

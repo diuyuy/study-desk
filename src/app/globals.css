@@ -613,6 +613,10 @@
   .note-content pre {
     @apply overflow-x-auto rounded-card bg-surface-sunken px-4 py-3 font-mono text-body leading-6;
   }
+  /* 코드 블록 복사 버튼(code-block-view.tsx)은 편집 모드에서만 보인다. */
+  .note-content[contenteditable="false"] .code-copy-button {
+    @apply hidden;
+  }
   .note-content pre code {
     /* 인라인 code 의 0.9em 축소를 되돌려 pre 의 text-body(16px)를 그대로 쓴다. */
     @apply bg-transparent p-0 text-[1em] text-inherit;
