@@ -490,6 +490,7 @@ export function CodeBlockBubbleMenu({ editor }: { editor: Editor }) {
       }}
       // top-end 에서 메뉴 높이만큼 아래로 당겨 코드 블록 안쪽 오른쪽 위에 겹쳐 띄운다.
       // -end 정렬에서 alignmentAxis 의 양수는 안쪽(왼쪽)으로 민다.
+      // 복사 버튼은 보기 모드에서만 보이므로 그 자리(오른쪽 끝)를 그대로 쓴다.
       options={{
         placement: "top-end",
         offset: ({ rects }) => ({

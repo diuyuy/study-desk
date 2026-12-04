@@ -17,7 +17,6 @@ import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { setTheme, useTheme } from "../_hooks/use-theme";
 
@@ -28,7 +27,6 @@ const THEME_OPTIONS: { value: Theme; label: string }[] = [
 ];
 
 function useSignOut() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
 
@@ -45,7 +43,8 @@ function useSignOut() {
 
     // 다른 사용자가 같은 브라우저로 로그인했을 때 이전 데이터가 보이지 않도록 캐시를 비운다
     queryClient.clear();
-    router.replace("/sign-in");
+    // 전체 페이지 로드로 이동해 Activity 로 보존된 화면과 클라이언트 상태를 모두 버린다
+    window.location.replace("/sign-in");
   };
 
   return { signOut, pending };

@@ -92,8 +92,8 @@ export function WordsView() {
       filters.page,
     ]),
   });
-  // 단어가 하나도 없으면(모두 삭제 등) 선택 모드도 의미가 없으므로 꺼진 것으로 본다.
-  const selecting = selection.active && (data?.totalCount ?? 0) > 0;
+  // 선택할 단어가 없으면(모두 삭제, 검색 결과 없음 등) 선택 모드도 의미가 없으므로 꺼진 것으로 본다.
+  const selecting = selection.active && (data?.matchedCount ?? 0) > 0;
   const modalOpen = form.open || deleteTarget !== null || detailWord !== null;
 
   const onSelectionKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -225,7 +225,8 @@ export function WordsView() {
 
   if (wordsQuery.isPending) return <WordsSkeleton />;
 
-  if (wordsQuery.isError) {
+  // 이미 보여줄 데이터가 있으면 백그라운드 refetch 실패로 화면을 갈아엎지 않는다.
+  if (!wordsQuery.data) {
     return (
       <div className="flex flex-col items-center gap-4 py-20 text-center">
         <p className="text-foreground-muted">단어를 불러오지 못했어요.</p>
