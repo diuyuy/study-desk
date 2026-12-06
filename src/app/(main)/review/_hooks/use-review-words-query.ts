@@ -1,11 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getReviewWords, type GetReviewListParams } from "../_apis/review.api";
+import { getReviewWords, type GetReviewWordListParams } from "../_apis/review.api";
 import { REVIEW_STALE_TIME, reviewQueryKeys } from "./review-query-keys";
 
 export function useReviewWordsQuery(
-  params: GetReviewListParams,
+  params: GetReviewWordListParams,
   { enabled = true }: { enabled?: boolean } = {},
 ) {
   return useQuery({

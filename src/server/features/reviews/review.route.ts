@@ -4,7 +4,9 @@ import { zodValidationHook } from "@/server/common/utils/zod-validation-hook";
 import {
   GetReviewListQuerySchema,
   GetReviewWordCardsQuerySchema,
+  GetReviewWordListQuerySchema,
   IdParamSchema,
+  PostReviewWordCompleteRequestSchema,
 } from "@/shared/schemas/reviews";
 import type { Env } from "@/types/server";
 import { zValidator } from "@hono/zod-validator";
@@ -14,19 +16,33 @@ import * as reviewService from "./services/review.service";
 
 const reviewRoute = new Hono<Env>();
 
-const reviewListQuerySchema = GetReviewListQuerySchema.refine(
-  (query) => {
-    if (query.source !== "preset" || query.preset !== "week") return true;
-    if (!/^[A-Za-z]/.test(query.timezone)) return false;
+type ReviewListQuery = { source: string; preset?: string; timezone?: string };
 
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: query.timezone });
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  { path: ["timezone"], message: "유효한 IANA 타임존을 입력해주세요." },
+function isValidPresetTimezone(query: ReviewListQuery) {
+  if (query.source !== "preset" || query.preset !== "week") return true;
+  if (!query.timezone || !/^[A-Za-z]/.test(query.timezone)) return false;
+
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: query.timezone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const timezoneRefinement = {
+  path: ["timezone"],
+  message: "유효한 IANA 타임존을 입력해주세요.",
+};
+
+const reviewListQuerySchema = GetReviewListQuerySchema.refine(
+  isValidPresetTimezone,
+  timezoneRefinement,
+);
+
+const reviewWordListQuerySchema = GetReviewWordListQuerySchema.refine(
+  isValidPresetTimezone,
+  timezoneRefinement,
 );
 
 reviewRoute.get(
@@ -46,7 +62,7 @@ reviewRoute.get(
 
 reviewRoute.get(
   "/words",
-  zValidator("query", reviewListQuerySchema, zodValidationHook),
+  zValidator("query", reviewWordListQuerySchema, zodValidationHook),
   async (c) => {
     const query = c.req.valid("query");
     const result = await reviewService.getReviewWords(
@@ -80,10 +96,9 @@ reviewRoute.post(
   reviewGuard("note"),
   async (c) => {
     const { id } = c.req.valid("param");
-    const result = await reviewService.completeReview(
+    const result = await reviewService.completeNoteReview(
       c.var.db,
       c.var.user.id,
-      "note",
       id,
     );
 
@@ -94,14 +109,16 @@ reviewRoute.post(
 reviewRoute.post(
   "/words/:id/complete",
   zValidator("param", IdParamSchema, zodValidationHook),
+  zValidator("json", PostReviewWordCompleteRequestSchema, zodValidationHook),
   reviewGuard("word"),
   async (c) => {
     const { id } = c.req.valid("param");
-    const result = await reviewService.completeReview(
+    const body = c.req.valid("json");
+    const result = await reviewService.completeWordReview(
       c.var.db,
       c.var.user.id,
-      "word",
       id,
+      body,
     );
 
     return c.json(createSuccessResponse(RESPONSE_STATUS.OK, result), 200);

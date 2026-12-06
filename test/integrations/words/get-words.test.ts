@@ -1,5 +1,5 @@
 import { user } from "@/db/schemas/auth-schema";
-import { words } from "@/db/schemas/schemas";
+import { wordReviewStates, words } from "@/db/schemas/schemas";
 import wordRoute from "@/server/features/words/word.route";
 import { inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -31,10 +31,29 @@ type WordSeed = {
   lastReviewedAt?: Date | null;
 };
 
-const insertWords = (userId: string, seeds: WordSeed[]) =>
-  testDB
+/** 복습 시각은 word_review_states 에 저장되므로, 값이 있으면 상태 행도 함께 만든다. */
+const insertWords = async (userId: string, seeds: WordSeed[]) => {
+  const inserted = await testDB
     .insert(words)
-    .values(seeds.map((seed) => ({ meaning: "뜻", ...seed, userId })));
+    .values(
+      seeds.map(({ term, meaning = "뜻", tags, createdAt, updatedAt }) => ({
+        term,
+        meaning,
+        tags,
+        createdAt,
+        updatedAt,
+        userId,
+      })),
+    )
+    .returning({ id: words.id });
+
+  const states = seeds.flatMap(({ lastReviewedAt }, i) =>
+    lastReviewedAt
+      ? [{ wordId: inserted[i]!.id, userId, intervalDays: 1, lastReviewedAt }]
+      : [],
+  );
+  if (states.length) await testDB.insert(wordReviewStates).values(states);
+};
 
 /** 응답 items 의 term 목록 */
 const termsOf = async (res: Response) =>

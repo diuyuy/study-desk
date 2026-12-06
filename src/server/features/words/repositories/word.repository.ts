@@ -1,4 +1,4 @@
-import { words } from "@/db/schemas/schemas";
+import { wordReviewStates, words } from "@/db/schemas/schemas";
 import type { DBType } from "@/types/db-type";
 import {
   and,
@@ -8,6 +8,7 @@ import {
   countDistinct,
   desc,
   eq,
+  getColumns,
   ilike,
   inArray,
   isNotNull,
@@ -27,8 +28,20 @@ const wordOrder = {
   recent: desc(words.createdAt),
   updated: desc(words.updatedAt),
   alpha: asc(words.term),
-  review: sql`${words.lastReviewedAt} asc nulls first`,
+  review: sql`${wordReviewStates.lastReviewedAt} asc nulls first`,
 } satisfies Record<GetWordsQueryDto["sort"], ReturnType<typeof asc>>;
+
+/** 복습 상태는 별도 테이블에 있으므로, 단어와 함께 마지막 복습 시각을 조회한다. */
+const wordWithReview = {
+  ...getColumns(words),
+  lastReviewedAt: wordReviewStates.lastReviewedAt,
+};
+
+/** UPDATE ... RETURNING 에서 JOIN 대신 쓰는 마지막 복습 시각 서브쿼리. */
+const lastReviewedAtSubquery = sql<Date | null>`(
+  select ${wordReviewStates.lastReviewedAt} from ${wordReviewStates}
+  where ${wordReviewStates.wordId} = ${words.id}
+)`.mapWith(wordReviewStates.lastReviewedAt);
 
 export async function selectWords(
   db: DBType,
@@ -55,8 +68,9 @@ export async function selectWords(
       .from(words)
       .where(owner),
     db
-      .select()
+      .select(wordWithReview)
       .from(words)
+      .leftJoin(wordReviewStates, eq(wordReviewStates.wordId, words.id))
       .where(and(owner, matched))
       .orderBy(wordOrder[sort], asc(words.id))
       .limit(limit)
@@ -105,7 +119,10 @@ export async function updateWord(
     .update(words)
     .set(dto)
     .where(and(eq(words.id, id), eq(words.userId, userId)))
-    .returning();
+    .returning({
+      ...getColumns(words),
+      lastReviewedAt: lastReviewedAtSubquery,
+    });
 
   return word ?? null;
 }

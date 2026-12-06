@@ -1,27 +1,63 @@
-import { useState } from "react";
-import type { WordDto } from "@/shared/schemas/words";
+import { useEffect, useEffectEvent, useState } from "react";
+import type { ReviewWordCardDto } from "@/shared/schemas/reviews";
+import { REVIEW_GRADES, type ReviewGrade } from "@/shared/utils/sm2";
 import { useCompleteWordReviewMutation } from "@/app/(main)/review/_hooks/use-complete-word-review-mutation";
 import { Button, toast } from "@/components/ui";
 import { BackLink } from "./back-link";
 import { Flashcard } from "./flashcard";
+import { GRADE_LABELS, GradeButtons } from "./grade-buttons";
 
-export function Cards({ deck }: { deck: WordDto[] }) {
+const EMPTY_RESULTS: Record<ReviewGrade, number> = {
+  AGAIN: 0,
+  HARD: 0,
+  GOOD: 0,
+  EASY: 0,
+};
+
+export function Cards({ deck }: { deck: ReviewWordCardDto[] }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [results, setResults] = useState(EMPTY_RESULTS);
   const word = deck[index];
   const completeReview = useCompleteWordReviewMutation();
-  function advance() {
+  function advance(grade: ReviewGrade) {
     // 연달아 넘겨도 단어마다 실패를 알릴 수 있도록 mutate 대신 mutateAsync 를 쓴다.
     completeReview
-      .mutateAsync(word.id)
+      .mutateAsync({ id: word.id, grade })
       .catch(() =>
         toast.error("복습 기록을 저장하지 못했어요", {
           description: word.term,
         }),
       );
+    setResults((current) => ({ ...current, [grade]: current[grade] + 1 }));
     setFlipped(false);
     setIndex(index + 1);
   }
+
+  // 뒷면이 보일 때 숫자키 1~4 로 평가한다.
+  const onGradeKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (
+      !word ||
+      !flipped ||
+      event.repeat ||
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey
+    )
+      return;
+
+    const grade = REVIEW_GRADES[Number(event.key) - 1];
+    if (!grade) return;
+
+    event.preventDefault();
+    advance(grade);
+  });
+
+  useEffect(() => {
+    document.addEventListener("keydown", onGradeKeyDown);
+    return () => document.removeEventListener("keydown", onGradeKeyDown);
+  }, []);
   return (
     <>
       <header className="flex items-center gap-3 border-b border-border px-4 py-2 sm:gap-4 sm:px-5">
@@ -67,23 +103,27 @@ export function Cards({ deck }: { deck: WordDto[] }) {
               flipped={flipped}
               onFlip={() => setFlipped((current) => !current)}
             />
-            <div className="flex gap-2">
-              {flipped && (
-                <Button variant="secondary" onClick={() => setFlipped(false)}>
-                  앞면 보기
-                </Button>
-              )}
-              <Button
-                className="flex-1"
-                onClick={flipped ? advance : () => setFlipped(true)}
-              >
-                {!flipped
-                  ? "뜻 보기"
-                  : index + 1 === deck.length
-                    ? "복습 완료"
-                    : "다음 단어"}
+            {flipped ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-small text-foreground-muted">
+                    얼마나 잘 기억했나요?
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setFlipped(false)}
+                  >
+                    앞면 보기
+                  </Button>
+                </div>
+                <GradeButtons word={word} onGrade={advance} />
+              </div>
+            ) : (
+              <Button className="w-full" onClick={() => setFlipped(true)}>
+                뜻 보기
               </Button>
-            </div>
+            )}
           </div>
         ) : (
           <section className="space-y-5 text-center">
@@ -92,6 +132,13 @@ export function Cards({ deck }: { deck: WordDto[] }) {
                 ? `단어 ${deck.length}개 복습 완료`
                 : "선택한 단어가 없어요"}
             </h2>
+            {deck.length > 0 && (
+              <p className="text-small text-foreground-muted">
+                {REVIEW_GRADES.map(
+                  (grade) => `${GRADE_LABELS[grade]} ${results[grade]}`,
+                ).join(" · ")}
+              </p>
+            )}
             <BackLink />
           </section>
         )}

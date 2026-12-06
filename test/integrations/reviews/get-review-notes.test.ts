@@ -200,6 +200,10 @@ describe("GET /reviews/notes", () => {
     ["source 가 누락된 경우", {}],
     ["source 가 허용되지 않은 값인 경우", { source: "unknown" }],
     ["limit 이 50을 초과하는 경우", { source: "oldest", limit: "51" }],
+    [
+      "단어 전용인 source=recommended 를 요청한 경우",
+      { source: "recommended" },
+    ],
     ["preset 이 누락된 경우", { source: "preset" }],
     [
       "preset=week 에서 timezone 이 유효하지 않은 경우",
