@@ -1,5 +1,5 @@
 import { user } from "@/db/schemas/auth-schema";
-import { words } from "@/db/schemas/schemas";
+import { wordReviewStates, words } from "@/db/schemas/schemas";
 import reviewRoute from "@/server/features/reviews/review.route";
 import { inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -68,7 +68,7 @@ describe("GET /reviews/words/cards", () => {
     await closeTestDB();
   });
 
-  it("플래시카드에 필요한 단어 정보를 반환한다", async () => {
+  it("플래시카드에 필요한 단어 정보와 SM-2 복습 상태를 반환한다", async () => {
     const lastReviewedAt = new Date("2026-02-01T00:00:00.000Z");
     const [word] = await testDB
       .insert(words)
@@ -82,9 +82,16 @@ describe("GET /reviews/words/cards", () => {
         inBasket: true,
         createdAt: CREATED_AT,
         updatedAt: UPDATED_AT,
-        lastReviewedAt,
       })
       .returning();
+    await testDB.insert(wordReviewStates).values({
+      wordId: word!.id,
+      userId: testUser.id,
+      easeFactor: 2.5,
+      intervalDays: 6,
+      repetitions: 2,
+      lastReviewedAt,
+    });
 
     const res = await getWordCards(word!.id);
 
@@ -104,10 +111,27 @@ describe("GET /reviews/words/cards", () => {
             createdAt: CREATED_AT.toISOString(),
             updatedAt: UPDATED_AT.toISOString(),
             lastReviewedAt: lastReviewedAt.toISOString(),
+            reviewState: { easeFactor: 2.5, intervalDays: 6, repetitions: 2 },
           },
         ],
       },
     });
+  });
+
+  it("복습한 적 없는 단어는 lastReviewedAt 과 reviewState 가 null 이다", async () => {
+    const word = await insertWord();
+
+    const res = await getWordCards(word.id);
+
+    expect(res.status).toBe(200);
+    const { data } = await res.json();
+    expect(data.items).toEqual([
+      expect.objectContaining({
+        id: word.id,
+        lastReviewedAt: null,
+        reviewState: null,
+      }),
+    ]);
   });
 
   it("요청한 ids 순서대로 반환하고, 중복된 id 는 한 번만 반환한다", async () => {

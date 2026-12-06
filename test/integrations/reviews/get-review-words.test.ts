@@ -1,5 +1,5 @@
 import { user } from "@/db/schemas/auth-schema";
-import { words } from "@/db/schemas/schemas";
+import { wordReviewStates, words } from "@/db/schemas/schemas";
 import reviewRoute from "@/server/features/reviews/review.route";
 import { inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -26,6 +26,7 @@ const getReviewWords = (query: Record<string, string>) =>
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY);
 
+/** lastReviewedAt 이 있으면 복습 상태 행도 함께 만든다. 없으면 새 단어다. */
 const insertWord = async ({
   userId = testUser.id,
   term = "apple",
@@ -33,6 +34,8 @@ const insertWord = async ({
   inBasket = false,
   createdAt = daysAgo(100),
   lastReviewedAt = null,
+  intervalDays = 1,
+  easeFactor = 2.5,
 }: {
   userId?: string;
   term?: string;
@@ -40,6 +43,8 @@ const insertWord = async ({
   inBasket?: boolean;
   createdAt?: Date;
   lastReviewedAt?: Date | null;
+  intervalDays?: number;
+  easeFactor?: number;
 } = {}) => {
   const [word] = await testDB
     .insert(words)
@@ -50,9 +55,21 @@ const insertWord = async ({
       inBasket,
       createdAt,
       updatedAt: createdAt,
-      lastReviewedAt,
     })
     .returning();
+
+  if (lastReviewedAt) {
+    await testDB.insert(wordReviewStates).values({
+      wordId: word!.id,
+      userId,
+      lastReviewedAt,
+      intervalDays,
+      easeFactor,
+      repetitions: 1,
+      reviewCount: 1,
+    });
+  }
+
   return word!;
 };
 
@@ -75,6 +92,105 @@ describe("GET /reviews/words", () => {
     // words 는 user 삭제 시 cascade 로 함께 삭제된다.
     await testDB.delete(user).where(inArray(user.id, userIds));
     await closeTestDB();
+  });
+
+  describe("source=recommended", () => {
+    it("경과 일수 / 권장 간격(priority)이 큰 순으로 반환하고, 새 단어는 priority 1 로 취급한다", async () => {
+      // priority = 10 / 2 = 5
+      const muchOverdue = await insertWord({
+        lastReviewedAt: daysAgo(10),
+        intervalDays: 2,
+      });
+      // priority = 1 / 10 = 0.1
+      const notYet = await insertWord({
+        lastReviewedAt: daysAgo(1),
+        intervalDays: 10,
+      });
+      // priority = 1
+      const newWord = await insertWord();
+      // priority = 3 / 1 = 3
+      const overdue = await insertWord({
+        lastReviewedAt: daysAgo(3),
+        intervalDays: 1,
+      });
+      await insertWord({ userId: otherUser.id });
+
+      const res = await getReviewWords({ source: "recommended" });
+
+      expect(res.status).toBe(200);
+      expect(await responseIds(res)).toEqual([
+        muchOverdue.id,
+        overdue.id,
+        newWord.id,
+        notYet.id,
+      ]);
+    });
+
+    it("priority 가 같으면 ease factor 가 낮은(어려운) 단어를 먼저 반환한다", async () => {
+      const lastReviewedAt = daysAgo(4);
+      const easy = await insertWord({
+        lastReviewedAt,
+        intervalDays: 2,
+        easeFactor: 2.8,
+        createdAt: daysAgo(50),
+      });
+      const hard = await insertWord({
+        lastReviewedAt,
+        intervalDays: 2,
+        easeFactor: 1.5,
+        createdAt: daysAgo(20),
+      });
+
+      const res = await getReviewWords({ source: "recommended" });
+
+      expect(res.status).toBe(200);
+      expect(await responseIds(res)).toEqual([hard.id, easy.id]);
+    });
+
+    it("limit 개수만큼 반환하고, 기본값은 20개다", async () => {
+      await Promise.all(Array.from({ length: 22 }, () => insertWord()));
+
+      const limited = await getReviewWords({
+        source: "recommended",
+        limit: "5",
+      });
+      const byDefault = await getReviewWords({ source: "recommended" });
+
+      expect(await responseIds(limited)).toHaveLength(5);
+      expect(await responseIds(byDefault)).toHaveLength(20);
+    });
+
+    it("SM-2 상태와 priority 를 함께 반환하고, 새 단어는 기본값을 반환한다", async () => {
+      const lastReviewedAt = daysAgo(6);
+      const reviewed = await insertWord({
+        lastReviewedAt,
+        intervalDays: 3,
+        easeFactor: 2.2,
+        createdAt: daysAgo(30),
+      });
+      const newWord = await insertWord({ createdAt: daysAgo(10) });
+
+      const res = await getReviewWords({ source: "recommended" });
+
+      expect(res.status).toBe(200);
+      const { data } = await res.json();
+      expect(data.items).toEqual([
+        expect.objectContaining({
+          id: reviewed.id,
+          lastReviewedAt: lastReviewedAt.toISOString(),
+          intervalDays: 3,
+          easeFactor: expect.closeTo(2.2, 5),
+          priority: expect.closeTo(2, 3),
+        }),
+        expect.objectContaining({
+          id: newWord.id,
+          lastReviewedAt: null,
+          intervalDays: 0,
+          easeFactor: 2.5,
+          priority: 1,
+        }),
+      ]);
+    });
   });
 
   describe("source=oldest", () => {
@@ -179,6 +295,10 @@ describe("GET /reviews/words", () => {
     ["source 가 누락된 경우", {}],
     ["source 가 허용되지 않은 값인 경우", { source: "unknown" }],
     ["limit 이 50을 초과하는 경우", { source: "oldest", limit: "51" }],
+    [
+      "source=recommended 에서 limit 이 50을 초과하는 경우",
+      { source: "recommended", limit: "51" },
+    ],
     ["preset 이 누락된 경우", { source: "preset" }],
     [
       "preset=week 에서 timezone 이 유효하지 않은 경우",
