@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import type { ReviewWordCardDto } from "@/shared/schemas/reviews";
 import {
   calculateSm2,
@@ -13,6 +14,18 @@ export const GRADE_LABELS: Record<ReviewGrade, string> = {
   HARD: "어려움",
   GOOD: "알맞음",
   EASY: "쉬움",
+};
+
+/**
+ * 평가별 색. 옅은 배경과 진한 강조색으로 의미(모름 → 쉬움)를 구분한다.
+ * 어려움은 형광펜 노랑이 글자색으로는 대비가 낮아 본문 색을 쓴다.
+ */
+const GRADE_STYLES: Record<ReviewGrade, string> = {
+  AGAIN:
+    "border-danger/30 bg-danger-wash text-danger hover:border-danger hover:bg-danger-wash hover:text-danger",
+  HARD: "border-mark-strong/50 bg-mark-wash text-foreground hover:border-mark-strong hover:bg-mark-wash hover:text-foreground",
+  GOOD: "border-interactive/30 bg-interactive-wash text-interactive hover:border-interactive hover:bg-interactive-wash hover:text-interactive",
+  EASY: "border-success/30 bg-success-wash text-success hover:border-success hover:bg-success-wash hover:text-success",
 };
 
 /** 권장 간격(일)을 짧은 문구로 표시한다. */
@@ -57,19 +70,18 @@ export function GradeButtons({
       {REVIEW_GRADES.map((grade, index) => (
         <Button
           key={grade}
-          variant={grade === "GOOD" ? "primary" : "secondary"}
+          variant="ghost"
           aria-keyshortcuts={String(index + 1)}
           aria-label={`${GRADE_LABELS[grade]}, 다음 권장 복습 ${intervals[grade]} 후`}
-          className="h-auto flex-col gap-0.5 py-2"
+          className={cn("h-auto flex-col gap-1 border py-2.5", GRADE_STYLES[grade])}
           onClick={() => onGrade(grade)}
         >
-          <span className="flex items-center gap-1.5">
-            <kbd className="hidden font-sans text-caption opacity-60 sm:inline">
-              {index + 1}
-            </kbd>
+          <span className="text-body font-semibold tabular-nums">
+            {intervals[grade]}
+          </span>
+          <span className="text-caption font-normal opacity-80">
             {GRADE_LABELS[grade]}
           </span>
-          <span className="text-caption opacity-75">{intervals[grade]}</span>
         </Button>
       ))}
     </div>
