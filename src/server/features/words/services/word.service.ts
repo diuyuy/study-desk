@@ -30,7 +30,7 @@ export function mapWord({
   createdAt,
   updatedAt,
   lastReviewedAt,
-}: typeof words.$inferSelect): WordDto {
+}: typeof words.$inferSelect & { lastReviewedAt: Date | null }): WordDto {
   return {
     id,
     term,
@@ -90,7 +90,8 @@ export async function createWord(
     throw new CommonHttpException(RESPONSE_STATUS.INTERNAL_SERVER_ERROR);
   }
 
-  return mapWord(word);
+  // 새로 만든 단어는 복습 이력이 없다.
+  return mapWord({ ...word, lastReviewedAt: null });
 }
 
 export async function updateWord(

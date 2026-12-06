@@ -6,9 +6,17 @@ import type {
   GetReviewNotesResponseDto,
   GetReviewWordCardsQueryDto,
   GetReviewWordCardsResponseDto,
+  GetReviewWordListQueryDto,
   GetReviewWordsResponseDto,
   PostReviewNoteCompleteResponseDto,
+  PostReviewWordCompleteRequestDto,
+  PostReviewWordCompleteResponseDto,
 } from "@/shared/schemas/reviews";
+import {
+  calculateSm2,
+  getElapsedDays,
+  INITIAL_SM2_STATE,
+} from "@/shared/utils/sm2";
 import type { DBType } from "@/types/db-type";
 import * as reviewRepository from "../repositories/review.repository";
 
@@ -40,7 +48,7 @@ export async function getReviewNotes(
 export async function getReviewWords(
   db: DBType,
   userId: string,
-  query: GetReviewListQueryDto,
+  query: GetReviewWordListQueryDto,
 ): Promise<GetReviewWordsResponseDto["data"]> {
   const words = await reviewRepository.selectReviewWords(db, userId, query);
 
@@ -63,26 +71,75 @@ export async function getReviewWordCards(
   return { items };
 }
 
-export async function completeReview(
+export async function completeNoteReview(
   db: DBType,
   userId: string,
-  target: "note" | "word",
   id: string,
 ): Promise<PostReviewNoteCompleteResponseDto["data"]> {
-  const item = await reviewRepository.updateLastReviewedAt(
-    db,
-    target,
-    userId,
-    id,
-  );
+  const item = await reviewRepository.updateNoteLastReviewedAt(db, userId, id);
 
   if (!item?.lastReviewedAt) {
-    throw new CommonHttpException(
-      target === "note"
-        ? RESPONSE_STATUS.NOTE_NOT_FOUND
-        : RESPONSE_STATUS.WORD_NOT_FOUND,
-    );
+    throw new CommonHttpException(RESPONSE_STATUS.NOTE_NOT_FOUND);
   }
 
   return { id: item.id, lastReviewedAt: item.lastReviewedAt.toISOString() };
+}
+
+export async function completeWordReview(
+  db: DBType,
+  userId: string,
+  id: string,
+  { grade }: PostReviewWordCompleteRequestDto,
+): Promise<PostReviewWordCompleteResponseDto["data"]> {
+  return db.transaction(async (tx) => {
+    const row = await reviewRepository.selectWordReviewStateForUpdate(
+      tx,
+      userId,
+      id,
+    );
+
+    if (!row) {
+      throw new CommonHttpException(RESPONSE_STATUS.WORD_NOT_FOUND);
+    }
+
+    const now = new Date();
+    const prev = row.state ?? INITIAL_SM2_STATE;
+    const elapsedDays = getElapsedDays(row.state?.lastReviewedAt ?? null, now);
+    const next = calculateSm2(prev, grade, elapsedDays);
+
+    const state = await reviewRepository.upsertWordReviewState(tx, {
+      wordId: id,
+      userId,
+      easeFactor: next.easeFactor,
+      intervalDays: next.intervalDays,
+      repetitions: next.repetitions,
+      lapses: (row.state?.lapses ?? 0) + (next.lapsed ? 1 : 0),
+      reviewCount: (row.state?.reviewCount ?? 0) + 1,
+      lastGrade: grade,
+      lastReviewedAt: now,
+    });
+
+    await reviewRepository.insertWordReviewLog(tx, {
+      wordId: id,
+      userId,
+      grade,
+      easeFactorBefore: prev.easeFactor,
+      easeFactorAfter: next.easeFactor,
+      intervalDaysBefore: prev.intervalDays,
+      intervalDaysAfter: next.intervalDays,
+      elapsedDays,
+      reviewedAt: now,
+    });
+
+    return {
+      id,
+      grade,
+      lastReviewedAt: now.toISOString(),
+      easeFactor: state.easeFactor,
+      intervalDays: state.intervalDays,
+      repetitions: state.repetitions,
+      lapses: state.lapses,
+      reviewCount: state.reviewCount,
+    };
+  });
 }

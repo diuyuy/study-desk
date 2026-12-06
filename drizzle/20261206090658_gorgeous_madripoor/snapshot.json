@@ -1,0 +1,811 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "56de29f3-a2b1-48a4-8e9a-eaf0d2def01c",
+  "prevIds": [
+    "6e83b893-b566-4055-b50d-53d42392cd1b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "review_grade"
+      ],
+      "writes": [
+        "s|enum|public.review_grade",
+        "n|enum|public.review_grade",
+        "e|enum|public.review_grade",
+        "n|type|public.review_grade"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "word_review_logs"
+      ],
+      "writes": [
+        "s|tbl|public.word_review_logs",
+        "n|tbl|public.word_review_logs",
+        "e|tbl|public.word_review_logs",
+        "n|rel|public.word_review_logs",
+        "n|type|public.word_review_logs",
+        "n|rel|public.word_review_logs_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.review_grade"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "word_review_states"
+      ],
+      "writes": [
+        "s|tbl|public.word_review_states",
+        "n|tbl|public.word_review_states",
+        "e|tbl|public.word_review_states",
+        "n|rel|public.word_review_states",
+        "n|type|public.word_review_states",
+        "n|rel|public.word_review_states_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.review_grade"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "words",
+        "last_reviewed_at"
+      ],
+      "writes": [
+        "s|col|public.words.last_reviewed_at",
+        "n|col|public.words.last_reviewed_at",
+        "e|col|public.words.last_reviewed_at"
+      ],
+      "reads": [
+        "n|tbl|public.words",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "word_review_logs",
+        "word_review_logs_user_id_reviewed_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.word_review_logs_user_id_reviewed_at_idx",
+        "n|idx|public.word_review_logs_user_id_reviewed_at_idx",
+        "e|idx|public.word_review_logs_user_id_reviewed_at_idx",
+        "n|rel|public.word_review_logs_user_id_reviewed_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.word_review_logs",
+        "n|sch|public",
+        "n|col|public.word_review_logs.user_id",
+        "n|col|public.word_review_logs.reviewed_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "word_review_logs",
+        "word_review_logs_word_id_reviewed_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.word_review_logs_word_id_reviewed_at_idx",
+        "n|idx|public.word_review_logs_word_id_reviewed_at_idx",
+        "e|idx|public.word_review_logs_word_id_reviewed_at_idx",
+        "n|rel|public.word_review_logs_word_id_reviewed_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.word_review_logs",
+        "n|sch|public",
+        "n|col|public.word_review_logs.word_id",
+        "n|col|public.word_review_logs.reviewed_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "word_review_states",
+        "word_review_states_user_id_last_reviewed_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.word_review_states_user_id_last_reviewed_at_idx",
+        "n|idx|public.word_review_states_user_id_last_reviewed_at_idx",
+        "e|idx|public.word_review_states_user_id_last_reviewed_at_idx",
+        "n|rel|public.word_review_states_user_id_last_reviewed_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.word_review_states",
+        "n|sch|public",
+        "n|col|public.word_review_states.user_id",
+        "n|col|public.word_review_states.last_reviewed_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "word_review_logs"
+      ],
+      "writes": [
+        "s|fk|public.word_review_logs.word_review_logs_word_id_words_id_fkey",
+        "n|fk|public.word_review_logs.word_review_logs_word_id_words_id_fkey",
+        "e|fk|public.word_review_logs.word_review_logs_word_id_words_id_fkey",
+        "n|con|public.word_review_logs.word_review_logs_word_id_words_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.word_review_logs",
+        "n|sch|public",
+        "n|tbl|public.words",
+        "n|sch|public",
+        "n|col|public.word_review_logs.word_id",
+        "n|col|public.words.id",
+        "e|uniqueness|public.words.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "word_review_logs"
+      ],
+      "writes": [
+        "s|fk|public.word_review_logs.word_review_logs_user_id_user_id_fkey",
+        "n|fk|public.word_review_logs.word_review_logs_user_id_user_id_fkey",
+        "e|fk|public.word_review_logs.word_review_logs_user_id_user_id_fkey",
+        "n|con|public.word_review_logs.word_review_logs_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.word_review_logs",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.word_review_logs.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "word_review_states"
+      ],
+      "writes": [
+        "s|fk|public.word_review_states.word_review_states_word_id_words_id_fkey",
+        "n|fk|public.word_review_states.word_review_states_word_id_words_id_fkey",
+        "e|fk|public.word_review_states.word_review_states_word_id_words_id_fkey",
+        "n|con|public.word_review_states.word_review_states_word_id_words_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.word_review_states",
+        "n|sch|public",
+        "n|tbl|public.words",
+        "n|sch|public",
+        "n|col|public.word_review_states.word_id",
+        "n|col|public.words.id",
+        "e|uniqueness|public.words.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "word_review_states"
+      ],
+      "writes": [
+        "s|fk|public.word_review_states.word_review_states_user_id_user_id_fkey",
+        "n|fk|public.word_review_states.word_review_states_user_id_user_id_fkey",
+        "e|fk|public.word_review_states.word_review_states_user_id_user_id_fkey",
+        "n|con|public.word_review_states.word_review_states_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.word_review_states",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.word_review_states.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "word_review_logs",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "word_review_states",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "review_grade",
+        "values": [
+          "AGAIN",
+          "HARD",
+          "GOOD",
+          "EASY"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "word_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "grade",
+        "type": "review_grade",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "ease_factor_before",
+        "type": "real",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "ease_factor_after",
+        "type": "real",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "interval_days_before",
+        "type": "real",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "interval_days_after",
+        "type": "real",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "elapsed_days",
+        "type": "real",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "reviewed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "word_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "ease_factor",
+        "type": "real",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "2.5",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "interval_days",
+        "type": "real",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "repetitions",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "lapses",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "review_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "last_grade",
+        "type": "review_grade",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "last_reviewed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "word_review_logs_user_id_reviewed_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "reviewed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "word_review_logs_word_id_reviewed_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "word_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "reviewed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "word_review_states_user_id_last_reviewed_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "last_reviewed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "word_review_logs_word_id_words_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "word_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "words",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "word_review_logs_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "word_review_states_word_id_words_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "word_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "words",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "word_review_states_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_logs",
+        "name": "word_review_logs_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "word_review_states",
+        "name": "word_review_states_pkey",
+        "columns": [
+          "word_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"words\",\"last_reviewed_at\"]"
+    }
+  ]
+}

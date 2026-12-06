@@ -1,3 +1,4 @@
+import { REVIEW_GRADES } from "@/shared/utils/sm2";
 import z from "zod";
 
 export {
@@ -31,6 +32,22 @@ export const GetReviewListQuerySchema = z.discriminatedUnion("source", [
   }),
 ]);
 
+/** 단어 탭 전용 source. 노트에는 SM-2 상태가 없으므로 "recommended" 는 단어에서만 쓴다. */
+export const ReviewWordSourceSchema = z.enum([
+  ...ReviewSourceSchema.options,
+  "recommended",
+]);
+
+export const GetReviewWordListQuerySchema = z.discriminatedUnion("source", [
+  ...GetReviewListQuerySchema.options,
+  z.object({
+    source: z.literal(ReviewWordSourceSchema.enum.recommended),
+    limit: ReviewLimitSchema.default(20),
+  }),
+]);
+
+export const ReviewGradeSchema = z.enum(REVIEW_GRADES);
+
 export const ReviewNoteItemSchema = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -47,6 +64,10 @@ export const ReviewWordItemSchema = z.object({
   inBasket: z.boolean(),
   createdAt: z.iso.datetime(),
   lastReviewedAt: z.iso.datetime().nullable(),
+  easeFactor: z.number(),
+  intervalDays: z.number(),
+  /** 경과 일수 / 권장 간격. 1 이상이면 복습 시기가 지났다는 뜻이며, 새 단어는 1. */
+  priority: z.number(),
 });
 
 export const ReviewCompleteResponseDataSchema = IdParamSchema.extend({
@@ -57,5 +78,10 @@ export type IdParamDto = z.infer<typeof IdParamSchema>;
 export type ReviewSourceDto = z.infer<typeof ReviewSourceSchema>;
 export type ReviewPresetDto = z.infer<typeof ReviewPresetSchema>;
 export type GetReviewListQueryDto = z.infer<typeof GetReviewListQuerySchema>;
+export type ReviewWordSourceDto = z.infer<typeof ReviewWordSourceSchema>;
+export type GetReviewWordListQueryDto = z.infer<
+  typeof GetReviewWordListQuerySchema
+>;
+export type ReviewGradeDto = z.infer<typeof ReviewGradeSchema>;
 export type ReviewNoteItemDto = z.infer<typeof ReviewNoteItemSchema>;
 export type ReviewWordItemDto = z.infer<typeof ReviewWordItemSchema>;
