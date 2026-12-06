@@ -65,7 +65,18 @@ export async function getReviewWordCards(
   const wordsById = new Map(words.map((word) => [word.id, word]));
   const items = ids.flatMap((id) => {
     const word = wordsById.get(id);
-    return word ? [mapWord(word)] : [];
+    if (!word) return [];
+
+    const { easeFactor, intervalDays, repetitions } = word;
+    return [
+      {
+        ...mapWord(word),
+        reviewState:
+          easeFactor === null || intervalDays === null || repetitions === null
+            ? null
+            : { easeFactor, intervalDays, repetitions },
+      },
+    ];
   });
 
   return { items };

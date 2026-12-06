@@ -10,21 +10,37 @@ import {
 } from "@/components/ui";
 import {
   REVIEW_LIMIT_OPTIONS,
+  type ReviewTab,
   useReview,
 } from "@/features/review/review-store";
 import { ReviewPresetSchema } from "@/shared/schemas/reviews";
 import { useId } from "react";
 
-const modes = {
-  oldest: "오래된 순",
-  preset: "프리셋",
-  basket: "복습 바구니",
-} as const;
+const noteModes = [
+  { key: "oldest", label: "오래된 순" },
+  { key: "preset", label: "프리셋" },
+  { key: "basket", label: "복습 바구니" },
+] as const;
 
-/** 조회 방식(오래된 순·프리셋·바구니)과 방식별 세부 조건 */
+const wordModes = [{ key: "recommended", label: "추천" }, ...noteModes] as const;
+
+type ReviewMode = (typeof wordModes)[number]["key"];
+
+function setSource(tab: ReviewTab, source: ReviewMode) {
+  useReview.setState((state) => ({
+    sources:
+      tab === "words"
+        ? { ...state.sources, words: source }
+        : source === "recommended"
+          ? state.sources
+          : { ...state.sources, notes: source },
+  }));
+}
+
+/** 조회 방식(추천·오래된 순·프리셋·바구니)과 방식별 세부 조건 */
 export function ReviewFilter() {
   const tab = useReview((state) => state.tab);
-  const source = useReview((state) => state.source);
+  const source = useReview((state) => state.sources[state.tab]);
   const preset = useReview((state) => state.preset);
   const limit = useReview((state) => state.limits[state.tab]);
   const limitId = useId();
@@ -37,19 +53,25 @@ export function ReviewFilter() {
       className="space-y-4 rounded-xl border border-border bg-surface p-4"
     >
       <div className="flex flex-wrap gap-1">
-        {(Object.keys(modes) as (keyof typeof modes)[]).map((key) => (
+        {(isWords ? wordModes : noteModes).map(({ key, label }) => (
           <Button
             key={key}
             size="sm"
             aria-pressed={source === key}
             variant={source === key ? "primary" : "ghost"}
-            onClick={() => useReview.setState({ source: key })}
+            onClick={() => setSource(tab, key)}
           >
-            {modes[key]}
+            {label}
           </Button>
         ))}
       </div>
-      {source === "oldest" && (
+      {source === "recommended" && (
+        <p className="text-small text-foreground-muted">
+          복습 시기가 지난 단어부터 보여줘요. 정해진 할당량은 없으니 원하는 만큼만
+          복습하세요.
+        </p>
+      )}
+      {(source === "oldest" || source === "recommended") && (
         <div className="flex items-center gap-3 text-small">
           <label htmlFor={limitId}>조회 개수</label>
           <Select

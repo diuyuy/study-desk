@@ -1,9 +1,11 @@
 import type {
   GetReviewListQuerySchema,
+  GetReviewWordListQuerySchema,
   GetReviewNotesResponseDto,
   GetReviewWordCardsResponseDto,
   GetReviewWordsResponseDto,
   PostReviewNoteCompleteResponseDto,
+  PostReviewWordCompleteRequestDto,
   PostReviewWordCompleteResponseDto,
 } from "@/shared/schemas/reviews";
 import { request } from "@/lib/api-request";
@@ -15,6 +17,9 @@ const REVIEWS_API_URL = "/api/reviews";
 
 // 요청 값은 서버에서 기본값/정규화가 적용되기 전의 입력 타입을 사용한다.
 export type GetReviewListParams = z.input<typeof GetReviewListQuerySchema>;
+export type GetReviewWordListParams = z.input<
+  typeof GetReviewWordListQuerySchema
+>;
 
 const getBrowserTimezone = () => {
   try {
@@ -24,11 +29,14 @@ const getBrowserTimezone = () => {
   }
 };
 
-const toReviewListSearchParams = (params: GetReviewListParams) => {
+const toReviewListSearchParams = (
+  params: GetReviewListParams | GetReviewWordListParams,
+) => {
   const searchParams = new URLSearchParams({ source: params.source });
 
   switch (params.source) {
     case "oldest":
+    case "recommended":
       if (params.limit !== undefined) {
         searchParams.set("limit", String(params.limit));
       }
@@ -51,7 +59,7 @@ export const getReviewNotes = (params: GetReviewListParams) =>
     `${REVIEWS_API_URL}/notes?${toReviewListSearchParams(params)}`,
   );
 
-export const getReviewWords = (params: GetReviewListParams) =>
+export const getReviewWords = (params: GetReviewWordListParams) =>
   request<GetReviewWordsResponseDto>(
     `${REVIEWS_API_URL}/words?${toReviewListSearchParams(params)}`,
   );
@@ -70,8 +78,12 @@ export const completeNoteReview = (id: string) =>
     { method: "POST" },
   );
 
-export const completeWordReview = (id: string) =>
+export type CompleteWordReviewParams = PostReviewWordCompleteRequestDto & {
+  id: string;
+};
+
+export const completeWordReview = ({ id, grade }: CompleteWordReviewParams) =>
   request<PostReviewWordCompleteResponseDto>(
     `${REVIEWS_API_URL}/words/${id}/complete`,
-    { method: "POST" },
+    { method: "POST", body: JSON.stringify({ grade }) },
   );

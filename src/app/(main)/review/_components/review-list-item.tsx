@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui";
 import {
   toggleSelectedWords,
   useReview,
@@ -65,10 +66,13 @@ function ItemBody({ item }: { item: ReviewListItem }) {
           {item.detail}
         </span>
       </span>
-      <span className="max-w-24 text-right text-xs text-foreground-muted sm:max-w-none">
+      <span className="flex max-w-24 flex-col items-end gap-1 text-right text-xs text-foreground-muted sm:max-w-none">
+        {item.status && (
+          <Badge tone={item.status.tone}>{item.status.label}</Badge>
+        )}
         {item.lastReviewedAt
           ? `마지막 복습 ${formatDate(item.lastReviewedAt)}`
-          : "복습한 적 없음"}
+          : !item.status && "복습한 적 없음"}
       </span>
     </>
   );

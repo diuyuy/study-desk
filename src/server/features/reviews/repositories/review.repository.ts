@@ -183,6 +183,9 @@ export function selectReviewWordCards(
     .select({
       ...getColumns(words),
       lastReviewedAt: wordReviewStates.lastReviewedAt,
+      easeFactor: wordReviewStates.easeFactor,
+      intervalDays: wordReviewStates.intervalDays,
+      repetitions: wordReviewStates.repetitions,
     })
     .from(words)
     .leftJoin(wordReviewStates, eq(wordReviewStates.wordId, words.id))

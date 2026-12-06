@@ -3,6 +3,7 @@
 import type {
   ReviewPresetDto,
   ReviewSourceDto,
+  ReviewWordSourceDto,
 } from "@/shared/schemas/reviews";
 import { create } from "zustand";
 
@@ -11,7 +12,13 @@ export type SelectedWord = { id: string; term: string };
 
 export type ReviewTab = "notes" | "words";
 
-/** 탭별로 "오래된 순" 조회 시 고를 수 있는 개수. 기본값은 store 초기값(limits)을 따른다. */
+/** 탭별 조회 방식. "추천"은 SM-2 상태가 있는 단어 탭에서만 쓸 수 있다. */
+export type ReviewSources = {
+  notes: ReviewSourceDto;
+  words: ReviewWordSourceDto;
+};
+
+/** 탭별로 "오래된 순"·"추천" 조회 시 고를 수 있는 개수. 기본값은 store 초기값(limits)을 따른다. */
 export const REVIEW_LIMIT_OPTIONS: Record<ReviewTab, number[]> = {
   notes: [3, 5, 10, 20],
   words: [15, 20, 30, 40],
@@ -19,16 +26,17 @@ export const REVIEW_LIMIT_OPTIONS: Record<ReviewTab, number[]> = {
 
 type ReviewState = {
   tab: ReviewTab;
-  source: ReviewSourceDto;
+  /** 조회 방식. 탭마다 따로 기억한다. */
+  sources: ReviewSources;
   preset: ReviewPresetDto;
-  /** "오래된 순" 조회 개수. 탭마다 따로 기억한다. */
+  /** "오래된 순"·"추천" 조회 개수. 탭마다 따로 기억한다. */
   limits: Record<ReviewTab, number>;
   selected: SelectedWord[];
 };
 
 export const useReview = create<ReviewState>(() => ({
   tab: "notes",
-  source: "oldest",
+  sources: { notes: "oldest", words: "recommended" },
   preset: "week",
   limits: { notes: 5, words: 20 },
   selected: [],
