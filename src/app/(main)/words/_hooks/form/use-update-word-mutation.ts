@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateWord, type UpdateWordParams } from "../_apis/word.api";
-import { wordQueryKeys } from "./word-query-keys";
+import { updateWord, type UpdateWordParams } from "../../_apis/word.api";
+import { wordQueryKeys } from "../word-query-keys";
 
 type UpdateWordVariables = {
   id: string;

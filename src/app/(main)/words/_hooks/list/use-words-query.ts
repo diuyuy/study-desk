@@ -1,9 +1,9 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { getWords, type GetWordsParams } from "../_apis/word.api";
-import { WORD_STALE_TIME, wordQueryKeys } from "./word-query-keys";
-import { WORD_PAGE_SIZE, type WordFilters } from "./word-utils";
+import { getWords, type GetWordsParams } from "../../_apis/word.api";
+import { WORD_STALE_TIME, wordQueryKeys } from "../word-query-keys";
+import { WORD_PAGE_SIZE, type WordFilters } from "../word-utils";
 
 /** URL 필터(useWordFilters)를 API 요청 파라미터로 변환한다. */
 export const toGetWordsParams = ({

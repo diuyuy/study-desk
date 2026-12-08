@@ -1,11 +1,7 @@
 "use client";
 
 import { Button, Modal } from "@/components/ui";
-import type { WordDto } from "@/shared/schemas/words";
-
-/** 상세에서 한 단어를 지우거나, 선택 모드에서 여러 단어를 한꺼번에 지운다. */
-export type DeleteWordTarget =
-  { kind: "single"; word: WordDto } | { kind: "bulk"; ids: string[] };
+import type { DeleteWordTarget } from "../_hooks/delete/use-word-delete";
 
 type DeleteWordModalProps = {
   target: DeleteWordTarget | null;

@@ -8,7 +8,7 @@ import {
   parsePage,
   type WordFilters,
   type WordSort,
-} from "./word-utils";
+} from "../word-utils";
 
 type HistoryMode = "push" | "replace";
 
@@ -31,6 +31,7 @@ export function useWordFilters() {
 
   const filters = useMemo<WordFilters>(() => {
     const sort = searchParams.get("sort");
+
     return {
       q: searchParams.get("q") ?? "",
       tags: searchParams.getAll("tag"),
@@ -51,6 +52,7 @@ export function useWordFilters() {
         }
 
         params.delete(key);
+
         for (const tag of value ?? []) params.append(key, tag);
       }
 
