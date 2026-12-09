@@ -42,6 +42,11 @@ export const useReview = create<ReviewState>(() => ({
   selected: [],
 }));
 
+/** 선택 목록을 비운다. store 는 클라이언트 내비게이션 동안 유지되므로 복습을 마치면 직접 초기화해야 한다. */
+export function clearSelectedWords() {
+  useReview.setState({ selected: [] });
+}
+
 /** 단어들을 선택 목록에 추가(on)하거나 제거한다. 이미 선택된 단어는 중복으로 담지 않는다. */
 export function toggleSelectedWords(words: SelectedWord[], on: boolean) {
   const ids = words.map((word) => word.id);
