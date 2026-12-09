@@ -2,21 +2,21 @@
 
 import { toast } from "@/components/ui";
 import { useState } from "react";
-import type { NotePatch } from "../_components/note-detail";
-import type { DeleteTarget, MoveRequest } from "../_components/note-explorer";
-import { folderAt, movedFolderPath } from "../_lib/move-entry";
-import type { NoteTree } from "../_lib/note-tree";
-import { uniqueFolderName } from "../_lib/unique-folder-name";
+import type { NotePatch } from "../../_components/note-detail";
+import type { DeleteTarget, MoveRequest } from "../../_components/note-explorer";
+import { folderAt, movedFolderPath } from "../../_lib/move-entry";
+import type { NoteTree } from "../../_lib/note-tree";
+import { uniqueFolderName } from "../../_lib/unique-folder-name";
 import { useBatchDeleteMutation } from "./use-batch-delete-mutation";
 import { useBatchMoveMutation } from "./use-batch-move-mutation";
 import { useCreateFolderMutation } from "./use-create-folder-mutation";
 import { useCreateNoteMutation } from "./use-create-note-mutation";
 import { useDeleteFolderMutation } from "./use-delete-folder-mutation";
 import { useDeleteNoteMutation } from "./use-delete-note-mutation";
-import type { FolderExpansion } from "./use-folder-expansion";
+import type { FolderExpansion } from "../view/use-folder-expansion";
 import { useMoveFolderMutation } from "./use-move-folder-mutation";
 import { useMoveNoteMutation } from "./use-move-note-mutation";
-import type { OpenNote } from "./use-open-note";
+import type { OpenNote } from "../view/use-open-note";
 import { useRenameFolderMutation } from "./use-rename-folder-mutation";
 import { useUpdateNoteBasketMutation } from "./use-update-note-basket-mutation";
 import { useUpdateNoteMutation } from "./use-update-note-mutation";

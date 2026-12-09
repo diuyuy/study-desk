@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { isPathPrefix, rebasePath } from "../_lib/move-entry";
+import { isPathPrefix, rebasePath } from "../../_lib/move-entry";
 
 /** 탐색기 폴더의 펼침 상태. 폴더 경로(`JSON.stringify(path)`)를 키로 저장한다. */
 export function useFolderExpansion() {

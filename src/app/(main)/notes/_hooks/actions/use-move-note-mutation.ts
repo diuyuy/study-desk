@@ -1,14 +1,14 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { moveNote } from "../_apis/note.api";
+import { moveNote } from "../../_apis/note.api";
 import {
   restoreNoteTree,
   setNoteData,
   setNoteTreeData,
   snapshotNoteTree,
-} from "./note-cache";
-import { noteQueryKeys } from "./note-query-keys";
+} from "../note-cache";
+import { noteQueryKeys } from "../note-query-keys";
 
 type MoveNoteVariables = {
   id: string;

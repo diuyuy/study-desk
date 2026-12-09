@@ -1,7 +1,7 @@
 "use client";
 
 import { EXPLORER_WIDTH } from "@/lib/note-explorer-state";
-import type { useResizableWidth } from "../_hooks/use-resizable-width";
+import type { useResizableWidth } from "../_hooks/explorer/use-resizable-width";
 
 type ResizeHandleProps = {
   width: number;

@@ -1,15 +1,15 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateNoteBasket } from "../_apis/note.api";
+import { updateNoteBasket } from "../../_apis/note.api";
 import {
   type NoteData,
   restoreNoteTree,
   setNoteData,
   setNoteTreeData,
   snapshotNoteTree,
-} from "./note-cache";
-import { noteQueryKeys } from "./note-query-keys";
+} from "../note-cache";
+import { noteQueryKeys } from "../note-query-keys";
 
 type UpdateNoteBasketVariables = {
   id: string;

@@ -2,11 +2,11 @@
 
 import { FilePlus, FolderPlus, NotebookPen, Search } from "lucide-react";
 import { useMemo, useRef } from "react";
-import { useDeleteRequest } from "../../_hooks/use-delete-request";
-import { useEntrySelection } from "../../_hooks/use-entry-selection";
-import { useExplorerSearch } from "../../_hooks/use-explorer-search";
-import { useResizableWidth } from "../../_hooks/use-resizable-width";
-import { useSelectionEscape } from "../../_hooks/use-selection-escape";
+import { useDeleteRequest } from "../../_hooks/explorer/use-delete-request";
+import { useEntrySelection } from "../../_hooks/explorer/use-entry-selection";
+import { useExplorerSearch } from "../../_hooks/explorer/use-explorer-search";
+import { useResizableWidth } from "../../_hooks/explorer/use-resizable-width";
+import { useSelectionEscape } from "../../_hooks/explorer/use-selection-escape";
 import type { MoveRequest } from "../../_lib/drag-drop";
 import { noteKey, topLevelSelection } from "../../_lib/entry-selection";
 import type { NoteEntry } from "../../_lib/note-tree";

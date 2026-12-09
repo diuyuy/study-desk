@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { DeleteTarget } from "../_components/delete-dialog";
+import type { DeleteTarget } from "../../_components/delete-dialog";
 
 /**
  * 삭제 확인 창의 대상. 취소하면 확인 창을 띄운 항목 버튼으로 포커스를 되돌린다.

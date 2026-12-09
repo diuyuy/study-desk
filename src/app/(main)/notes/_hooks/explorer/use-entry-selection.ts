@@ -6,8 +6,8 @@ import {
   type EntryKey,
   rangeBetween,
   visibleOrder,
-} from "../_lib/entry-selection";
-import type { NoteEntry } from "../_lib/note-tree";
+} from "../../_lib/entry-selection";
+import type { NoteEntry } from "../../_lib/note-tree";
 
 type SelectionState = {
   selected: ReadonlySet<EntryKey>;

@@ -1,8 +1,8 @@
 "use client";
 
 import { ApiError } from "@/lib/api-request";
-import { useNoteQuery } from "@/app/(main)/notes/_hooks/use-note-query";
-import { useNoteTreeQuery } from "@/app/(main)/notes/_hooks/use-note-tree-query";
+import { useNoteQuery } from "@/app/(main)/notes/_hooks/queries/use-note-query";
+import { useNoteTreeQuery } from "@/app/(main)/notes/_hooks/queries/use-note-tree-query";
 import {
   Button,
   buttonStyles,

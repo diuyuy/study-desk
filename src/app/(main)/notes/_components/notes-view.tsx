@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { useFolderExpansion } from "../_hooks/use-folder-expansion";
-import { useNoteActions } from "../_hooks/use-note-actions";
-import { useNoteQuery } from "../_hooks/use-note-query";
-import { useNoteTreeQuery } from "../_hooks/use-note-tree-query";
-import { useOpenNote } from "../_hooks/use-open-note";
+import { useFolderExpansion } from "../_hooks/view/use-folder-expansion";
+import { useNoteActions } from "../_hooks/actions/use-note-actions";
+import { useNoteQuery } from "../_hooks/queries/use-note-query";
+import { useNoteTreeQuery } from "../_hooks/queries/use-note-tree-query";
+import { useOpenNote } from "../_hooks/view/use-open-note";
 import { buildNoteTree } from "../_lib/note-tree";
 import { NoteDetailPane } from "./note-detail-pane";
 import { NoteExplorer, type NoteSelection } from "./note-explorer";

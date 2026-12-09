@@ -2,14 +2,14 @@
 
 import type { BatchMoveEntriesRequestDto } from "@/shared/schemas/notes";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { batchMoveEntries } from "../_apis/note.api";
+import { batchMoveEntries } from "../../_apis/note.api";
 import {
   restoreNoteTree,
   setNoteData,
   setNoteTreeData,
   snapshotNoteTree,
-} from "./note-cache";
-import { noteQueryKeys } from "./note-query-keys";
+} from "../note-cache";
+import { noteQueryKeys } from "../note-query-keys";
 
 /**
  * 여러 노트·폴더를 한 폴더(targetFolderId 가 null 이면 루트)로 옮긴다.

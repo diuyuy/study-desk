@@ -1,5 +1,5 @@
 import { useEditorState, type Editor } from "@tiptap/react";
-import { editorViewport } from "../_lib/editor-viewport";
+import { editorViewport } from "../../_lib/editor-viewport";
 
 export type TocItem = { level: number; text: string; pos: number };
 

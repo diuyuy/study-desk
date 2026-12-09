@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { renameFolder } from "../_apis/folder.api";
-import { setNoteTreeData } from "./note-cache";
+import { renameFolder } from "../../_apis/folder.api";
+import { setNoteTreeData } from "../note-cache";
 
 type RenameFolderVariables = {
   id: string;

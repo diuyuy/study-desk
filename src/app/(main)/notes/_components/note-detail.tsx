@@ -20,7 +20,7 @@ import {
 } from "react";
 import { Button, Skeleton, toast } from "@/components/ui";
 import type { NoteContentDto, NoteDto } from "@/shared/schemas/notes";
-import { useAutoSave, type SaveStatus } from "../_hooks/use-auto-save";
+import { useAutoSave, type SaveStatus } from "../_hooks/editor/use-auto-save";
 import {
   captureViewportAnchor,
   restoreViewportAnchor,

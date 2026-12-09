@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateNote, type UpdateNoteParams } from "../_apis/note.api";
-import { setNoteData, setNoteTreeData } from "./note-cache";
+import { updateNote, type UpdateNoteParams } from "../../_apis/note.api";
+import { setNoteData, setNoteTreeData } from "../note-cache";
 
 type UpdateNoteVariables = {
   id: string;

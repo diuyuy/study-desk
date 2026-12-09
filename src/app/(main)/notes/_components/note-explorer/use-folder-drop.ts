@@ -2,7 +2,7 @@
 
 import { useDroppable } from "@dnd-kit/react";
 import { useEffect } from "react";
-import { useDropHighlight } from "../../_hooks/use-drop-highlight";
+import { useDropHighlight } from "../../_hooks/explorer/use-drop-highlight";
 import {
   canAcceptFolderDrop,
   type DragData,
