@@ -3,6 +3,7 @@ import type { ReviewWordCardDto } from "@/shared/schemas/reviews";
 import { REVIEW_GRADES, type ReviewGrade } from "@/shared/utils/sm2";
 import { useCompleteWordReviewMutation } from "@/app/(main)/review/_hooks/use-complete-word-review-mutation";
 import { Button, toast } from "@/components/ui";
+import { clearSelectedWords } from "@/features/review/review-store";
 import { BackLink } from "./back-link";
 import { Flashcard } from "./flashcard";
 import { GRADE_LABELS, GradeButtons } from "./grade-buttons";
@@ -32,6 +33,8 @@ export function Cards({ deck }: { deck: ReviewWordCardDto[] }) {
     setResults((current) => ({ ...current, [grade]: current[grade] + 1 }));
     setFlipped(false);
     setIndex(index + 1);
+    // 세션을 끝까지 마쳤을 때만 선택을 비운다. 도중에 나가면 선택을 남겨 다시 시작할 수 있게 한다.
+    if (index + 1 === deck.length) clearSelectedWords();
   }
 
   // 뒷면이 보일 때 숫자키 1~4 로 평가한다.

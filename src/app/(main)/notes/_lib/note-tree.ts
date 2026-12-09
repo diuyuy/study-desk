@@ -39,12 +39,14 @@ export function buildNoteTree({ folders, notes }: NoteTreeData): NoteTree {
       { folder: folder.name, id: folder.id, children: [] },
     ]),
   );
+
   const childrenOf = (folderId: string | null) =>
     (folderId !== null && folderEntries.get(folderId)?.children) || root;
 
   for (const folder of folders) {
     childrenOf(folder.parentFolderId).push(folderEntries.get(folder.id)!);
   }
+
   for (const note of notes) {
     childrenOf(note.folderId).push({ noteId: note.id });
   }
@@ -60,6 +62,7 @@ export function buildNoteTree({ folders, notes }: NoteTreeData): NoteTree {
       visit(entry.children, folderPath);
     }
   };
+
   visit(root, []);
 
   return {
@@ -81,6 +84,7 @@ export function sortEntries(
   const folders = items
     .filter((item): item is FolderEntry => "folder" in item)
     .sort((a, b) => titleCollator.compare(a.folder, b.folder));
+
   const noteItems = items
     .filter((item): item is { noteId: string } => "noteId" in item)
     .filter((item) => notes[item.noteId])

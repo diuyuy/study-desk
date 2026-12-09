@@ -83,8 +83,8 @@ function NoteReader({ params }: { params: Promise<{ id: string }> }) {
   }
 
   return (
-    <article className="mx-auto max-w-3xl space-y-6 px-5 py-8">
-      <header className="flex items-center justify-between">
+    <article className="mx-auto max-w-3xl space-y-6 px-5 pt-5 pb-8">
+      <header className="sticky top-0 z-10 -mx-5 flex items-center justify-between bg-surface px-5 py-3">
         <Link href="/review" className={buttonStyles({ variant: "ghost" })}>
           복습 목록
         </Link>

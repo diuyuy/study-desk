@@ -28,10 +28,12 @@ export function searchNotes(
   if (!needle) return [];
 
   const results: NoteSearchResult[] = [];
+
   for (const note of Object.values(notes)) {
     const title = displayTitle(note).normalize("NFC");
     const haystack = normalize(title);
     const index = haystack.indexOf(needle);
+
     if (index === -1) continue;
     // 소문자로 바꾸며 길이가 달라지는 드문 문자가 있으면 위치가 어긋나므로 강조하지 않는다.
     const aligned = haystack.length === title.length;
