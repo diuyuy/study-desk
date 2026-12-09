@@ -1,8 +1,8 @@
 "use client";
 
+import type { NoteSummaryDto } from "@/shared/schemas/notes";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { type ReactNode, useState } from "react";
-import type { NoteSummaryDto } from "@/shared/schemas/notes";
 import {
   canDrop,
   type DragData,
@@ -35,10 +35,14 @@ export function ExplorerDndProvider({
       onDragEnd={(event) => {
         setActiveDrag(null);
         const { source, target } = event.operation;
+
         if (event.canceled || !source || !target) return;
+
         const data = source.data as DragData;
         const dropTarget = target.data as DropTargetData;
+
         if (!canDrop(data, dropTarget)) return;
+
         onMove(toMoveRequest(data, dropTarget.path));
       }}
     >

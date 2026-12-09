@@ -32,7 +32,7 @@ export function RootDropZone({
     <nav
       ref={ref}
       aria-label="노트 탐색기"
-      className={`h-full overflow-y-auto px-4 py-6 [scrollbar-width:thin] [scrollbar-color:var(--foreground-muted)_transparent] ${highlighted ? DROP_HIGHLIGHT : ""}`}
+      className={`h-full overflow-y-auto px-4 py-6 scrollbar-thin [scrollbar-color:var(--foreground-muted)_transparent] ${highlighted ? DROP_HIGHLIGHT : ""}`}
     >
       {children}
     </nav>
