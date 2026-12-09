@@ -47,7 +47,7 @@ export function CodeBlockView({ node }: ReactNodeViewProps) {
       </pre>
       <div
         contentEditable={false}
-        className="code-copy-button absolute top-2 right-2 opacity-0 transition-opacity duration-[120ms] group-hover/code:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+        className="code-copy-button absolute top-2 right-2 opacity-0 transition-opacity duration-120 group-hover/code:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
       >
         <Tooltip content={label}>
           <Button
