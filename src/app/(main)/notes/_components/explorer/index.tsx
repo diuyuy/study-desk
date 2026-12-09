@@ -10,9 +10,9 @@ import { useSelectionEscape } from "../../_hooks/explorer/use-selection-escape";
 import type { MoveRequest } from "../../_lib/drag-drop";
 import { noteKey, topLevelSelection } from "../../_lib/entry-selection";
 import type { NoteEntry } from "../../_lib/note-tree";
-import { DeleteDialog, type DeleteTarget } from "../delete-dialog";
-import { ExplorerResizeHandle } from "../explorer-resize-handle";
-import { NoteSearchResults } from "../note-search-results";
+import { DeleteDialog, type DeleteTarget } from "./delete-dialog";
+import { ExplorerResizeHandle } from "./explorer-resize-handle";
+import { NoteSearchResults } from "./note-search-results";
 import { ExplorerDndProvider } from "./explorer-dnd-provider";
 import { ExplorerLoadState } from "./explorer-load-state";
 import { ExplorerSearchInput } from "./explorer-search-input";
@@ -23,7 +23,7 @@ import { RootDropZone } from "./root-drop-zone";
 import type { NoteTreeBaseProps, NoteTreeExplorerState } from "./types";
 
 export type { MoveRequest } from "../../_lib/drag-drop";
-export type { DeleteTarget } from "../delete-dialog";
+export type { DeleteTarget } from "./delete-dialog";
 export type { NoteSelection } from "./types";
 
 export function NoteExplorer({

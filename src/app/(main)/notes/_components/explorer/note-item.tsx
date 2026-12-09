@@ -3,8 +3,8 @@
 import { FileText } from "lucide-react";
 import { noteKey } from "../../_lib/entry-selection";
 import { displayTitle } from "../../_lib/note-tree";
-import { EntryContextMenu } from "../entry-context-menu";
-import { RenameInput } from "../rename-input";
+import { EntryContextMenu } from "./entry-context-menu";
+import { RenameInput } from "./rename-input";
 import { NOTE_DRAG_TYPE, SelectedLabel } from "./constants";
 import { useNoteTree } from "./note-tree-context";
 import { entryStateClass, useTreeEntry } from "./use-tree-entry";

@@ -20,17 +20,20 @@ import {
 } from "react";
 import { Button, Skeleton, toast } from "@/components/ui";
 import type { NoteContentDto, NoteDto } from "@/shared/schemas/notes";
-import { useAutoSave, type SaveStatus } from "../_hooks/editor/use-auto-save";
+import {
+  useAutoSave,
+  type SaveStatus,
+} from "../../_hooks/editor/use-auto-save";
 import {
   captureViewportAnchor,
   restoreViewportAnchor,
   type ViewportAnchor,
-} from "../_lib/editor-viewport";
+} from "../../_lib/editor-viewport";
 import { NoteToc } from "./note-toc";
 
 // Tiptap 은 렌더 중 Math.random() 을 호출하므로 서버 프리렌더에서 제외한다.
 const NoteEditor = dynamic(
-  () => import("./note-editor").then((module) => module.NoteEditor),
+  () => import("../editor/note-editor").then((module) => module.NoteEditor),
   { ssr: false, loading: () => <EditorSkeleton /> },
 );
 
@@ -155,7 +158,8 @@ export function NoteDetail({
     if (editing || !editor) return;
     // 한글 입력 상태에서도 동작하도록 key 대신 물리 키(code)로 본다.
     if (event.code !== "KeyE" || event.repeat || event.isComposing) return;
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+      return;
     if (isTypingTarget(event.target)) return;
     // 모달이 열려 있으면 그쪽 조작으로 본다.
     if (document.querySelector("dialog[open]")) return;

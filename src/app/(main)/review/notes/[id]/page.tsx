@@ -19,7 +19,7 @@ import { useCompleteNoteReviewMutation } from "../../_hooks/use-complete-note-re
 
 const NoteEditor = dynamic(
   () =>
-    import("@/app/(main)/notes/_components/note-editor").then(
+    import("@/app/(main)/notes/_components/editor/note-editor").then(
       (module) => module.NoteEditor,
     ),
   { ssr: false },

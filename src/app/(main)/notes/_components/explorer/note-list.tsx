@@ -9,8 +9,8 @@ import {
   type NoteEntry,
   sortEntries,
 } from "../../_lib/note-tree";
-import { EntryContextMenu } from "../entry-context-menu";
-import { RenameInput } from "../rename-input";
+import { EntryContextMenu } from "./entry-context-menu";
+import { RenameInput } from "./rename-input";
 import { DROP_HIGHLIGHT, FOLDER_DRAG_TYPE, SelectedLabel } from "./constants";
 import { NoteItem } from "./note-item";
 import { useNoteTree } from "./note-tree-context";

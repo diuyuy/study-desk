@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import type { NoteSummaryDto } from "@/shared/schemas/notes";
 import type { DragData } from "../../_lib/drag-drop";
 import type { EntryKey } from "../../_lib/entry-selection";
-import type { DeleteTarget } from "../delete-dialog";
+import type { DeleteTarget } from "./delete-dialog";
 
 export type NoteSelection = { noteId: string; path: string[] };
 

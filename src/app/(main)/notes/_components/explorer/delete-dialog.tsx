@@ -1,7 +1,7 @@
 import { Button, Modal } from "@/components/ui";
-import { collectContents, folderAt } from "../_lib/move-entry";
+import { collectContents, folderAt } from "../../_lib/move-entry";
 import type { NoteSummaryDto } from "@/shared/schemas/notes";
-import { displayTitle, type NoteEntry } from "../_lib/note-tree";
+import { displayTitle, type NoteEntry } from "../../_lib/note-tree";
 
 export type DeleteTarget =
   | { kind: "folder"; folderPath: string[] }

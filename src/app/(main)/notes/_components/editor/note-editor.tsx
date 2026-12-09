@@ -9,8 +9,8 @@ import {
   type JSONContent,
 } from "@tiptap/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createNoteExtensions } from "../_lib/editor-extensions";
-import { firstVisiblePosition } from "../_lib/editor-viewport";
+import { createNoteExtensions } from "../../_lib/editor-extensions";
+import { firstVisiblePosition } from "../../_lib/editor-viewport";
 import { CodeBlockView } from "./code-block-view";
 import {
   CodeBlockBubbleMenu,

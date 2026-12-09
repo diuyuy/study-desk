@@ -5,7 +5,7 @@ import { type MouseEvent, useState } from "react";
 import { useContextMenu } from "../../../_hooks/use-context-menu";
 import type { DragData } from "../../_lib/drag-drop";
 import type { EntryKey } from "../../_lib/entry-selection";
-import type { DeleteTarget } from "../delete-dialog";
+import type { DeleteTarget } from "./delete-dialog";
 import { SELECTED } from "./constants";
 import { useNoteTree } from "./note-tree-context";
 

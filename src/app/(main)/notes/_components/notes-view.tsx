@@ -7,9 +7,9 @@ import { useNoteQuery } from "../_hooks/queries/use-note-query";
 import { useNoteTreeQuery } from "../_hooks/queries/use-note-tree-query";
 import { useOpenNote } from "../_hooks/view/use-open-note";
 import { buildNoteTree } from "../_lib/note-tree";
-import { NoteDetailPane } from "./note-detail-pane";
-import { NoteExplorer, type NoteSelection } from "./note-explorer";
-import { NotesEmptyState } from "./notes-empty-state";
+import { NoteDetailPane } from "./detail/note-detail-pane";
+import { NoteExplorer, type NoteSelection } from "./explorer";
+import { NotesEmptyState } from "./detail/notes-empty-state";
 
 const EMPTY_TREE = { folders: [], notes: [] };
 

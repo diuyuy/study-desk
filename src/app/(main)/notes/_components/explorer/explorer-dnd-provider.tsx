@@ -10,7 +10,7 @@ import {
   type MoveRequest,
   toMoveRequest,
 } from "../../_lib/drag-drop";
-import { DragPreview } from "../drag-preview";
+import { DragPreview } from "./drag-preview";
 
 /**
  * 탐색기의 드래그 앤 드롭. 놓았을 때 실제로 위치가 바뀌면 onMove 를 호출한다.

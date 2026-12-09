@@ -43,7 +43,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { createContext, use } from "react";
-import { CODE_LANGUAGES, PLAIN_TEXT } from "../_lib/code-languages";
+import { CODE_LANGUAGES, PLAIN_TEXT } from "../../_lib/code-languages";
 
 export type MathKind = "inline" | "block";
 
@@ -64,7 +64,8 @@ const MATH_SHORTCUTS = {
 
 // NoteEditor 는 ssr: false 로만 렌더되므로 navigator 를 바로 읽어도 된다.
 const IS_MAC =
-  typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  typeof navigator !== "undefined" &&
+  /Mac|iPhone|iPad/.test(navigator.platform);
 
 const MAC_KEYS: Record<string, string> = { Mod: "⌘", Shift: "⇧", Alt: "⌥" };
 
