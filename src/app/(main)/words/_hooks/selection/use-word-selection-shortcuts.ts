@@ -35,6 +35,7 @@ export function useWordSelectionShortcuts({
       return;
     }
 
+    // event.metaKey: windows에서는 window 키, mac에서는 cmd 키
     if (
       event.key.toLowerCase() === "a" &&
       (event.metaKey || event.ctrlKey) &&
@@ -49,6 +50,7 @@ export function useWordSelectionShortcuts({
   useEffect(() => {
     if (!active) return;
     document.addEventListener("keydown", onKeyDown);
+
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [active]);
 }

@@ -56,6 +56,7 @@ export function useWordFilters() {
         for (const tag of value ?? []) params.append(key, tag);
       }
 
+      // 검색어(q), 태그(tag), 정렬(sort)이 바뀌면 목록을 첫 페이지(1페이지) 이동
       if ("q" in changes || "tag" in changes || "sort" in changes) {
         params.delete("page");
       }
@@ -78,6 +79,7 @@ export function useWordFilters() {
       const nextTags = currentTags.includes(tag)
         ? currentTags.filter((currentTag) => currentTag !== tag)
         : [...currentTags, tag];
+
       updateParams({ tag: nextTags });
     },
     [searchParams, updateParams],

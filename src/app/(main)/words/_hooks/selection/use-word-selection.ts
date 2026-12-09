@@ -76,8 +76,10 @@ export function useWordSelection({
     if (shiftKey && anchorIndex !== -1 && index !== -1) {
       const [from, to] =
         anchorIndex < index ? [anchorIndex, index] : [index, anchorIndex];
-      const next = new Set(selected);
+      const next = new Set(selected); // selected는 현재 선택된 단어들
+
       for (const rangeId of pageIds.slice(from, to + 1)) next.add(rangeId);
+
       setState({ ...state, selected: next });
       return;
     }
@@ -85,6 +87,7 @@ export function useWordSelection({
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
+
     setState({ ...state, selected: next, anchor: id });
   }
 
