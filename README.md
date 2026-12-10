@@ -82,25 +82,7 @@ Study Desk는 **학습에 필요한 세 가지 도구(단어장, 노트, 칸반 
 
 ## 아키텍처
 
-```
-┌─────────────────────────── Next.js ────────────────────────────┐
-│                                                                │
-│  App Router (React)                  /api/[...route]           │
-│  ┌──────────────────────┐           ┌──────────────────────┐   │
-│  │ Page / Component     │           │ Hono App             │   │
-│  │   ↓                  │   fetch   │  Middleware          │   │
-│  │ TanStack Query Hook  │ ────────▶ │  (DB · Auth          │   │
-│  │   ↓                  │           │   · Session)         │   │
-│  │ API Client           │           │   ↓                  │   │
-│  └──────────────────────┘           │  Route → Guard       │   │
-│             ▲                       │   → Service          │   │
-│             │  shared/schemas (Zod) │   → Repository       │   │
-│             └───────────────────────┤                      │   │
-│                                     └──────────┬───────────┘   │
-└────────────────────────────────────────────────┼───────────────┘
-                                                 ▼
-                                    PostgreSQL (Drizzle ORM)
-```
+![alt text](reference/screenshots/architecture.webp)
 
 - Hono를 Next.js Route Handler에 올려서 프론트엔드와 백엔드를 하나의 앱으로 배포합니다.
 - 서버는 `Route → Guard → Service → Repository` 계층으로 나눠 책임을 분리했습니다.
