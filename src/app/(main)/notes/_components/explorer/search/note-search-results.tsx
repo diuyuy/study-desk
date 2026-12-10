@@ -3,12 +3,12 @@
 import { FileText } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { NoteSummaryDto } from "@/shared/schemas/notes";
-import { useContextMenu } from "../../../_hooks/use-context-menu";
-import { type NoteSearchResult, searchNotes } from "../../_lib/note-search";
-import type { DeleteTarget } from "./delete-dialog";
-import { EntryContextMenu } from "./entry-context-menu";
-import type { NoteSelection } from "./types";
-import { RenameInput } from "./rename-input";
+import { useContextMenu } from "../../../../_hooks/use-context-menu";
+import { type NoteSearchResult, searchNotes } from "../../../_lib/note-search";
+import type { DeleteTarget } from "../types";
+import { EntryContextMenu } from "../entry-actions/entry-context-menu";
+import type { NoteSelection } from "../types";
+import { RenameInput } from "../entry-actions/rename-input";
 
 type ResultActions = {
   selectedId: string;

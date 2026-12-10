@@ -2,19 +2,19 @@
 
 import { useDroppable } from "@dnd-kit/react";
 import { useEffect } from "react";
-import { useDropHighlight } from "../../_hooks/explorer/use-drop-highlight";
+import { useDropHighlight } from "../../../_hooks/explorer/use-drop-highlight";
 import {
   canAcceptFolderDrop,
   type DragData,
   type DropTargetData,
-} from "../../_lib/drag-drop";
-import type { NoteEntry } from "../../_lib/note-tree";
+} from "../../../_lib/drag-drop";
+import type { NoteEntry } from "../../../_lib/note-tree";
 import {
   AUTO_EXPAND_DELAY,
   DRAG_TYPES,
   folderCollisionPriority,
 } from "./constants";
-import { useNoteTree } from "./note-tree-context";
+import { useNoteTree } from "../note-tree-context";
 
 /**
  * 폴더를 드롭 대상으로 만든다. 닫힌 폴더 위에 잠시 머무르면 펼친다.

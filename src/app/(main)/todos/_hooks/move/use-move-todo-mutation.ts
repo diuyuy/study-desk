@@ -2,8 +2,8 @@
 
 import type { GetTodosResponseDto } from "@/shared/schemas/todos";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { moveTodo, type MoveTodoParams } from "../_apis/todo.api";
-import { todoQueryKeys } from "./todo-query-keys";
+import { moveTodo, type MoveTodoParams } from "../../_apis/todo.api";
+import { todoQueryKeys } from "../todo-query-keys";
 
 type MoveTodoVariables = {
   id: string;

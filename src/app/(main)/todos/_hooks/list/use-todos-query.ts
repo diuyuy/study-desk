@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getTodos } from "../_apis/todo.api";
-import { TODO_STALE_TIME, todoQueryKeys } from "./todo-query-keys";
+import { getTodos } from "../../_apis/todo.api";
+import { TODO_STALE_TIME, todoQueryKeys } from "../todo-query-keys";
 
 export function useTodosQuery() {
   return useQuery({

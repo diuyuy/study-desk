@@ -2,7 +2,17 @@ import type { MouseEvent } from "react";
 import type { NoteSummaryDto } from "@/shared/schemas/notes";
 import type { DragData } from "../../_lib/drag-drop";
 import type { EntryKey } from "../../_lib/entry-selection";
-import type { DeleteTarget } from "./delete-dialog";
+
+export type DeleteTarget =
+  | { kind: "folder"; folderPath: string[] }
+  | { kind: "note"; noteId: string }
+  /** 다중 선택. 다른 선택 폴더 안에 든 항목을 뺀 "가장 위" 항목만 담는다. */
+  | {
+      kind: "selection";
+      noteIds: string[];
+      folderIds: string[];
+      folderPaths: string[][];
+    };
 
 export type NoteSelection = { noteId: string; path: string[] };
 

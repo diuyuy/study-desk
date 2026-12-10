@@ -1,15 +1,15 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { useFolderExpansion } from "../_hooks/view/use-folder-expansion";
 import { useNoteActions } from "../_hooks/actions/use-note-actions";
 import { useNoteQuery } from "../_hooks/queries/use-note-query";
 import { useNoteTreeQuery } from "../_hooks/queries/use-note-tree-query";
+import { useFolderExpansion } from "../_hooks/view/use-folder-expansion";
 import { useOpenNote } from "../_hooks/view/use-open-note";
 import { buildNoteTree } from "../_lib/note-tree";
 import { NoteDetailPane } from "./detail/note-detail-pane";
-import { NoteExplorer, type NoteSelection } from "./explorer";
 import { NotesEmptyState } from "./detail/notes-empty-state";
+import { NoteExplorer, type NoteSelection } from "./explorer/note-explorer";
 
 const EMPTY_TREE = { folders: [], notes: [] };
 

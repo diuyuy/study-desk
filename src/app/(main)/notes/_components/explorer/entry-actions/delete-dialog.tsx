@@ -1,18 +1,8 @@
 import { Button, Modal } from "@/components/ui";
-import { collectContents, folderAt } from "../../_lib/move-entry";
+import { collectContents, folderAt } from "../../../_lib/move-entry";
 import type { NoteSummaryDto } from "@/shared/schemas/notes";
-import { displayTitle, type NoteEntry } from "../../_lib/note-tree";
-
-export type DeleteTarget =
-  | { kind: "folder"; folderPath: string[] }
-  | { kind: "note"; noteId: string }
-  /** 다중 선택. 다른 선택 폴더 안에 든 항목을 뺀 "가장 위" 항목만 담는다. */
-  | {
-      kind: "selection";
-      noteIds: string[];
-      folderIds: string[];
-      folderPaths: string[][];
-    };
+import { displayTitle, type NoteEntry } from "../../../_lib/note-tree";
+import type { DeleteTarget } from "../types";
 
 /** "노트 2개, 폴더 1개" 처럼 0개인 종류는 빼고 이어 붙인다. */
 const countLabel = (noteCount: number, folderCount: number) =>
