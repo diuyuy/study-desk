@@ -3,7 +3,10 @@
 import { toast } from "@/components/ui";
 import { useState } from "react";
 import type { NotePatch } from "../../_components/detail/note-detail";
-import type { DeleteTarget, MoveRequest } from "../../_components/explorer";
+import type {
+  DeleteTarget,
+  MoveRequest,
+} from "../../_components/explorer/note-explorer";
 import { folderAt, movedFolderPath } from "../../_lib/move-entry";
 import type { NoteTree } from "../../_lib/note-tree";
 import { uniqueFolderName } from "../../_lib/unique-folder-name";
