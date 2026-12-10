@@ -10,20 +10,24 @@ import { useSelectionEscape } from "../../_hooks/explorer/use-selection-escape";
 import type { MoveRequest } from "../../_lib/drag-drop";
 import { noteKey, topLevelSelection } from "../../_lib/entry-selection";
 import type { NoteEntry } from "../../_lib/note-tree";
-import { DeleteDialog, type DeleteTarget } from "./delete-dialog";
-import { ExplorerDndProvider } from "./explorer-dnd-provider";
-import { ExplorerLoadState } from "./explorer-load-state";
-import { ExplorerResizeHandle } from "./explorer-resize-handle";
-import { ExplorerSearchInput } from "./explorer-search-input";
-import { ExplorerActionButton, SelectionBar } from "./explorer-toolbar";
-import { NoteList } from "./note-list";
-import { NoteSearchResults } from "./note-search-results";
+import { DeleteDialog } from "./entry-actions/delete-dialog";
+import { ExplorerDndProvider } from "./dnd/explorer-dnd-provider";
+import { ExplorerLoadState } from "./chrome/explorer-load-state";
+import { ExplorerResizeHandle } from "./chrome/explorer-resize-handle";
+import { ExplorerSearchInput } from "./search/explorer-search-input";
+import { ExplorerActionButton, SelectionBar } from "./chrome/explorer-toolbar";
+import { NoteList } from "./tree/note-list";
+import { NoteSearchResults } from "./search/note-search-results";
 import { NoteTreeContext } from "./note-tree-context";
-import { RootDropZone } from "./root-drop-zone";
-import type { NoteTreeBaseProps, NoteTreeExplorerState } from "./types";
+import { RootDropZone } from "./dnd/root-drop-zone";
+import type {
+  DeleteTarget,
+  NoteTreeBaseProps,
+  NoteTreeExplorerState,
+} from "./types";
 
 export type { MoveRequest } from "../../_lib/drag-drop";
-export type { DeleteTarget } from "./delete-dialog";
+export type { DeleteTarget } from "./types";
 export type { NoteSelection } from "./types";
 
 export function NoteExplorer({

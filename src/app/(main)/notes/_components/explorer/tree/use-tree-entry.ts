@@ -2,12 +2,12 @@
 
 import { PointerSensor, useDraggable } from "@dnd-kit/react";
 import { type MouseEvent, useState } from "react";
-import { useContextMenu } from "../../../_hooks/use-context-menu";
-import type { DragData } from "../../_lib/drag-drop";
-import type { EntryKey } from "../../_lib/entry-selection";
-import type { DeleteTarget } from "./delete-dialog";
-import { SELECTED } from "./constants";
-import { useNoteTree } from "./note-tree-context";
+import { useContextMenu } from "../../../../_hooks/use-context-menu";
+import type { DragData } from "../../../_lib/drag-drop";
+import type { EntryKey } from "../../../_lib/entry-selection";
+import type { DeleteTarget } from "../types";
+import { SELECTED } from "./selected";
+import { useNoteTree } from "../note-tree-context";
 
 /**
  * 트리 항목(폴더·노트)이 공통으로 갖는 동작.

@@ -9,7 +9,7 @@ import {
   type DropTargetData,
   type MoveRequest,
   toMoveRequest,
-} from "../../_lib/drag-drop";
+} from "../../../_lib/drag-drop";
 import { DragPreview } from "./drag-preview";
 
 /**

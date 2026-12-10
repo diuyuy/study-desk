@@ -2,9 +2,9 @@
 
 import { useDroppable } from "@dnd-kit/react";
 import type { ReactNode } from "react";
-import { useDropHighlight } from "../../_hooks/explorer/use-drop-highlight";
-import type { DropTargetData } from "../../_lib/drag-drop";
-import type { NoteEntry } from "../../_lib/note-tree";
+import { useDropHighlight } from "../../../_hooks/explorer/use-drop-highlight";
+import type { DropTargetData } from "../../../_lib/drag-drop";
+import type { NoteEntry } from "../../../_lib/note-tree";
 import {
   DRAG_TYPES,
   DROP_HIGHLIGHT,

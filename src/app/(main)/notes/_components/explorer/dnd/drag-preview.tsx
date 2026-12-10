@@ -15,8 +15,8 @@ import {
   type DropBlockReason,
   type DropTargetData,
   dropBlockReason,
-} from "../../_lib/drag-drop";
-import { displayTitle } from "../../_lib/note-tree";
+} from "../../../_lib/drag-drop";
+import { displayTitle } from "../../../_lib/note-tree";
 
 const BLOCK_MESSAGES: Record<DropBlockReason | "outside", string> = {
   "same-place": "이미 이 폴더에 있어요",

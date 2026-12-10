@@ -2,19 +2,20 @@
 
 import { ChevronRight, Folder } from "lucide-react";
 import { useEffect } from "react";
-import { folderKey } from "../../_lib/entry-selection";
-import { hasChildFolder } from "../../_lib/move-entry";
+import { folderKey } from "../../../_lib/entry-selection";
+import { hasChildFolder } from "../../../_lib/move-entry";
 import {
   type FolderEntry,
   type NoteEntry,
   sortEntries,
-} from "../../_lib/note-tree";
-import { EntryContextMenu } from "./entry-context-menu";
-import { RenameInput } from "./rename-input";
-import { DROP_HIGHLIGHT, FOLDER_DRAG_TYPE, SelectedLabel } from "./constants";
+} from "../../../_lib/note-tree";
+import { EntryContextMenu } from "../entry-actions/entry-context-menu";
+import { RenameInput } from "../entry-actions/rename-input";
+import { DROP_HIGHLIGHT, FOLDER_DRAG_TYPE } from "../dnd/constants";
+import { SelectedLabel } from "./selected";
 import { NoteItem } from "./note-item";
-import { useNoteTree } from "./note-tree-context";
-import { useFolderDrop } from "./use-folder-drop";
+import { useNoteTree } from "../note-tree-context";
+import { useFolderDrop } from "../dnd/use-folder-drop";
 import { entryStateClass, useTreeEntry } from "./use-tree-entry";
 
 // FolderItem 과 NoteList 는 서로를 재귀로 그리므로 순환 import 를 피하려고 한 파일에 둔다.
