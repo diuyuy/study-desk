@@ -22,7 +22,7 @@ export function TodosSkeleton() {
         {[3, 2, 2].map((count, column) => (
           <div
             key={column}
-            className="flex flex-col gap-2 rounded-card bg-surface-sunken p-3 max-md:flex-1 [&:not(:first-child)]:max-md:hidden"
+            className="flex flex-col gap-2 rounded-card bg-surface-sunken p-3 max-md:flex-1 not-first:max-md:hidden"
           >
             <Skeleton className="mb-1 h-6 w-24" />
             {Array.from({ length: count }, (_, i) => (

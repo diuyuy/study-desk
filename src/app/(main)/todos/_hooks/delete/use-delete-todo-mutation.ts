@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deleteTodo } from "../_apis/todo.api";
-import { todoQueryKeys } from "./todo-query-keys";
+import { deleteTodo } from "../../_apis/todo.api";
+import { todoQueryKeys } from "../todo-query-keys";
 
 export function useDeleteTodoMutation() {
   const queryClient = useQueryClient();

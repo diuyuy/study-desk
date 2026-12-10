@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateTodo, type UpdateTodoParams } from "../_apis/todo.api";
-import { todoQueryKeys } from "./todo-query-keys";
+import { updateTodo, type UpdateTodoParams } from "../../_apis/todo.api";
+import { todoQueryKeys } from "../todo-query-keys";
 
 type UpdateTodoVariables = {
   id: string;
