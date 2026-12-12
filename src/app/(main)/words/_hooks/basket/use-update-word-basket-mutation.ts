@@ -3,6 +3,8 @@
 import type { GetWordsResponseDto } from "@/shared/schemas/words";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateWordBasket } from "../../_apis/word.api";
+import { updateReviewBasket } from "../../../review/_hooks/review-basket-cache";
+import { reviewQueryKeys } from "../../../review/_hooks/review-query-keys";
 import { wordQueryKeys } from "../word-query-keys";
 
 type UpdateWordBasketVariables = {
@@ -37,14 +39,30 @@ export function useUpdateWordBasketMutation() {
           },
       );
 
-      return { previousLists };
+      const previousBasket = await updateReviewBasket(
+        queryClient,
+        reviewQueryKeys.wordBasket(),
+        [id],
+        inBasket,
+      );
+
+      return { previousLists, previousBasket };
     },
     onError: (_error, _variables, context) => {
       context?.previousLists.forEach(([queryKey, data]) => {
         queryClient.setQueryData(queryKey, data);
       });
+      queryClient.setQueryData(
+        reviewQueryKeys.wordBasket(),
+        context?.previousBasket,
+      );
     },
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: wordQueryKeys.lists() }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: wordQueryKeys.lists() }),
+        queryClient.invalidateQueries({
+          queryKey: reviewQueryKeys.wordBasket(),
+        }),
+      ]),
   });
 }

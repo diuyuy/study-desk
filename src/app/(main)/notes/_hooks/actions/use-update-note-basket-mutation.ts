@@ -1,6 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { updateReviewBasket } from "../../../review/_hooks/review-basket-cache";
+import { reviewQueryKeys } from "../../../review/_hooks/review-query-keys";
 import { updateNoteBasket } from "../../_apis/note.api";
 import {
   type NoteData,
@@ -38,13 +40,26 @@ export function useUpdateNoteBasketMutation() {
       }));
       setNoteData(queryClient, id, (note) => ({ ...note, inBasket }));
 
-      return { previousTree, previousNote };
+      const previousBasket = await updateReviewBasket(
+        queryClient,
+        reviewQueryKeys.noteBasket(),
+        [id],
+        inBasket,
+      );
+
+      return { previousTree, previousNote, previousBasket };
     },
     onError: (_error, { id }, context) => {
       restoreNoteTree(queryClient, context?.previousTree);
       if (context?.previousNote) {
         queryClient.setQueryData(noteQueryKeys.detail(id), context.previousNote);
       }
+      queryClient.setQueryData(
+        reviewQueryKeys.noteBasket(),
+        context?.previousBasket,
+      );
     },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: reviewQueryKeys.noteBasket() }),
   });
 }

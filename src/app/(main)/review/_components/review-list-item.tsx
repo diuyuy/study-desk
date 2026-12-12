@@ -1,27 +1,33 @@
 "use client";
 
-import { Badge } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 import {
   toggleSelectedWords,
   useReview,
 } from "@/features/review/review-store";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { formatDate } from "../../words/_hooks/word-utils";
 import type { ReviewListItem } from "../_hooks/use-review-items";
 
 const rowStyle =
-  "flex cursor-pointer items-center gap-3 px-2 py-4 hover:bg-surface-sunken";
+  "flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-2 py-4 hover:bg-surface-sunken";
 
 type ReviewListItemRowProps = {
   item: ReviewListItem;
   /** 단어는 체크박스로 선택하고, 노트는 복습 화면으로 이동한다. */
   kind: "note" | "word";
+  /** 넘기면 바구니에서 빼기 버튼을 보여준다. */
+  onRemove?: (item: ReviewListItem) => void;
 };
 
-export function ReviewListItemRow({ item, kind }: ReviewListItemRowProps) {
+export function ReviewListItemRow({
+  item,
+  kind,
+  onRemove,
+}: ReviewListItemRowProps) {
   return (
-    <li>
+    <li className="flex items-center gap-1">
       {kind === "word" ? (
         <WordRow item={item} />
       ) : (
@@ -30,6 +36,18 @@ export function ReviewListItemRow({ item, kind }: ReviewListItemRowProps) {
           <ItemBody item={item} />
           <ChevronRight size={16} />
         </Link>
+      )}
+      {onRemove && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="text-danger hover:bg-danger-wash hover:text-danger"
+          title="바구니에서 빼기"
+          aria-label={`${item.title} 바구니에서 빼기`}
+          onClick={() => onRemove(item)}
+        >
+          <Trash2 aria-hidden className="size-4" />
+        </Button>
       )}
     </li>
   );

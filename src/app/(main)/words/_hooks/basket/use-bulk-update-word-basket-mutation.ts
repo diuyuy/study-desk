@@ -6,6 +6,8 @@ import {
   bulkUpdateWordBasket,
   type BulkUpdateWordBasketParams,
 } from "../../_apis/word.api";
+import { updateReviewBasket } from "../../../review/_hooks/review-basket-cache";
+import { reviewQueryKeys } from "../../../review/_hooks/review-query-keys";
 import { wordQueryKeys } from "../word-query-keys";
 
 type WordsData = GetWordsResponseDto["data"];
@@ -36,14 +38,30 @@ export function useBulkUpdateWordBasketMutation() {
           },
       );
 
-      return { previousLists };
+      const previousBasket = await updateReviewBasket(
+        queryClient,
+        reviewQueryKeys.wordBasket(),
+        ids,
+        inBasket,
+      );
+
+      return { previousLists, previousBasket };
     },
     onError: (_error, _variables, context) => {
       context?.previousLists.forEach(([queryKey, data]) => {
         queryClient.setQueryData(queryKey, data);
       });
+      queryClient.setQueryData(
+        reviewQueryKeys.wordBasket(),
+        context?.previousBasket,
+      );
     },
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: wordQueryKeys.lists() }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: wordQueryKeys.lists() }),
+        queryClient.invalidateQueries({
+          queryKey: reviewQueryKeys.wordBasket(),
+        }),
+      ]),
   });
 }
