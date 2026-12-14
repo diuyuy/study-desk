@@ -25,7 +25,7 @@ const updateItem =
 /**
  * 복습 결과(복습 시각·SM-2 상태)를 캐시된 복습 목록·플래시카드에 반영한다.
  * 진행 중인 복습 세션이 바뀌지 않도록 복습 목록은 stale 표시만 하고 즉시 다시 불러오지 않는다.
- * 단어 목록은 "복습 오래된 순" 정렬이 바뀔 수 있어 다시 불러온다.
+ * 단어 목록은 "복습 추천 순"·"복습 오래된 순" 정렬이 바뀔 수 있어 다시 불러온다.
  */
 export function useCompleteWordReviewMutation() {
   const queryClient = useQueryClient();

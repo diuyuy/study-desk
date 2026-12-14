@@ -1,4 +1,5 @@
 import { wordReviewStates, words } from "@/db/schemas/schemas";
+import { recommendedWordOrder } from "@/server/features/reviews/repositories/word-review-order";
 import type { DBType } from "@/types/db-type";
 import {
   and,
@@ -13,6 +14,7 @@ import {
   inArray,
   isNotNull,
   or,
+  type SQL,
   sql,
 } from "drizzle-orm";
 import type {
@@ -25,11 +27,12 @@ import type {
 } from "@/shared/schemas/words";
 
 const wordOrder = {
-  recent: desc(words.createdAt),
-  updated: desc(words.updatedAt),
-  alpha: asc(words.term),
-  review: sql`${wordReviewStates.lastReviewedAt} asc nulls first`,
-} satisfies Record<GetWordsQueryDto["sort"], ReturnType<typeof asc>>;
+  recent: [desc(words.createdAt)],
+  updated: [desc(words.updatedAt)],
+  alpha: [asc(words.term)],
+  recommended: recommendedWordOrder,
+  review: [sql`${wordReviewStates.lastReviewedAt} asc nulls first`],
+} satisfies Record<GetWordsQueryDto["sort"], SQL[]>;
 
 /** 복습 상태는 별도 테이블에 있으므로, 단어와 함께 마지막 복습 시각을 조회한다. */
 const wordWithReview = {
@@ -72,7 +75,7 @@ export async function selectWords(
       .from(words)
       .leftJoin(wordReviewStates, eq(wordReviewStates.wordId, words.id))
       .where(and(owner, matched))
-      .orderBy(wordOrder[sort], asc(words.id))
+      .orderBy(...wordOrder[sort], asc(words.id))
       .limit(limit)
       .offset((page - 1) * limit),
   ]);

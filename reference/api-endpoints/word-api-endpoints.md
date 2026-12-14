@@ -58,6 +58,7 @@ export const WordSortSchema = z.enum([
   "recent", // 최근 추가순 (createdAt desc)
   "updated", // 최근 수정순 (updatedAt desc)
   "alpha", // A → Z (term asc)
+  "recommended", // 복습 추천 순 (아래 정렬 규칙 참고)
   "review", // 복습 오래된 순 (lastReviewedAt asc, null 이 가장 먼저)
 ]);
 
@@ -96,6 +97,7 @@ export const GetWordsResponse = SuccessReponseSchema.extend({
 
 - offset 기반 페이지네이션이다. (`OFFSET (page - 1) * limit`)
 - 정렬 기준 값이 같은 행이 페이지마다 흔들리지 않도록 마지막 정렬 키로 `id` 를 추가한다.
+- `sort=recommended` 는 복습 화면의 추천과 같은 순서다: `경과 일수 / max(intervalDays, 1)` 내림차순(복습 이력이 없으면 1) → `easeFactor ASC NULLS LAST` → `createdAt ASC` → `id ASC`.
 - `totalPages = ceil(matchedCount / limit)`. `page` 가 `totalPages` 를 넘으면 빈 `items` 를 반환한다.
 - 검색 조건(`q`, `tag`, `sort`)이 바뀌면 클라이언트는 `page=1` 부터 다시 요청한다.
 
