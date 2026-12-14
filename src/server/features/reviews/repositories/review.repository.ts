@@ -14,7 +14,6 @@ import type { DBType } from "@/types/db-type";
 import {
   and,
   asc,
-  desc,
   eq,
   getColumns,
   gte,
@@ -24,6 +23,7 @@ import {
   sql,
 } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
+import { recommendedWordOrder, wordPriority } from "./word-review-order";
 
 type Transaction = Parameters<Parameters<DBType["transaction"]>[0]>[0];
 
@@ -61,16 +61,6 @@ function reviewOrder(table: {
     asc(table.id),
   ];
 }
-
-/**
- * 경과 일수 / 권장 간격. 1 이상이면 복습 시기가 지난 것이다.
- * 복습 이력이 없는 새 단어는 "딱 복습할 때"인 1 로 취급한다.
- */
-const wordPriority = sql<number>`coalesce(
-  extract(epoch from (now() - ${wordReviewStates.lastReviewedAt})) / 86400
-    / greatest(${wordReviewStates.intervalDays}, 1),
-  1
-)`.mapWith(Number);
 
 export function selectReviewNotes(
   db: DBType,
@@ -148,13 +138,7 @@ export function selectReviewWords(
   if (query.source === "recommended") {
     return baseQuery
       .where(eq(words.userId, userId))
-      .orderBy(
-        desc(wordPriority),
-        // 우선순위가 같으면 어려운(EF 가 낮은) 단어부터.
-        sql`${wordReviewStates.easeFactor} asc nulls last`,
-        asc(words.createdAt),
-        asc(words.id),
-      )
+      .orderBy(...recommendedWordOrder, asc(words.id))
       .limit(query.limit);
   }
 

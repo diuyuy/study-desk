@@ -39,7 +39,7 @@ export function WordsSkeleton() {
         {Array.from({ length: 8 }, (_, i) => (
           <div
             key={i}
-            className="flex min-h-[12.25rem] flex-col gap-3 rounded-card border border-border bg-surface p-5"
+            className="flex min-h-49 flex-col gap-3 rounded-card border border-border bg-surface p-5"
           >
             <Skeleton className="h-6 w-2/3" />
             <Skeleton className="mt-3 h-4 w-full" />

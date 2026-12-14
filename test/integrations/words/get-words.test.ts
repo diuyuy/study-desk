@@ -22,6 +22,9 @@ const getWords = (query = "") => app.request(`/words${query}`);
 
 const day = (n: number) => new Date(Date.UTC(2024, 0, n));
 
+const DAY = 24 * 60 * 60 * 1000;
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY);
+
 type WordSeed = {
   term: string;
   meaning?: string;
@@ -29,6 +32,8 @@ type WordSeed = {
   createdAt: Date;
   updatedAt: Date;
   lastReviewedAt?: Date | null;
+  intervalDays?: number;
+  easeFactor?: number;
 };
 
 /** 복습 시각은 word_review_states 에 저장되므로, 값이 있으면 상태 행도 함께 만든다. */
@@ -47,10 +52,19 @@ const insertWords = async (userId: string, seeds: WordSeed[]) => {
     )
     .returning({ id: words.id });
 
-  const states = seeds.flatMap(({ lastReviewedAt }, i) =>
-    lastReviewedAt
-      ? [{ wordId: inserted[i]!.id, userId, intervalDays: 1, lastReviewedAt }]
-      : [],
+  const states = seeds.flatMap(
+    ({ lastReviewedAt, intervalDays = 1, easeFactor }, i) =>
+      lastReviewedAt
+        ? [
+            {
+              wordId: inserted[i]!.id,
+              userId,
+              intervalDays,
+              easeFactor,
+              lastReviewedAt,
+            },
+          ]
+        : [],
   );
   if (states.length) await testDB.insert(wordReviewStates).values(states);
 };
@@ -196,6 +210,79 @@ describe("GET /words", () => {
 
     expect(res.status).toBe(200);
     expect(await termsOf(res)).toEqual(expected);
+  });
+
+  describe("sort=recommended", () => {
+    it("경과 일수 / 권장 간격(priority)이 큰 순으로 정렬하고, 새 단어는 priority 1 로 취급한다", async () => {
+      const base = { createdAt: day(1), updatedAt: day(1) };
+      await insertWords(testUser.id, [
+        // priority = 1 / 10 = 0.1
+        {
+          ...base,
+          term: "not-yet",
+          lastReviewedAt: daysAgo(1),
+          intervalDays: 10,
+        },
+        // priority = 1
+        { ...base, term: "new" },
+        // 더 오래전에 복습했지만 간격이 길어 priority = 20 / 10 = 2
+        {
+          ...base,
+          term: "overdue",
+          lastReviewedAt: daysAgo(20),
+          intervalDays: 10,
+        },
+        // priority = 10 / 2 = 5
+        {
+          ...base,
+          term: "much-overdue",
+          lastReviewedAt: daysAgo(10),
+          intervalDays: 2,
+        },
+      ]);
+
+      const res = await getWords("?sort=recommended");
+
+      expect(res.status).toBe(200);
+      expect(await termsOf(res)).toEqual([
+        "much-overdue",
+        "overdue",
+        "new",
+        "not-yet",
+      ]);
+    });
+
+    it("priority 가 같으면 ease factor 가 낮은 순, 그다음 먼저 추가한 순으로 정렬한다", async () => {
+      const reviewed = { lastReviewedAt: daysAgo(4), intervalDays: 2 };
+      await insertWords(testUser.id, [
+        { term: "new-late", createdAt: day(4), updatedAt: day(4) },
+        { term: "new-early", createdAt: day(3), updatedAt: day(3) },
+        {
+          ...reviewed,
+          term: "easy",
+          easeFactor: 2.8,
+          createdAt: day(1),
+          updatedAt: day(1),
+        },
+        {
+          ...reviewed,
+          term: "hard",
+          easeFactor: 1.5,
+          createdAt: day(2),
+          updatedAt: day(2),
+        },
+      ]);
+
+      const res = await getWords("?sort=recommended");
+
+      expect(res.status).toBe(200);
+      expect(await termsOf(res)).toEqual([
+        "hard",
+        "easy",
+        "new-early",
+        "new-late",
+      ]);
+    });
   });
 
   it("page, limit 에 맞는 단어와 페이지 정보를 반환한다", async () => {

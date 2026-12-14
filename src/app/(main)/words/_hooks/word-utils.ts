@@ -2,6 +2,7 @@ export const WORD_SORTS = [
   { value: "recent", label: "최근 추가순" },
   { value: "updated", label: "최근 수정순" },
   { value: "alpha", label: "A → Z" },
+  { value: "recommended", label: "복습 추천 순" },
   { value: "review", label: "복습 오래된 순" },
 ] as const;
 

@@ -6,7 +6,13 @@ import {
   WordTagInputSchema,
 } from "./common.schema";
 
-export const WordSortSchema = z.enum(["recent", "updated", "alpha", "review"]);
+export const WordSortSchema = z.enum([
+  "recent",
+  "updated",
+  "alpha",
+  "recommended",
+  "review",
+]);
 
 const RepeatedTagQuerySchema = z.preprocess(
   (value) => (typeof value === "string" ? [value] : value),
